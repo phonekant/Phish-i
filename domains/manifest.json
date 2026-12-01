@@ -1,0 +1,22 @@
+
+{
+    "manifest_version": 3,
+
+    "name": "Domain Spoofing Detector",
+    "version": "1.0.0",
+    "description": "Detects potentially spoofed domains.",
+
+    "permissions": [
+        "webNavigation",
+        "storage"
+    ],
+
+    "background": {
+        "service_worker": "background.js",
+        "type": "module"
+    },
+
+    "action": {
+        "default_popup": "frontend/index.html"
+    }
+}
