@@ -4,4 +4,20 @@ me know what you name them
 once you write the code for the frontened you can delete this file. i just made this file its so the 
 folder shows up in github
 
+You can retrieve the detection results by sending this message:
+const response = await chrome.runtime.sendMessage({
+    type: "GET_ACTIVE_TAB_RESULT"
+});
+
+console.log(response.result);
+
+The response contains the saved results for the currently active tab.
+
+The possible status values are:
+Status          	Meaning
+analyzing	        The backend is currently analyzing the domain.
+complete	        Analysis has finished successfully.
+error	            Analysis failed.
+null	            No results have been saved yet.
+
 -caroline
