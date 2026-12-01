@@ -1,0 +1,7 @@
+please write all the frontend for my domain spoofing in this folder. chatgpt recommended naming the 
+files popup because its a google chrome extension naming convention, but it doesnt matter. just let
+me know what you name them
+once you write the code for the frontened you can delete this file. i just made this file its so the 
+folder shows up in github
+
+-caroline
