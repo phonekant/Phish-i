@@ -1,4 +1,5 @@
 import { getTrustedDomains } from "./trustedDomains.js";
+import { getSkeleton } from "./domainNormalizer.js";
 
 export async function generateSkeletonMap() {
 
@@ -8,9 +9,19 @@ export async function generateSkeletonMap() {
 
     for (const domain of trustedDomains) {
 
-        // Generate the UTS #39 skeleton here
+        // Generate UTS #39 skeleton
 
-        // Associate the skeleton with the original domain
+        const domainSkeleton = getSkeleton(domain);
+
+        if (!domainSkeleton) {
+            continue;
+        }
+
+        if (!skeletonMap.has(domainSkeleton)) {
+            skeletonMap.set(domainSkeleton, []);
+        }
+
+        skeletonMap.get(domainSkeleton).push(domain);
     }
 
     return skeletonMap;
