@@ -11,6 +11,10 @@
         "storage"
     ],
 
+    "host_permissions": [
+        "https://tranco-list.eu/*"
+    ],
+
     "background": {
         "service_worker": "background.js",
         "type": "module"
