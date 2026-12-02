@@ -2,6 +2,7 @@ import { signIn, signOut, isSignedIn, NotSignedInError } from "./gmail/auth.js";
 import { getMessage, getLatestMessageIdInThread, countMessagesFrom } from "./gmail/api.js";
 import { parseMessage } from "./gmail/parse.js";
 import { scoreEmail } from "./scoring/score.js";
+import { runClassifier } from "./classifier/client.js";
 
 // Small in-memory cache so re-opening the same email doesn't re-hit the API.
 const cache = new Map();
@@ -41,8 +42,18 @@ async function analyzeEmail(messageId) {
   });
 
   const prior = await countMessagesFrom(email.from.address).catch(() => undefined);
-  // Week 3: classifierProb = await runClassifier(email)  <- Phone's model
-  const scored = scoreEmail(email, { priorMessagesFromSender: prior });
+  let classifier = null;
+  let classifierError = null;
+  try {
+    classifier = await runClassifier(email);
+  } catch (error) {
+    classifierError = 'The local classifier is unavailable. This result uses the email rules only.';
+    log('classifier unavailable', { error:error.message });
+  }
+  const heuristic = scoreEmail(email, { priorMessagesFromSender: prior });
+  const scored = classifier
+    ? scoreEmail(email, { priorMessagesFromSender: prior, classifierProb:classifier.probability })
+    : heuristic;
   log("4. scored", { score: scored.score, level: scored.level, signals: scored.reasons.map((r) => r.id) });
 
   const result = {
@@ -50,6 +61,9 @@ async function analyzeEmail(messageId) {
     from: email.from, subject: email.subject,
     parsed: { auth: email.auth, links: email.links.length, attachments: email.attachments.length, replyTo: email.replyTo?.address ?? null },
     ...scored,
+    classifier,
+    classifierError,
+    heuristicScore: heuristic.score,
   };
   cache.set(messageId, result);
   if (cache.size > 200) cache.delete(cache.keys().next().value);

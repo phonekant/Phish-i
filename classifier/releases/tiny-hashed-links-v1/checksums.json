@@ -1,0 +1,90 @@
+{
+  ".gitignore": {
+    "bytes": 27,
+    "sha256": "2f21d2245886c2ee7c64b5b515976d29bad0baed47b5fb9e23ff8779179a4393"
+  },
+  "README.md": {
+    "bytes": 5872,
+    "sha256": "eb55691ed88c8b56debe34277a9554c27c6e7702d7c594dbb879e67a5d4957df"
+  },
+  "assets/context.onnx": {
+    "bytes": 5933845,
+    "sha256": "2e3b98ccdf6c48e90aef96cc463b4d1b7af1f26de0143c401b7afd1992db11e9"
+  },
+  "assets/context_tokenizer.json": {
+    "bytes": 466081,
+    "sha256": "9114256b104cca80e04367526f03f46aa3c443c2ed174904142a73bbf13b9fbb"
+  },
+  "assets/fusion.onnx": {
+    "bytes": 1133528,
+    "sha256": "9f7231a3b733e5433891bf63bcf00940dd4a3a4b7fdd18799aa3f942b232349e"
+  },
+  "assets/manifest.json": {
+    "bytes": 1226,
+    "sha256": "7cd06baffd7cd115025afbe44b210b380b2b141900490ea2c8f40cf4988507ef"
+  },
+  "assets/semantic_tokenizer.json": {
+    "bytes": 683666,
+    "sha256": "e67e803f624fb4d67dea1c730d06e1067e1b14d830e2c2202569e3ef0f70bb50"
+  },
+  "assets/tables.bin": {
+    "bytes": 13968760,
+    "sha256": "9d37c54f85be600d4ec05f2df6c6b0d8b317deab2ca858d762f7295e6702e478"
+  },
+  "browser-verification.json": {
+    "bytes": 2792,
+    "sha256": "91a447c6230a6d962051a75e7660e67139bf6a4b43248f5977f234a81ad45e0b"
+  },
+  "check.html": {
+    "bytes": 166,
+    "sha256": "c5e9f22e71e8bde8894873702d61966c2642b26b10a03d28b71e2caa071329d8"
+  },
+  "check.mjs": {
+    "bytes": 706,
+    "sha256": "c46d48a1c99d51868d4b00c3f2caa8e37163bd1c4dcfac58ef75beae35bd3007"
+  },
+  "classifier.mjs": {
+    "bytes": 2300,
+    "sha256": "5f6feb3800d67e42d1961fea3a1bf4a1b3da3f695388e991d31518c06d1af316"
+  },
+  "evidence.mjs": {
+    "bytes": 4143,
+    "sha256": "1b7e82ec893c6b3186d73e4e6d64852c27bc704b24824100d19a0aabea540fab"
+  },
+  "extension-verification.json": {
+    "bytes": 2865,
+    "sha256": "67c4de70bbaee90cc963998331d637ae3d291c10dcaa2ffec3f7219f47b024e6"
+  },
+  "features.mjs": {
+    "bytes": 3520,
+    "sha256": "889a27b92feb1952b745984e5787c14c243c45d7b2f26683b06bcc6ea985bc06"
+  },
+  "model-card.json": {
+    "bytes": 1919,
+    "sha256": "db29fbab2e0ba3f35f92f5bb07068445cee09bcc0bcdb89eb86f7a5d7e71b6c4"
+  },
+  "package-lock.json": {
+    "bytes": 6984,
+    "sha256": "087a4820db482318647abaf7d6ff9bf856eaae0ee94996272a39bf18c5c0e58c"
+  },
+  "package.json": {
+    "bytes": 180,
+    "sha256": "1dea37266715605c140af23443c769a7ed64292561b54653cf3053446dc924be"
+  },
+  "runtime.mjs": {
+    "bytes": 2839,
+    "sha256": "95d88516bcccd28893bfd86cbc0c0be32f10cb456cdf7cb585daa009cb820623"
+  },
+  "synthetic-checks.json": {
+    "bytes": 27927,
+    "sha256": "587f7acb2332e71902c5c04ab76f745c4f0e2fb7325401376e4ee37780f7bbff"
+  },
+  "tiny_hashed_links.pt": {
+    "bytes": 20334636,
+    "sha256": "cc77c5acd1d650e422df1d741223456bac200dc881708bdaeaac013b8945c823"
+  },
+  "worker.mjs": {
+    "bytes": 644,
+    "sha256": "730fea39ae6857340db2ec7814ba87a3653292ef2feac580ac8f7c50075809af"
+  }
+}
