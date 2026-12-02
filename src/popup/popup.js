@@ -37,21 +37,24 @@ function renderRecent(recent = []) {
     const d = document.createElement("details");
     d.style.marginBottom = "8px";
     const s = document.createElement("summary");
-    s.textContent = `${r.score}/100 ${r.label} — ${r.subject || "(no subject)"}`;
+    // Heading = the model's verdict (Phone's classifier). The rules score is listed separately.
+    s.textContent = r.model?.available
+      ? `Model ${r.model.score}/100 · ${r.model.warning ? "Phishing warning" : "No warning"} — ${r.subject || "(no subject)"}`
+      : `Model unavailable — ${r.subject || "(no subject)"}`;
     d.append(s);
+    const rules = r.rules ?? { score: r.score, reasons: r.reasons ?? [], trust: r.trust ?? [] };
     const lines = [
-      ...(r.classifier ? [
-        `Email model: ${r.classifier.score}/100; warning threshold ${r.classifier.threshold}. Higher means more phishing risk.`,
-        `Email rules alone: ${r.heuristicScore}/100. The heading shows the combined rule score.`,
-      ] : []),
-      ...(r.classifierError ? [r.classifierError] : []),
+      ...(r.model?.available ? [
+        `Email model: ${r.model.score}/100; warning threshold ${r.model.threshold}. Higher means more phishing risk. This is a model score, not a probability.`,
+      ] : [r.classifierError || "The email model is unavailable. No model verdict was produced for this email."]),
+      `Rules-only score (for comparison, not used for the verdict): ${rules.score}/100.`,
       `From: ${r.from.name ? r.from.name + " " : ""}<${r.from.address}>`,
       `Reply-To: ${r.parsed.replyTo ?? "(same)"}`,
       `SPF ${r.parsed.auth.spf} · DKIM ${r.parsed.auth.dkim} · DMARC ${r.parsed.auth.dmarc}`,
       `Links: ${r.parsed.links} · Attachments: ${r.parsed.attachments}`,
       `Message ${r.messageId}${r.resolvedFromThread ? " (resolved from thread ID)" : ""}`,
-      ...r.reasons.map((x) => `• ${x.title}`),
-      ...r.trust.map((t) => `✓ ${t}`),
+      ...rules.reasons.map((x) => `• Rule: ${x.title}`),
+      ...rules.trust.map((t) => `✓ ${t}`),
     ];
     for (const text of lines) {
       const p = document.createElement("div");

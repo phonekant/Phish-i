@@ -2,7 +2,7 @@
 import { signIn, signOut, isSignedIn, NotSignedInError } from "./auth.js";
 import { getMessage, getLatestMessageIdInThread, countMessagesFrom } from "./api.js";
 import { parseMessage } from "./parse.js";
-import { scoreEmail } from "../scoring/score.js";
+import { buildAnalysis } from "../scoring/verdict.js";
 import { runClassifier } from "../classifier/client.js";
 
 // Small in-memory cache so re-opening the same email doesn't re-hit the API.
@@ -43,29 +43,40 @@ async function analyzeEmail(messageId) {
   });
 
   const prior = await countMessagesFrom(email.from.address).catch(() => undefined);
+
+  // Phone's classifier is the primary verdict. If it fails, say so; never substitute the rules.
   let classifier = null;
   let classifierError = null;
   try {
-    classifier = await runClassifier(email);
+    const output = await runClassifier(email);
+    // Keep only what the UI needs. The model's probability/odds are deliberately not stored or shown.
+    classifier = { score: output.score, threshold: output.threshold, modelId: output.modelId };
   } catch (error) {
-    classifierError = 'The local classifier is unavailable. This result uses the email rules only.';
-    log('classifier unavailable', { error:error.message });
+    classifierError = `The email model is unavailable (${error.message}). No model verdict was produced for this email.`;
+    console.warn(
+      "[Phish-i] Email model UNAVAILABLE: no model verdict for this email.",
+      `Reason: ${error.message}.`,
+      "If the classifier runtime is missing, run `npm ci` in classifier/releases/tiny-hashed-links-v1",
+      "and check `node scripts/check-imports.mjs`. The offscreen document's console has details."
+    );
   }
-  const heuristic = scoreEmail(email, { priorMessagesFromSender: prior });
-  const scored = classifier
-    ? scoreEmail(email, { priorMessagesFromSender: prior, classifierProb:classifier.probability })
-    : heuristic;
-  log("4. scored", { score: scored.score, level: scored.level, signals: scored.reasons.map((r) => r.id) });
+  const analysis = buildAnalysis(email, { priorMessagesFromSender: prior, classifier, classifierError });
+  log("4. scored", {
+    modelAvailable: analysis.model.available, modelScore: analysis.model.score ?? null,
+    modelWarning: analysis.model.warning ?? null, rulesScore: analysis.rules.score,
+    rulesSignals: analysis.rules.reasons.map((r) => r.id),
+  });
 
   const result = {
     messageId: raw.id, threadId: raw.threadId, resolvedFromThread,
     from: email.from, subject: email.subject,
     parsed: { auth: email.auth, links: email.links.length, attachments: email.attachments.length, replyTo: email.replyTo?.address ?? null },
-    ...scored,
-    classifier,
-    classifierError,
-    heuristicScore: heuristic.score,
+    model: analysis.model,             // primary verdict (Phone's classifier)
+    classifierError: analysis.classifierError,
+    rules: analysis.rules,             // Eddy's rule-based score, for comparison only
   };
+  // Don't cache a result without a model verdict, so reopening the email retries the model.
+  if (!result.model.available) { await saveRecent(result); return result; }
   cache.set(messageId, result);
   if (cache.size > 200) cache.delete(cache.keys().next().value);
   await saveRecent(result);
@@ -81,14 +92,6 @@ async function saveRecent(result) {
   await chrome.storage.session.set({ [RECENT_KEY]: next });
 }
 
-// Score on the toolbar icon for the Gmail tab, so there's a visible signal without opening anything.
-const BADGE_COLORS = { safe: "#2e7d32", caution: "#f9a825", warning: "#ef6c00", danger: "#c62828" };
-function setBadge(tabId, result) {
-  if (tabId == null) return;
-  chrome.action.setBadgeText({ tabId, text: String(result.score) });
-  chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLORS[result.level] });
-}
-
 const handlers = {
   "phishi:signIn": async () => { await signIn(); return { signedIn: true }; },
   "phishi:signOut": async () => {
@@ -100,9 +103,8 @@ const handlers = {
   "phishi:status": async () => ({ signedIn: await isSignedIn() }),
   "phishi:analyzeEmail": async ({ messageId, idSource }, sender) => {
     log("1. content script detected email", { messageId, idSource, tabId: sender.tab?.id });
-    const result = await analyzeEmail(messageId);
-    setBadge(sender.tab?.id, result);
-    return result;
+    // No toolbar badge here: David's tracker count is the only badge. Results show in the popup.
+    return analyzeEmail(messageId);
   },
 };
 

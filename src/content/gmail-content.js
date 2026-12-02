@@ -3,7 +3,8 @@
 //
 // Interface for Maggie's banner: listen for the DOM event below.
 //   window.addEventListener("phishi:emailResult", (e) => renderBanner(e.detail.result, e.detail.anchor));
-//   e.detail.result = { messageId, score, level, label, reasons[], trust[], from, subject, version }
+//   e.detail.result = { messageId, model: { available, score, threshold, warning, label },
+//                       classifierError, rules: { score, level, label, reasons[], trust[] }, from, subject }
 //   e.detail.anchor = the Gmail message element to attach the banner to
 // Until the banner exists, results are logged to the console.
 
@@ -48,7 +49,10 @@
       return;
     }
     window.dispatchEvent(new CustomEvent("phishi:emailResult", { detail: { result: res.data, anchor } }));
-    console.info(`[Phish-i] ${res.data.score}/100 (${res.data.level}) — ${res.data.subject}`, res.data.reasons);
+    const m = res.data.model;
+    console.info(m.available
+      ? `[Phish-i] model ${m.score}/100 (warning at ${m.threshold}+): ${m.warning ? "WARNING" : "no warning"}`
+      : "[Phish-i] model unavailable: no verdict for this email");
   }
 
   // Gmail is a single-page app; watch for messages being rendered.

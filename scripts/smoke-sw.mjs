@@ -34,8 +34,26 @@ const storageArea = {
 };
 
 const fetched = [];
+// A synthetic Gmail message (no real account is used).
+const b64url = (t) => Buffer.from(t).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const gmailMessage = {
+  id: "m1", threadId: "t1", labelIds: ["INBOX"],
+  payload: {
+    mimeType: "text/plain",
+    headers: [
+      { name: "From", value: "PayPal Security <alerts@paypa1-secure.com>" },
+      { name: "Subject", value: "Urgent: verify your account" },
+      { name: "Authentication-Results", value: "mx.google.com; spf=fail; dkim=none; dmarc=fail" },
+    ],
+    body: { data: b64url("Dear customer, verify your account password immediately.") },
+  },
+};
 globalThis.fetch = async (url) => {
   fetched.push(url);
+  if (String(url).startsWith("https://gmail.googleapis.com/")) {
+    const data = String(url).includes("/messages/") ? gmailMessage : { messages: [] };
+    return { ok: true, status: 200, json: async () => data, text: async () => "" };
+  }
   const path = join(ROOT, String(url).replace("chrome-extension://test/", ""));
   try {
     const body = readFileSync(path, "utf8");
@@ -45,13 +63,15 @@ globalThis.fetch = async (url) => {
   }
 };
 
+let classifierReply = async () => ({ ok: true, data: { score: 72, threshold: 65, warning: true, probability: 0.72, odds: 0.9, modelId: "tiny-hashed-links-v1" } });
 const activeTab = { id: 7, url: "https://news.example.com/story", active: true };
 globalThis.chrome = {
   runtime: {
     id: "test",
     onMessage: event("runtime.onMessage"),
     getURL: (p) => `chrome-extension://test/${p}`,
-    sendMessage: async () => undefined,
+    // The offscreen classifier's reply; switched per check below.
+    sendMessage: async (msg) => (msg?.type === "phishi:classifyLocal" ? classifierReply() : undefined),
     getContexts: async () => [],
   },
   storage: { session: storageArea, local: storageArea, onChanged: event("storage.onChanged") },
@@ -70,7 +90,7 @@ globalThis.chrome = {
     updateEnabledRulesets: async () => {},
   },
   action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
-  identity: { getAuthToken: async () => ({}), removeCachedAuthToken: async () => {}, clearAllCachedAuthTokens: async () => {} },
+  identity: { getAuthToken: async () => ({ token: "test-token" }), removeCachedAuthToken: async () => {}, clearAllCachedAuthTokens: async () => {} },
   offscreen: { createDocument: async () => {} },
 };
 
@@ -133,6 +153,43 @@ await new Promise((r) => setTimeout(r, 10));
 check("tracker cleanup on navigation leaves the domain result alone", () => {
   assert.ok(session.has("tab_7"), "tab_7 (domain) still present");
   assert.ok(!session.has("trackers_tab_7"), "trackers_tab_7 cleared");
+});
+
+// Email analysis through the real Gmail module: model available, then unavailable.
+const gmailListener = listeners["runtime.onMessage"].find((fn) =>
+  fn({ type: "phishi:status" }, { id: "test" }, () => {}) === true);
+const ask = (msg) => new Promise((res) => gmailListener(msg, { id: "test", tab: { id: 3 } }, res));
+
+const warnings = []; // everything the worker logs during email analysis
+console.info = console.warn = (...a) => warnings.push(a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
+let reply = await ask({ type: "phishi:analyzeEmail", messageId: "m1", idSource: "test" });
+check("email verdict comes from the model (score >= 65 -> warning), rules kept separately", () => {
+  assert.equal(reply.ok, true, reply.error);
+  const r = reply.data;
+  assert.deepEqual({ ...r.model }, { available: true, score: 72, threshold: 65, warning: true,
+    modelId: "tiny-hashed-links-v1", label: "Phishing warning from the model" });
+  assert.equal(r.classifierError, null);
+  assert.ok(Number.isInteger(r.rules.score) && r.rules.score > 0, "rules score present");
+  assert.ok(!("score" in r) && !("level" in r), "no top-level combined score");
+  assert.ok(!JSON.stringify(r).includes("probability"), "probability not stored");
+});
+check("result saved to phishiRecent for the popup", () =>
+  assert.equal(session.get("phishiRecent")?.[0]?.messageId, "m1"));
+
+classifierReply = async () => { throw new Error("Could not establish connection. Receiving end does not exist."); };
+reply = await ask({ type: "phishi:analyzeEmail", messageId: "m2", idSource: "test" });
+check("model unavailable: explicit message, no substitute verdict, reason logged", () => {
+  assert.equal(reply.ok, true, reply.error);
+  assert.equal(reply.data.model.available, false);
+  assert.equal(reply.data.model.warning, undefined);
+  assert.match(reply.data.classifierError, /unavailable/);
+  assert.ok(Number.isInteger(reply.data.rules.score), "rules comparison still present");
+  assert.ok(warnings.some((w) => w.includes("UNAVAILABLE") && w.includes("Receiving end does not exist")));
+});
+check("logs never include the email body, subject or the OAuth token", () => {
+  const all = warnings.join("\n");
+  assert.ok(all.includes("4. scored"), "stage logs were captured");
+  for (const secret of ["Dear customer", "verify your account", "test-token"]) assert.ok(!all.includes(secret), secret);
 });
 
 console.log = (...a) => process.stdout.write(a.join(" ") + "\n");
