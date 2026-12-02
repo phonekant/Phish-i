@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <title>Phish-i Safety Assistant</title>
   <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="integration.css">
 </head>
 <body>
   <!-- Header -->
@@ -17,14 +18,14 @@
   <!-- security repirt -->
   <main class="report-container">
     <!-- score out of 100 -->
-    <div class="site-banner status-safe" id="site-status-box">
+    <div class="site-banner status-neutral" id="site-status-box">
       <div class="score-circle">
-        <span id="privacy-score">88</span>
+        <span id="privacy-score">—</span>
         <small>/ 100</small>
       </div>
       <div class="status-text">
-        <h2 id="status-heading">This Website Looks Safe</h2>
-        <p id="current-domain">amazon.com</p>
+        <h2 id="status-heading">Checking this website…</h2>
+        <p id="current-domain"></p>
       </div>
     </div>
 
@@ -39,24 +40,39 @@
 
     <section class="info-card">
       <h3>🔒 Website Security </h3>
-      <p id="cert-plain-text">
-        <strong>Verified Store:</strong> This site has a valid safety certificate issued to Amazon.com, Inc. It has been active for over 20 years.
-      </p>
+      <p id="cert-plain-text">Certificate details aren't checked in this version.</p>
     </section>
 
     <section class="info-card">
       <h3>🔍 AI Safety & Privacy Check</h3>
       <ul id="summary-bullets" class="plain-list">
-        <li>✅ No phishing or scam patterns detected on this page.</li>
-        <li>🛡️ <strong>3 advertising trackers</strong> were detected.</li>
+        <li>Loading…</li>
       </ul>
     </section>
 
+    <!-- Phish-i integration: tracker protection (David's toggles and list) -->
+    <section class="info-card" id="tracker-card">
+      <h3>🛡️ Tracker Protection</h3>
+      <p id="tracker-summary">Loading…</p>
+      <label class="toggle-row"><input type="checkbox" id="toggle-global"> <span>Block trackers on all sites</span></label>
+      <label class="toggle-row"><input type="checkbox" id="toggle-site"> <span id="site-pause-label">Pause blocking on this site</span></label>
+      <ul id="tracker-list" class="plain-list"></ul>
+    </section>
+
+    <!-- Phish-i integration: Gmail sign-in and recently analyzed emails (Eddy + Phone's model) -->
+    <section class="info-card" id="gmail-card">
+      <h3>📧 Gmail Email Check</h3>
+      <p id="gmail-status">Checking…</p>
+      <button id="gmail-toggle" class="primary-btn" hidden></button>
+      <p id="gmail-error" class="integration-error"></p>
+      <div id="recent-emails"></div>
+    </section>
+
     <!-- action button -->
-    <button id="scan-again-btn" class="primary-btn">Re-Scan This Page</button>
+    <button id="scan-again-btn" class="primary-btn">Refresh Report</button>
     <p id="scan-status" class="scan-status hidden" role="status"></p>
   </main>
 
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>

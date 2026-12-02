@@ -2,3 +2,10 @@ classifier/data/raw/
 classifier/data/emails.csv
 classifier/data/benchmark.csv
 __pycache__/
+
+# Chrome writes its indexed DNR ruleset here when the repo is loaded unpacked
+_metadata/
+
+# Packed-extension artifacts
+*.pem
+*.crx

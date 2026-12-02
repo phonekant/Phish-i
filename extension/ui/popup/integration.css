@@ -1,0 +1,55 @@
+/* Phish-i integration styles: only what Maggie's popup.css doesn't cover yet.
+   Her popup.css is unchanged; these reuse her colours and sizes. */
+
+/* Website card when there is no verdict to colour (check not active yet, no result, error). */
+.site-banner.status-neutral {
+  background-color: #1E293B;
+}
+
+.info-card p {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+.info-card .primary-btn {
+  margin-bottom: 8px;
+}
+
+.integration-error {
+  color: #B71C1C;
+  font-size: 14px;
+}
+
+.integration-error:empty {
+  display: none;
+}
+
+.email-item {
+  border-top: 1px solid #CBD5E1;
+  padding: 8px 0;
+}
+
+.email-item summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.email-item .email-verdict-warning {
+  color: #B71C1C;
+}
+
+.email-item .email-line {
+  font-size: 13px;
+  color: #334155;
+  margin: 2px 0 0 12px;
+}
