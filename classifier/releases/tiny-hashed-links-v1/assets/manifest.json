@@ -1,0 +1,66 @@
+{
+  "format": "phishi-browser-evaluation-v1",
+  "source_sha256": "cc77c5acd1d650e422df1d741223456bac200dc881708bdaeaac013b8945c823",
+  "tensors": {
+    "network.weights.weight": {
+      "offset": 0,
+      "bytes": 3145728,
+      "shape": [
+        262144,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "network.bias": {
+      "offset": 3145728,
+      "bytes": 12,
+      "shape": [
+        3
+      ],
+      "dtype": "float32"
+    },
+    "subword.bias": {
+      "offset": 3145740,
+      "bytes": 12,
+      "shape": [
+        3
+      ],
+      "dtype": "float32"
+    },
+    "subword.weights.weight": {
+      "offset": 3145752,
+      "bytes": 3145728,
+      "shape": [
+        262144,
+        3
+      ],
+      "dtype": "float32"
+    },
+    "potion.weights": {
+      "offset": 6291480,
+      "bytes": 7559168,
+      "shape": [
+        29528,
+        256
+      ],
+      "dtype": "int8"
+    },
+    "potion.scale": {
+      "offset": 13850648,
+      "bytes": 118112,
+      "shape": [
+        29528,
+        1
+      ],
+      "dtype": "float32"
+    }
+  },
+  "threshold": 65,
+  "special": {
+    "cls": 101,
+    "sep": 102,
+    "pad": 0
+  },
+  "evidence_format": "observed-email-v3",
+  "baseline_url_view": "hashed_text_only_v1"
+}

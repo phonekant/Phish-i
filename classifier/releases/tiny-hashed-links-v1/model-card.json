@@ -1,0 +1,65 @@
+{
+  "model_id": "tiny-hashed-links-v1",
+  "source_checkpoint": "tiny_hashed_links.pt",
+  "checkpoint_sha256": "cc77c5acd1d650e422df1d741223456bac200dc881708bdaeaac013b8945c823",
+  "checkpoint_bytes": 20334636,
+  "warning_threshold": 65,
+  "score_range": [
+    1,
+    100
+  ],
+  "higher_score_means": "higher_phishing_risk",
+  "architecture": "BERT Tiny plus lexical, subword and static semantic baseline ensemble",
+  "classes": [
+    "legit",
+    "spam",
+    "phishing"
+  ],
+  "contextual_weight": 0.35,
+  "evidence_format": "observed-email-v3",
+  "baseline_url_view": "hashed_text_only_v1",
+  "metrics_scope": "Reused development datasets; not independent real-inbox accuracy estimates",
+  "development_results": {
+    "test": {
+      "messages": 13618,
+      "phishing": 2626,
+      "detected": 2517,
+      "false_alerts": 12,
+      "accuracy": 0.9911146759986877,
+      "balanced_accuracy": 0.978700149994845
+    },
+    "FERB": {
+      "messages": 9480,
+      "phishing": 4708,
+      "detected": 3456,
+      "false_alerts": 259,
+      "accuracy": 0.8406118154525757,
+      "balanced_accuracy": 0.8398973657579152
+    },
+    "Diagnostic": {
+      "messages": 2000,
+      "phishing": 1000,
+      "detected": 956,
+      "false_alerts": 194,
+      "accuracy": 0.8809999823570251,
+      "balanced_accuracy": 0.881
+    },
+    "campus_test": {
+      "messages": 271,
+      "phishing": 271,
+      "detected": 221,
+      "false_alerts": 0,
+      "accuracy": 0.8154981732368469,
+      "balanced_accuracy": 0.8154981549815498
+    },
+    "finance_test": {
+      "messages": 84,
+      "phishing": 52,
+      "detected": 48,
+      "false_alerts": 0,
+      "accuracy": 0.9523809552192688,
+      "balanced_accuracy": 0.9615384615384616
+    }
+  },
+  "integration_status": "Connected to the existing Gmail extension through an offscreen document; synthetic extension workflow and failure fallback passed; live Gmail testing pending"
+}

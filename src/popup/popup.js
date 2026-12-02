@@ -40,6 +40,11 @@ function renderRecent(recent = []) {
     s.textContent = `${r.score}/100 ${r.label} — ${r.subject || "(no subject)"}`;
     d.append(s);
     const lines = [
+      ...(r.classifier ? [
+        `Email model: ${r.classifier.score}/100; warning threshold ${r.classifier.threshold}. Higher means more phishing risk.`,
+        `Email rules alone: ${r.heuristicScore}/100. The heading shows the combined rule score.`,
+      ] : []),
+      ...(r.classifierError ? [r.classifierError] : []),
       `From: ${r.from.name ? r.from.name + " " : ""}<${r.from.address}>`,
       `Reply-To: ${r.parsed.replyTo ?? "(same)"}`,
       `SPF ${r.parsed.auth.spf} · DKIM ${r.parsed.auth.dkim} · DMARC ${r.parsed.auth.dmarc}`,
