@@ -4,8 +4,8 @@
     "sha256": "2f21d2245886c2ee7c64b5b515976d29bad0baed47b5fb9e23ff8779179a4393"
   },
   "README.md": {
-    "bytes": 5872,
-    "sha256": "eb55691ed88c8b56debe34277a9554c27c6e7702d7c594dbb879e67a5d4957df"
+    "bytes": 5857,
+    "sha256": "f9d2accf5b11e592d49d205c3b5e41ace32956f756efe7a00cde3b71bb73484b"
   },
   "assets/context.onnx": {
     "bytes": 5933845,
@@ -56,8 +56,8 @@
     "sha256": "67c4de70bbaee90cc963998331d637ae3d291c10dcaa2ffec3f7219f47b024e6"
   },
   "features.mjs": {
-    "bytes": 3520,
-    "sha256": "889a27b92feb1952b745984e5787c14c243c45d7b2f26683b06bcc6ea985bc06"
+    "bytes": 3496,
+    "sha256": "e10e6c5d167d3b63765bdf4124f5dd75fd2923cc1608be68f780078fd4d22f2a"
   },
   "model-card.json": {
     "bytes": 1919,
@@ -72,8 +72,8 @@
     "sha256": "1dea37266715605c140af23443c769a7ed64292561b54653cf3053446dc924be"
   },
   "runtime.mjs": {
-    "bytes": 2839,
-    "sha256": "95d88516bcccd28893bfd86cbc0c0be32f10cb456cdf7cb585daa009cb820623"
+    "bytes": 2817,
+    "sha256": "2c68408c011090c5a4be0453180c712b69937d39804a7b835737689402405f7d"
   },
   "synthetic-checks.json": {
     "bytes": 27927,
@@ -82,6 +82,34 @@
   "tiny_hashed_links.pt": {
     "bytes": 20334636,
     "sha256": "cc77c5acd1d650e422df1d741223456bac200dc881708bdaeaac013b8945c823"
+  },
+  "vendor/README.md": {
+    "bytes": 1123,
+    "sha256": "34f7394b379157eeeafb51ceb720ffb79982317a474e6e81a8be2e0e7ba02ecf"
+  },
+  "vendor/onnxruntime-web/LICENSE": {
+    "bytes": 1073,
+    "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+  },
+  "vendor/onnxruntime-web/ort-wasm-simd-threaded.mjs": {
+    "bytes": 24738,
+    "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+  },
+  "vendor/onnxruntime-web/ort-wasm-simd-threaded.wasm": {
+    "bytes": 14848852,
+    "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+  },
+  "vendor/onnxruntime-web/ort.wasm.min.mjs": {
+    "bytes": 53725,
+    "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234"
+  },
+  "vendor/tokenizers/LICENSE": {
+    "bytes": 11357,
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "vendor/tokenizers/tokenizers.mjs": {
+    "bytes": 98937,
+    "sha256": "1c4a848f86156201c033d6cd08c4cf81ae1088552acec3367f31ef086edf5af0"
   },
   "worker.mjs": {
     "bytes": 644,

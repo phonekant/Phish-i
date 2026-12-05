@@ -13,18 +13,17 @@ It excludes source emails and other model experiments.
 - `worker.mjs`, `runtime.mjs`, `features.mjs`, `evidence.mjs`: inference and input preparation.
 - `model-card.json`: model identity, saved threshold and development results.
 - `synthetic-checks.json`, `check.html`, `check.mjs`, `browser-verification.json`: six synthetic export checks and their results.
+- `vendor/`: the ONNX Runtime Web and tokenizer files that the browser loads, 15,026,252 bytes. See `vendor/README.md`.
 - `checksums.json`: file sizes and SHA-256 values for this package.
 
 The browser needs the assets and runtime files; it does not need the `.pt` checkpoint.
-The dependency files installed by npm are additional to these sizes.
 Model file size does not establish runtime memory use.
 
 ## Local browser check
 
-From this directory, install the pinned dependencies and start a local server:
+From this directory, start a local server:
 
 ```bash
-npm ci
 python3 -m http.server 8771 --bind 127.0.0.1
 ```
 
@@ -91,7 +90,7 @@ The popup shows the model score and the rules-only score separately from the com
 If inference fails, the worker uses the existing rules and the popup displays a notice.
 The combined score has not inherited this model's evaluation results.
 
-Package the runtime dependencies locally for the extension.
+The runtime files are in `vendor/`, so the extension works without `npm ci`.
 The root manifest allows the local WASM runtime through its content security policy.
 Do not load executable runtime code from a remote CDN.
 
@@ -116,7 +115,6 @@ Keep the source and license records in `classifier/data/README.md` with the proj
 
 ## Test the existing extension
 
-Run `npm ci` in this package directory.
 In Chrome, load the repository root through the extensions page.
 Connect Gmail through Eddy's existing popup and open an email.
 Expand its result to compare the model, rules-only and combined scores.
