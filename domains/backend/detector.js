@@ -1,6 +1,6 @@
 import { normalizeHostname, getSkeleton } from "./domainNormalizer.js";
 import { generateSkeletonMap } from "./skeletonMap.js";
-import { findHomographMatches } from "./homographsquatting.js";
+import { buildSkeletonIndex, findHomographMatches } from "./homographsquatting.js";
 import { findTypoMatches } from "./typosquatting.js";
 import { scoreRisk } from "./riskScorer.js";
 
@@ -27,7 +27,8 @@ export async function detectSpoofing(
     inputHostname,
     {
         similarityThreshold = DEFAULT_SIMILARITY_THRESHOLD,
-        maxMatches = DEFAULT_MAX_MATCHES
+        maxMatches = DEFAULT_MAX_MATCHES,
+        trustedDomains
     } = {}
 ) {
     if (typeof similarityThreshold !== "number" ||
@@ -50,7 +51,11 @@ export async function detectSpoofing(
         };
     }
 
-    const skeletonIndex = await generateSkeletonMap();
+    // Allow callers (including deterministic tests) to provide a trusted list
+    // without fetching the live Tranco list.
+    const skeletonIndex = trustedDomains === undefined
+        ? await generateSkeletonMap()
+        : buildSkeletonIndex(trustedDomains);
 
     // An exact hostname in the trusted list is treated as trusted.
     // Exact hostname matching avoids trusting attacker.example.com merely
