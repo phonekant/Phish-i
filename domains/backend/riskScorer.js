@@ -1,2 +1,34 @@
-// This file combines the results from your detection components. Maybe not needed because
-// it could be in detector.js?
+/*
+ * Converts matching evidence into a user-facing risk assessment.
+ * Scores are heuristic prioritization values, not calibrated probabilities.
+ */
+
+export function scoreRisk({ exactMatches = [], fuzzyMatches = [] } = {}) {
+    if (exactMatches.length > 0) {
+        return {
+            riskScore: 95,
+            riskLevel: "very-high",
+            verdict: "likely-impersonation"
+        };
+    }
+
+    if (fuzzyMatches.length > 0) {
+        const bestSimilarity = fuzzyMatches[0].similarityScore;
+        const score = Math.max(
+            50,
+            Math.min(89, Math.round(50 + ((bestSimilarity - 0.85) / 0.15) * 39))
+        );
+
+        return {
+            riskScore: score,
+            riskLevel: score >= 75 ? "high" : "moderate",
+            verdict: "possible-impersonation"
+        };
+    }
+
+    return {
+        riskScore: 0,
+        riskLevel: "unknown",
+        verdict: "no-match-found"
+    };
+}
