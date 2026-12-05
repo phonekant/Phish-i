@@ -146,6 +146,7 @@ const STATES = new Set(["none", "pending", "result", "unavailable", "signedOut",
 
 async function setTabEmail(tabId, { pageId, seq, state, messageId = null, epoch }) {
   if (typeof tabId !== "number" || !STATES.has(state)) return { applied: false };
+  let stored = null;
   const applied = await serial(async () => {
     const { [EMAIL_BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(EMAIL_BY_TAB_KEY);
     const prev = byTab[tabId];
@@ -162,10 +163,12 @@ async function setTabEmail(tabId, { pageId, seq, state, messageId = null, epoch 
       entry.result = result;
     }
     await chrome.storage.session.set({ [EMAIL_BY_TAB_KEY]: { ...byTab, [tabId]: entry } });
+    stored = entry;
     return true;
   });
   if (applied) await refreshBadge(tabId);
-  return { applied };
+  // The content script shows the banner only for the state stored here (see gmail-content.js).
+  return applied ? { applied, state: stored.state, messageId: stored.messageId } : { applied };
 }
 
 // Protection, the email switch or sign-in changed: drop every tab's email state (the content

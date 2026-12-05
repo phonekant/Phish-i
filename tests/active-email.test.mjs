@@ -4,7 +4,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
-const { routeOf, ActiveEmail } = createRequire(import.meta.url)("../src/content/active-email.js");
+const require = createRequire(import.meta.url);
+const { routeOf, ActiveEmail, bannerFor, DANGER_FROM, stateFromResponse } = require("../src/content/active-email.js");
+const { adviceFor } = require("../src/content/banner.js");
+const { LEVELS } = await import("../src/scoring/levels.js");
 
 const T1 = "FMfcgzQXJWDsKmVhtRxDqBzzNlbzVwWn";
 const T2 = "FMfcgzQXJWDsKmVhtRxDqBzzNlbzVwXp";
@@ -192,4 +195,53 @@ test("reports are de-duplicated", async () => {
   const h = harness();
   for (let i = 0; i < 3; i++) h.active.update({ hash: "#inbox", visibleIds: [] });
   assert.equal(h.reports.length, 1);
+});
+
+// ---------------- Banner decision ----------------
+const shown = (score, source = "model", { confirm = true, dismissed = new Set(), reasons = [] } = {}) => {
+  const current = stateFromResponse("a", { ok: true, data: { risk: { score, source }, epoch: 1, reasons } });
+  const confirmed = confirm ? { state: current.state, messageId: "a" } : null;
+  return bannerFor({ current, confirmed, dismissed });
+};
+
+test("banner threshold matches the danger level (65)", () => {
+  assert.equal(DANGER_FROM, LEVELS.find((l) => l.name === "careful").to + 1);
+});
+
+test("banner: model 64 -> none, model 65 -> shown", () => {
+  assert.equal(shown(64), null);
+  assert.deepEqual(shown(65), { messageId: "a", score: 65, signals: [] });
+});
+
+test("banner: never for a rules-only result, however high", () => {
+  assert.equal(shown(72, "rules"), null);
+  assert.equal(shown(100, "rules"), null);
+});
+
+test("banner: only when the worker stored the same state for this tab", () => {
+  assert.equal(shown(90, "model", { confirm: false }), null);
+  const current = stateFromResponse("a", model(90));
+  assert.equal(bannerFor({ current, confirmed: { state: "result", messageId: "b" }, dismissed: new Set() }), null);
+  assert.equal(bannerFor({ current, confirmed: { state: "pending", messageId: "a" }, dismissed: new Set() }), null);
+});
+
+test("banner: dismissed for that message only", () => {
+  assert.equal(shown(90, "model", { dismissed: new Set(["a"]) }), null);
+  assert.ok(shown(90, "model", { dismissed: new Set(["b"]) }));
+});
+
+test("banner: none while pending, in the inbox, off, signed out or on error", () => {
+  for (const current of [{ state: "pending", messageId: "a" }, { state: "none", messageId: null }, { state: "off", messageId: "a" },
+    { state: "signedOut", messageId: "a" }, { state: "error", messageId: "a" }]) {
+    assert.equal(bannerFor({ current, confirmed: { state: "result", messageId: "a" }, dismissed: new Set() }), null, current.state);
+  }
+});
+
+test("banner content: signal ids/titles without the model entry, and one next step", () => {
+  const reasons = [{ id: "model", category: "model", title: "Model" }, { id: "credentialRequest", category: "content", title: "Asks you to log in", detail: "x", weight: 0.4 },
+    { id: "urgency", category: "content", title: "Pressures you to act fast", detail: "y", weight: 0.2 }];
+  const b = shown(80, "model", { reasons });
+  assert.deepEqual(b.signals, [{ id: "credentialRequest", title: "Asks you to log in" }, { id: "urgency", title: "Pressures you to act fast" }]);
+  assert.equal(adviceFor(b.signals), "Do not enter your password from a link in this email.");
+  assert.match(adviceFor([]), /Do not click its links/);
 });

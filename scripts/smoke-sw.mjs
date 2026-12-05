@@ -178,8 +178,9 @@ await check("phishi:activeEmail pending: stored for the tab, badge cleared", () 
   assert.equal(tabEmail()?.state, "pending");
   assert.equal(mock.badge[GMAIL_TAB]?.text, "");
 });
-await report("result", "m1", reply.data.epoch);
+const stored = await report("result", "m1", reply.data.epoch);
 await check("phishi:activeEmail result: the worker's own result stored per tab; badge 72 alarmed", () => {
+  assert.deepEqual(stored.data, { applied: true, state: "result", messageId: "m1" }, "reply confirms what was stored (the banner uses it)");
   assert.equal(tabEmail()?.state, "result");
   assert.equal(tabEmail()?.result?.risk?.score, 72);
   assert.equal(mock.badge[GMAIL_TAB]?.text, "72");
@@ -215,8 +216,9 @@ await check("model unavailable: rules-only result (source rules)", () => {
   assert.equal(reply.data.risk.source, "rules");
 });
 await report("result", "m2", reply.data.epoch);
-await check("rules-only: stored as unavailable, badge capped at the wary fish", () => {
+await check("rules-only: stored as unavailable, badge '!' (not the rules score), at most the wary fish", () => {
   assert.equal(tabEmail()?.state, "unavailable");
+  assert.equal(mock.badge[GMAIL_TAB]?.text, "!");
   assert.notEqual(mock.mood(GMAIL_TAB), "alarmed");
 });
 await ask({ type: "phishi:analyzeEmail", messageId: "m2" });

@@ -49,7 +49,25 @@
       messageId,
       risk: data.risk,
       epoch: data.epoch,
+      // Signal ids and titles only (for the banner); the model's own entry is the score itself.
+      signals: (data.reasons || []).filter((r) => r.category !== "model").map((r) => ({ id: r.id, title: r.title })),
     };
+  }
+
+  // ---------------- The banner ----------------
+  // The "Possible phishing" banner shows only when all of these hold:
+  //   - the open email was checked by the model (state "result") and scored 65 or more ("danger");
+  //     a rules-only result never shows it;
+  //   - the worker stored that same state for this tab (confirmed), so the banner agrees with the
+  //     popup and the badge, and a report the worker dropped shows nothing;
+  //   - the user hasn't dismissed it for this message in this page session.
+  const DANGER_FROM = 65;
+  function bannerFor({ current, confirmed, dismissed }) {
+    if (!current || current.state !== "result" || !current.messageId) return null;
+    if (current.risk?.source !== "model" || !(current.risk.score >= DANGER_FROM)) return null;
+    if (!confirmed || confirmed.state !== "result" || confirmed.messageId !== current.messageId) return null;
+    if (dismissed && dismissed.has(current.messageId)) return null;
+    return { messageId: current.messageId, score: current.risk.score, signals: current.signals || [] };
   }
 
   // ---------------- The active email ----------------
@@ -142,7 +160,7 @@
     }
   }
 
-  const api = { routeOf, routeKey, stateFromResponse, ActiveEmail };
+  const api = { routeOf, routeKey, stateFromResponse, bannerFor, DANGER_FROM, ActiveEmail };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PhishiActiveEmail = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -48,8 +48,15 @@
   "content_scripts": [
     {
       "matches": ["https://mail.google.com/*"],
-      "js": ["src/content/active-email.js", "src/content/gmail-content.js"],
+      "js": ["src/content/active-email.js", "src/content/banner.js", "src/content/gmail-content.js"],
       "run_at": "document_idle"
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["extension/ui/banner/banner.css", "src/content/banner.css"],
+      "matches": ["https://mail.google.com/*"]
     }
   ],
 

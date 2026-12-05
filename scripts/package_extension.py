@@ -36,6 +36,7 @@ INCLUDE = [
     "trackers/background.js",
     "trackers/rules/*",
     "trackers/data/*",
+    "extension/ui/banner/banner.css",
 ]
 ## These must never be in the zip, even if a pattern above matches them by mistake.
 NEVER = ["*.pt", "*.py", "*/.DS_Store", ".DS_Store"]

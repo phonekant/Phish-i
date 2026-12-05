@@ -26,6 +26,7 @@ const tok = (n) => `FMfcgzQXJWDsKmVhtRxDqBzzNlbz${String(n).padStart(4, "0")}`;
 const id = (n) => `18c00000000${String(n).padStart(5, "0")}`;
 // conversation token -> message ids, oldest first
 const THREADS = { [tok(1)]: [id(1)], [tok(2)]: [id(2)], [tok(3)]: [id(3)], [tok(4)]: [id(4)], [tok(5)]: [id(5)], [tok(6)]: [id(6)], [tok(7)]: [id(71), id(72), id(73)], [tok(8)]: [id(8)], [tok(9)]: [id(9)] };
+for (let n = 10; n < 20; n++) THREADS[tok(n)] = [id(n)];
 
 // Mock Gmail: the hash changes first, the view is drawn RENDER_DELAY ms later (like Gmail).
 const GMAIL_HTML = `<!doctype html><html><head><title>Mock Gmail</title></head><body><div id="app"></div><script>
@@ -57,8 +58,10 @@ const GMAIL_HTML = `<!doctype html><html><head><title>Mock Gmail</title></head><
 // Installed in the service worker.
 function installFakes() {
   const b64url = (t) => btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  self.T = { gates: {}, fetches: {}, analyze: [], scores: {}, classifier: "model", fail: {}, icons: {} };
-  chrome.identity.getAuthToken = async () => ({ token: "fake-token" });
+  self.T = { gates: {}, fetches: {}, analyze: [], scores: {}, classifier: "model", fail: {}, icons: {}, phishy: {}, signedOut: false };
+  chrome.identity.getAuthToken = async () => { if (T.signedOut) throw new Error("not signed in"); return { token: "fake-token" }; };
+  chrome.identity.removeCachedAuthToken = async () => {};
+  chrome.identity.clearAllCachedAuthTokens = async () => {};
   const realFetch = self.fetch.bind(self);
   self.fetch = async (url, init) => {
     url = String(url);
@@ -70,10 +73,17 @@ function installFakes() {
     const gate = T.gates[mid];
     if (gate && !gate.used) { gate.used = true; await gate.promise; }
     if (T.fail[mid]) return new Response("backend error", { status: 500 });
+    const phishy = T.phishy[mid];
+    const headers = phishy
+      ? [{ name: "From", value: "PayPal Security <alerts@paypa1-secure.com>" }, { name: "Reply-To", value: "help@other-domain.ru" },
+        { name: "Authentication-Results", value: "mx.google.com; spf=fail; dkim=none; dmarc=fail" }]
+      : [{ name: "From", value: "Sender <s@example.com>" }];
+    const text = phishy
+      ? "Dear customer, your account will be suspended within 24 hours. Verify your account password immediately: http://paypa1-secure.com/login. Pay the fee by gift card."
+      : "Hello, see you at noon.";
     return new Response(JSON.stringify({
       id: mid, threadId: "t" + mid, labelIds: ["INBOX"],
-      payload: { mimeType: "text/plain", headers: [{ name: "From", value: "Sender <s@example.com>" }, { name: "Subject", value: "S-" + mid }],
-        body: { data: b64url("Hello, see you at noon.") } },
+      payload: { mimeType: "text/plain", headers: [...headers, { name: "Subject", value: "S-" + mid }], body: { data: b64url(text) } },
     }), { status: 200 });
   };
   const realSend = chrome.runtime.sendMessage.bind(chrome.runtime);
@@ -136,7 +146,14 @@ function installFakes() {
       })),
     ]);
     const state = await sw.evaluate(async (tabId) => (await chrome.storage.session.get("phishiEmailByTab")).phishiEmailByTab?.[tabId] ?? null, tabId);
-    return { badge, fish: t.icons[tabId]?.match(/fish-(\w+)-16/)?.[1] ?? null, ...p, state: state?.state ?? null, stateId: state?.messageId ?? null };
+    const banner = await gmail.evaluate(() => {
+      const hosts = document.querySelectorAll("[data-phishi-banner]");
+      const host = hosts[0];
+      const box = host?.shadowRoot?.querySelector("#safety-ext-banner");
+      return host ? { count: hosts.length, id: host.dataset.phishiBanner, above: host.nextElementSibling?.getAttribute("data-legacy-message-id") ?? null,
+        text: box?.innerText ?? "", bg: box ? getComputedStyle(box).backgroundColor : null, position: box ? getComputedStyle(box).position : null } : null;
+    });
+    return { banner, rulesScore: state?.result?.risk?.source === "rules" ? state.result.risk.score : undefined, badge, fish: t.icons[tabId]?.match(/fish-(\w+)-16/)?.[1] ?? null, ...p, state: state?.state ?? null, stateId: state?.messageId ?? null };
   };
   const waitFor = async (pred, label, timeout = 8000) => {
     const end = Date.now() + timeout;
@@ -278,6 +295,137 @@ function installFakes() {
     ok("race 7: thread with replies: the newest message is scored, no re-scan on re-render",
       JSON.stringify(t.analyze) === JSON.stringify([id(73)]) && !t.fetches[id(71)] && !t.fetches[id(72)] && after.badge === "40" && after.fish === "wary",
       JSON.stringify({ analyze: t.analyze, done: done.badge, after }));
+  });
+
+  // ================= Part 2: the "Possible phishing" banner =================
+  await toInbox();
+  const bannerGone = (v) => v.banner === null;
+
+  await step("banner 64 vs 65", async () => {
+    await set(([a, b]) => { T.scores[a] = 64; T.scores[b] = 65; }, [id(10), id(11)]);
+    await open(`#inbox/${tok(10)}`);
+    const v64 = await waitFor((v) => v.state === "result" && v.stateId === id(10), "64 result");
+    await sleep(600);
+    const v64later = await view();
+    await toInbox();
+    await open(`#inbox/${tok(11)}`);
+    const v65 = await waitFor((v) => v.state === "result" && v.stateId === id(11) && v.banner, "65 banner");
+    ok("banner: model 64 -> no banner, wary fish, yellow 64; model 65 -> banner above the message, alarmed fish, red 65",
+      v64later.banner === null && v64later.badge === "64" && v64later.fish === "wary" &&
+      v65.badge === "65" && v65.fish === "alarmed" && v65.mood === "alarmed" && v65.banner.above === id(11) && v65.banner.count === 1 &&
+      /Possible phishing/.test(v65.banner.text) && /65 out of 100/.test(v65.banner.text) && /Dismiss/.test(v65.banner.text),
+      JSON.stringify({ v64: v64later, v65 }));
+    ok("banner: Maggie's styles load in the shadow root with the placement override (danger red, not fixed)",
+      v65.banner.bg === "rgb(161, 37, 33)" && v65.banner.position === "relative", JSON.stringify(v65.banner));
+    await gmail.screenshot({ path: path.join(OUT, "part2-banner.png") });
+  });
+
+  await step("banner removed on inbox", async () => {
+    await open("#inbox");
+    await sleep(100); // well before the mock redraws (400 ms)
+    const v = await view();
+    ok("banner: removed at once when returning to the inbox", v.banner === null, JSON.stringify(v.banner));
+    await waitFor((v) => v.state === "none" && v.badge === "", "inbox");
+  });
+
+  await step("dismiss", async () => {
+    await set(([a, b]) => { T.scores[a] = 88; T.scores[b] = 77; }, [id(12), id(13)]);
+    await open(`#inbox/${tok(12)}`);
+    await waitFor((v) => v.banner?.id === id(12), "banner 12");
+    await gmail.evaluate(() => window.rerender());
+    const redrawn = await waitFor((v) => v.banner?.id === id(12) && v.banner.above === id(12), "banner back after a redraw");
+    await gmail.getByRole("button", { name: "Dismiss" }).click();
+    const afterClick = await view();
+    for (let i = 0; i < 3; i++) { await gmail.evaluate(() => window.rerender()); await sleep(300); }
+    const afterRedraws = await view();
+    await open(`#inbox/${tok(13)}`);
+    const other = await waitFor((v) => v.banner?.id === id(13), "banner for another email");
+    await open(`#inbox/${tok(12)}`);
+    const back = await waitFor((v) => v.state === "result" && v.stateId === id(12), "back to the dismissed email");
+    await sleep(600);
+    const backLater = await view();
+    ok("dismiss: the banner returns after a plain Gmail redraw; once dismissed it stays hidden for that message across redraws and revisits, still shows for others",
+      redrawn.banner.count === 1 && afterClick.banner === null && afterRedraws.banner === null && other.banner.above === id(13) &&
+      backLater.banner === null && backLater.badge === "88" && backLater.fish === "alarmed",
+      JSON.stringify({ redrawn: redrawn.banner, afterClick: afterClick.banner, afterRedraws: afterRedraws.banner, other: other.banner?.id, back: back.badge, backLater: backLater.banner }));
+  });
+  await toInbox();
+
+  await step("banner rapid changes", async () => {
+    await set(([a, b, c]) => { T.scores[a] = 92; T.scores[b] = 20; T.scores[c] = 95; }, [id(14), id(15), id(16)]);
+    await open(`#inbox/${tok(14)}`);
+    await waitFor((v) => v.banner?.id === id(14), "banner A");
+    await open(`#inbox/${tok(15)}`);
+    await sleep(100);
+    const switched = await view();
+    await gate(id(16));
+    await open(`#inbox/${tok(16)}`);   // C (danger) held
+    await sleep(150);
+    await open(`#inbox/${tok(15)}`);   // straight back to B (low)
+    const b = await waitFor((v) => v.state === "result" && v.stateId === id(15), "B result");
+    await release(id(16));
+    await sleep(1500);
+    const after = await view();
+    ok("rapid changes: the banner goes at once on switching; a late danger scan for C never puts a banner on B",
+      switched.banner === null && b.banner === null && after.banner === null && after.badge === "20" && after.stateId === id(15),
+      JSON.stringify({ switched: switched.banner, after }));
+  });
+  await toInbox();
+
+  await step("banner protection off", async () => {
+    await set((a) => { T.scores[a] = 90; }, id(17));
+    await open(`#inbox/${tok(17)}`);
+    await waitFor((v) => v.banner?.id === id(17), "banner");
+    await settings({ enabled: false });
+    await sleep(100);
+    const offNow = await view();
+    await settings({});
+    await waitFor((v) => v.banner?.id === id(17), "banner back after protection on (email re-checked)");
+    await toInbox();
+    await gate(id(17)); await set((a) => { delete T.fetches[a]; }, id(17));
+    await settings({ email: false }); await settings({}); // drop the cached result so the next open really scans
+    await open(`#inbox/${tok(17)}`);
+    await waitFor((v) => v.state === "pending" && v.stateId === id(17), "pending");
+    await settings({ enabled: false });
+    await waitFor((v) => v.fish === "asleep", "asleep");
+    await release(id(17));
+    await sleep(1500);
+    const after = await view();
+    ok("protection off: removes the banner at once; off while a scan is pending -> no banner, no badge, asleep fish after it finishes",
+      offNow.banner === null && after.banner === null && after.badge === "" && after.fish === "asleep" && after.mood === "asleep",
+      JSON.stringify({ offNow: offNow.banner, after }));
+    await settings({});
+  });
+  await toInbox();
+
+  await step("banner sign out", async () => {
+    await set((a) => { T.scores[a] = 90; }, id(18));
+    await set(() => chrome.storage.local.set({ phishiSignedIn: true }));
+    await open(`#inbox/${tok(18)}`);
+    await waitFor((v) => v.banner?.id === id(18), "banner");
+    await set(() => { T.signedOut = true; });
+    await popup.evaluate(() => chrome.runtime.sendMessage({ type: "phishi:signOut" }));
+    await sleep(150);
+    const now = await view();
+    const later = await waitFor((v) => v.headline === "Sign in to check your Gmail", "signed-out popup");
+    ok("sign out: the banner is removed at once and the badge cleared",
+      now.banner === null && later.banner === null && later.badge === "", JSON.stringify({ now: now.banner, later }));
+    await set(() => { T.signedOut = false; });
+    await set(() => chrome.storage.local.set({ phishiSignedIn: true }));
+  });
+  await toInbox();
+
+  await step("banner rules-only", async () => {
+    await set((a) => { T.phishy[a] = true; T.classifier = "throw"; }, id(19));
+    await open(`#inbox/${tok(19)}`);
+    const v = await waitFor((v) => v.state === "unavailable" && v.stateId === id(19), "rules-only");
+    await sleep(600);
+    const later = await view();
+    await popup.screenshot({ path: path.join(OUT, "part2-popup-rules-only.png") });
+    ok(`rules-only (rules score ${later.rulesScore}): no banner, '!' badge, at most the wary fish, "didn't run" note`,
+      later.banner === null && later.badge === "!" && ["happy", "wary"].includes(later.fish) && ["happy", "wary"].includes(later.mood) &&
+      later.note === "The email model didn't run — this is a rules-only check.", JSON.stringify(later));
+    await set(() => { T.classifier = "model"; });
   });
 
   ok("no service-worker, Gmail page or popup errors", errors.length === 0, errors.join(" | "));

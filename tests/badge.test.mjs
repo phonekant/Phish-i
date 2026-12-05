@@ -43,12 +43,25 @@ test("careful and low email scores use their own colour and fish", async () => {
   assert.equal(mock.mood(GMAIL), "happy");
 });
 
-test("rules-only result (model didn't run): at most the careful colour and the wary fish", async () => {
-  await open(GMAIL, "unavailable", 90, "rules");
+test("rules-only result (model didn't run): '!' instead of a number, careful colour, at most the wary fish", async () => {
+  await open(GMAIL, "unavailable", 72, "rules");
   await refreshBadge(GMAIL);
-  assert.equal(mock.badge[GMAIL].text, "90");
+  assert.equal(mock.badge[GMAIL].text, "!");
   assert.equal(mock.badge[GMAIL].color, color("careful"));
   assert.equal(mock.mood(GMAIL), "wary");
+  await open(GMAIL, "unavailable", 12, "rules");
+  await refreshBadge(GMAIL);
+  assert.equal(mock.badge[GMAIL].text, "!");
+  assert.equal(mock.mood(GMAIL), "happy");
+});
+
+test("model 64 vs 65: wary fish and yellow badge vs alarmed fish and red badge", async () => {
+  await open(GMAIL, "result", 64);
+  await refreshBadge(GMAIL);
+  assert.deepEqual([mock.badge[GMAIL].text, mock.badge[GMAIL].color, mock.mood(GMAIL)], ["64", color("careful"), "wary"]);
+  await open(GMAIL, "result", 65);
+  await refreshBadge(GMAIL);
+  assert.deepEqual([mock.badge[GMAIL].text, mock.badge[GMAIL].color, mock.mood(GMAIL)], ["65", color("danger"), "alarmed"]);
 });
 
 test("email being checked or failed: no number at all (no old score, no tracker count)", async () => {

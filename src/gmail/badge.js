@@ -5,7 +5,8 @@
 //   1. Protection off                        -> no badge, asleep fish
 //   2. The email open in this Gmail tab:
 //        checked by the model                -> its score, in its level colour, with its fish mood
-//        rules-only (the model didn't run)   -> its score, but at most the careful colour and wary fish
+//        rules-only (the model didn't run)   -> "!" (not a number, so it can't be mistaken for a
+//                                               model score), careful colour, at most the wary fish
 //        being checked, or the check failed  -> no badge, happy fish (never the previous email's score)
 //   3. Trackers recorded for this tab        -> David's count, in his colour, happy fish
 //   4. Nothing                               -> no badge, happy fish
@@ -24,6 +25,7 @@ export const RECENT_KEY = "phishiRecent"; // recent email results (see module.js
 export const TRACKER_BADGE_COLOR = "#D9534F"; // David's badge colour in trackers/background.js
 export const trackersKey = (tabId) => `trackers_tab_${tabId}`;
 export const GMAIL_ORIGIN = "https://mail.google.com/";
+export const RULES_ONLY_BADGE = "!";
 
 // The toolbar fish: happy, wary or alarmed for the open email; asleep when protection is off.
 export function fishIcon(mood) {
@@ -51,9 +53,13 @@ export async function badgeFor(tabId) {
   if (!settings.enabled) return { text: "", color: null, mood: "asleep" };
 
   const email = settings.email ? await emailStateFor(tabId) : null;
-  if ((email?.state === "result" || email?.state === "unavailable") && email.result?.risk) {
+  if (email?.state === "result" && email.result?.risk) {
     const level = shownLevel(email.result.risk);
     return { text: String(email.result.risk.score), color: level.badge, mood: level.mood };
+  }
+  if (email?.state === "unavailable" && email.result?.risk) {
+    const careful = LEVELS.find((l) => l.name === "careful");
+    return { text: RULES_ONLY_BADGE, color: careful.badge, mood: shownLevel(email.result.risk).mood };
   }
   // An email is open but has no score yet (or its check failed): show nothing rather than a
   // number that belongs to something else.
