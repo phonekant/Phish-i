@@ -3,11 +3,14 @@ import { getMessage, getLatestMessageIdInThread, countMessagesFrom } from "./gma
 import { parseMessage } from "./gmail/parse.js";
 import { scoreEmail } from "./scoring/score.js";
 import { runClassifier } from "./classifier/client.js";
+import { levelOf } from "./scoring/levels.js";
+import { getSettings, SETTINGS_KEY } from "./settings.js";
 
 // Small in-memory cache so re-opening the same email doesn't re-hit the API.
 const cache = new Map();
 const RECENT_KEY = "phishiRecent"; // chrome.storage.session: what the popup displays
 const MAX_RECENT = 10;
+const BY_TAB_KEY = "phishiByTab"; // chrome.storage.session: { [tabId]: messageId } of the last email opened in each tab
 
 // Debug logging for the service worker console. Never logs bodies, links, or tokens.
 const DEBUG = true;
@@ -64,11 +67,19 @@ async function analyzeEmail(messageId) {
     classifier,
     classifierError,
     heuristicScore: heuristic.score,
+    risk: riskOf(classifier, scored),
   };
   cache.set(messageId, result);
   if (cache.size > 200) cache.delete(cache.keys().next().value);
   await saveRecent(result);
   return result;
+}
+
+// The popup and the badge show one score. The classifier score is the main verdict.
+// The rule score is used only when the classifier is unavailable.
+function riskOf(classifier, scored) {
+  const score = classifier ? classifier.score : Math.max(1, scored.score);
+  return { score, level: levelOf(score).name, source: classifier ? "model" : "rules" };
 }
 
 // Keeps the last few results in session storage (cleared when Chrome closes).
@@ -81,12 +92,28 @@ async function saveRecent(result) {
 }
 
 // Score on the toolbar icon for the Gmail tab, so there's a visible signal without opening anything.
-const BADGE_COLORS = { safe: "#2e7d32", caution: "#f9a825", warning: "#ef6c00", danger: "#c62828" };
+// The badge uses the same score and level colours as the popup.
 function setBadge(tabId, result) {
   if (tabId == null) return;
-  chrome.action.setBadgeText({ tabId, text: String(result.score) });
-  chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLORS[result.level] });
+  chrome.action.setBadgeText({ tabId, text: String(result.risk.score) });
+  chrome.action.setBadgeBackgroundColor({ tabId, color: levelOf(result.risk.score).badge });
 }
+
+// The popup shows the email that was opened last in the current tab.
+async function rememberTab(tabId, messageId) {
+  if (tabId == null) return;
+  const { [BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(BY_TAB_KEY);
+  await chrome.storage.session.set({ [BY_TAB_KEY]: { ...byTab, [tabId]: messageId } });
+}
+
+// When the user turns protection or the email check off, old scores must not stay on the icon.
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== "local" || !changes[SETTINGS_KEY]) return;
+  const settings = changes[SETTINGS_KEY].newValue ?? {};
+  if (settings.enabled !== false && settings.email !== false) return;
+  const { [BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(BY_TAB_KEY);
+  for (const tabId of Object.keys(byTab)) chrome.action.setBadgeText({ tabId: Number(tabId), text: "" }).catch(() => {});
+});
 
 const handlers = {
   "phishi:signIn": async () => { await signIn(); return { signedIn: true }; },
@@ -99,8 +126,11 @@ const handlers = {
   "phishi:status": async () => ({ signedIn: await isSignedIn() }),
   "phishi:analyzeEmail": async ({ messageId, idSource }, sender) => {
     log("1. content script detected email", { messageId, idSource, tabId: sender.tab?.id });
+    const settings = await getSettings();
+    if (!settings.enabled || !settings.email) return { off: true };
     const result = await analyzeEmail(messageId);
     setBadge(sender.tab?.id, result);
+    await rememberTab(sender.tab?.id, result.messageId);
     return result;
   },
 };

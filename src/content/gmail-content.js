@@ -47,8 +47,9 @@
       else console.warn("[Phish-i] Analysis failed:", res?.error);
       return;
     }
+    if (res.data.off) return; // protection is off; the email is checked again after Gmail reloads it
     window.dispatchEvent(new CustomEvent("phishi:emailResult", { detail: { result: res.data, anchor } }));
-    console.info(`[Phish-i] ${res.data.score}/100 (${res.data.level}) — ${res.data.subject}`, res.data.reasons);
+    console.info(`[Phish-i] ${res.data.risk.score}/100 (${res.data.risk.level}) — ${res.data.subject}`, res.data.reasons);
   }
 
   // Gmail is a single-page app; watch for messages being rendered.
