@@ -26,7 +26,7 @@ const tok = (n) => `FMfcgzQXJWDsKmVhtRxDqBzzNlbz${String(n).padStart(4, "0")}`;
 const id = (n) => `18c00000000${String(n).padStart(5, "0")}`;
 // conversation token -> message ids, oldest first
 const THREADS = { [tok(1)]: [id(1)], [tok(2)]: [id(2)], [tok(3)]: [id(3)], [tok(4)]: [id(4)], [tok(5)]: [id(5)], [tok(6)]: [id(6)], [tok(7)]: [id(71), id(72), id(73)], [tok(8)]: [id(8)], [tok(9)]: [id(9)] };
-for (let n = 10; n < 20; n++) THREADS[tok(n)] = [id(n)];
+for (let n = 10; n < 24; n++) THREADS[tok(n)] = [id(n)];
 
 // Mock Gmail: the hash changes first, the view is drawn RENDER_DELAY ms later (like Gmail).
 const GMAIL_HTML = `<!doctype html><html><head><title>Mock Gmail</title></head><body><div id="app"></div><script>
@@ -58,7 +58,7 @@ const GMAIL_HTML = `<!doctype html><html><head><title>Mock Gmail</title></head><
 // Installed in the service worker.
 function installFakes() {
   const b64url = (t) => btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  self.T = { gates: {}, fetches: {}, analyze: [], scores: {}, classifier: "model", fail: {}, icons: {}, phishy: {}, signedOut: false };
+  self.T = { gates: {}, fetches: {}, analyze: [], scores: {}, classifier: "model", fail: {}, icons: {}, phishy: {}, kind: {}, signedOut: false };
   chrome.identity.getAuthToken = async () => { if (T.signedOut) throw new Error("not signed in"); return { token: "fake-token" }; };
   chrome.identity.removeCachedAuthToken = async () => {};
   chrome.identity.clearAllCachedAuthTokens = async () => {};
@@ -67,12 +67,24 @@ function installFakes() {
     url = String(url);
     if (!url.startsWith("https://gmail.googleapis.com/")) return realFetch(url, init);
     const m = url.match(/\/messages\/([^?]+)\?format=full/);
-    if (!m) return new Response(JSON.stringify({ messages: [] }), { status: 200 });
+    if (!m) { // countMessagesFrom: a known sender for "clean" and "urgent" emails
+      const known = Object.values(T.kind).length && /from%3Aknown%40example\.com/.test(url);
+      return new Response(JSON.stringify({ messages: known ? [{ id: "1" }, { id: "2" }, { id: "3" }] : [] }), { status: 200 });
+    }
     const mid = decodeURIComponent(m[1]);
     T.fetches[mid] = (T.fetches[mid] ?? 0) + 1;
     const gate = T.gates[mid];
     if (gate && !gate.used) { gate.used = true; await gate.promise; }
     if (T.fail[mid]) return new Response("backend error", { status: 500 });
+    const kind = T.kind[mid];
+    if (kind === "clean" || kind === "urgent") {
+      return new Response(JSON.stringify({
+        id: mid, threadId: "t" + mid, labelIds: ["INBOX"],
+        payload: { mimeType: "text/plain", headers: [{ name: "From", value: "Kim <known@example.com>" }, { name: "Subject", value: "S-" + mid },
+          { name: "Authentication-Results", value: "mx.google.com; spf=pass smtp.mailfrom=example.com; dkim=pass header.d=example.com; dmarc=pass header.from=example.com" }],
+        body: { data: b64url(kind === "urgent" ? "Can you send me the report as soon as possible? Thanks." : "Lunch tomorrow at noon? Thanks.") } },
+      }), { status: 200 });
+    }
     const phishy = T.phishy[mid];
     const headers = phishy
       ? [{ name: "From", value: "PayPal Security <alerts@paypa1-secure.com>" }, { name: "Reply-To", value: "help@other-domain.ru" },
@@ -158,7 +170,9 @@ function installFakes() {
   const waitFor = async (pred, label, timeout = 8000) => {
     const end = Date.now() + timeout;
     let v;
-    while (Date.now() < end) { v = await view(); if (pred(v)) return v; await sleep(100); }
+    // A scored state counts only once the popup and the badge show it too (they update just after).
+    const settled = (v) => !["result", "unavailable"].includes(v.state) || (v.score !== null && v.badge !== "");
+    while (Date.now() < end) { v = await view(); if (pred(v) && settled(v)) return v; await sleep(100); }
     throw new Error(`timed out waiting for ${label}: ${JSON.stringify(v)}`);
   };
   const toInbox = async () => { await open("#inbox"); await waitFor((v) => v.state === "none" && v.badge === "", "inbox"); };
@@ -426,6 +440,88 @@ function installFakes() {
       later.banner === null && later.badge === "!" && ["happy", "wary"].includes(later.fish) && ["happy", "wary"].includes(later.mood) &&
       later.note === "The email model didn't run — this is a rules-only check.", JSON.stringify(later));
     await set(() => { T.classifier = "model"; });
+  });
+
+  // ================= Part 3: "See why" explains each sign =================
+  await toInbox();
+  const why = () => popup.evaluate(() => {
+    const text = (sel) => document.querySelector(sel)?.textContent ?? null;
+    return {
+      headline: text("#view [data-headline]"), label: text("#view [data-why-label]"), model: text("#view .model-line"), head: text("#view .signals-head"),
+      signals: [...document.querySelectorAll("#view .list li.signal")].map((li) => ({
+        noticed: li.querySelector(".signal-noticed")?.textContent, evidence: li.querySelector(".signal-evidence")?.textContent ?? null,
+        why: li.querySelector(".signal-why")?.textContent, next: li.querySelector(".signal-next")?.textContent })),
+      items: [...document.querySelectorAll("#view .list li:not(.signal)")].map((li) => li.textContent.trim()),
+      note: text("#view [data-note]:not([hidden])"),
+    };
+  });
+  const bannerParts = () => gmail.evaluate(() => {
+    const box = document.querySelector("[data-phishi-banner]")?.shadowRoot;
+    return box ? { noticed: [...box.querySelectorAll(".safety-ext-reasons li")].map((li) => li.textContent), next: box.querySelector(".safety-ext-advice")?.textContent } : null;
+  });
+
+  await step("see why low with a sign", async () => {
+    await set((a) => { T.kind[a] = "urgent"; T.scores[a] = 15; }, id(20));
+    await open(`#inbox/${tok(20)}`);
+    await waitFor((v) => v.state === "result" && v.stateId === id(20), "result");
+    const w = await why();
+    await popup.evaluate(() => document.querySelector("#view .why").open = true);
+    await sleep(1500); // let the signs finish arriving (Phone's list animation)
+    await popup.screenshot({ path: path.join(OUT, "part3-low-with-sign.png") });
+    ok("See why, low score with an observed sign: 'No phishing warning'; model line apart; the sign with what/why/next step",
+      w.headline === "No phishing warning" && w.label === "See why" && /^Model score: 15 out of 100/.test(w.model) && w.head === "What Phish-i noticed" &&
+      w.signals.length === 1 && w.signals[0].noticed === "This email pressures you to act quickly." &&
+      w.signals[0].why === "Urgency can make people skip verification." && w.signals[0].next === "Confirm the request through a contact or website you already know.",
+      JSON.stringify(w));
+  });
+  await toInbox();
+
+  await step("see why no signs", async () => {
+    await set(([a, b]) => { T.kind[a] = "clean"; T.scores[a] = 12; T.kind[b] = "clean"; T.scores[b] = 80; }, [id(21), id(22)]);
+    await open(`#inbox/${tok(21)}`);
+    await waitFor((v) => v.state === "result" && v.stateId === id(21), "result");
+    const low = await why();
+    await toInbox();
+    await open(`#inbox/${tok(22)}`);
+    await waitFor((v) => v.state === "result" && v.stateId === id(22) && v.banner, "banner");
+    const high = await why();
+    const banner = await bannerParts();
+    await gmail.screenshot({ path: path.join(OUT, "part3-banner-no-signs.png") });
+    ok("See why, no observed signs: low says 'No warning signs found'; a model warning says no specific sign was noticed (popup and banner agree)",
+      low.headline === "No warning signs found" && low.label === "See what Phish-i checked" && low.signals.length === 0 && low.items[0] === "No warning signs found." &&
+      high.headline === "This email looks like phishing" && high.signals.length === 0 && /^Model score: 80/.test(high.model) &&
+      high.items[0] === banner.noticed[0] && high.items[1] === banner.next && /did not notice a specific warning sign/.test(banner.noticed[0]),
+      JSON.stringify({ low, high, banner }));
+  });
+  await toInbox();
+
+  await step("see why rules-only", async () => {
+    await set((a) => { T.phishy[a] = true; T.classifier = "throw"; }, id(23));
+    await open(`#inbox/${tok(23)}`);
+    const v = await waitFor((v) => v.state === "unavailable" && v.stateId === id(23), "rules-only");
+    const w = await why();
+    await popup.evaluate(() => document.querySelector("#view .why").open = true);
+    await sleep(1500);
+    await popup.screenshot({ path: path.join(OUT, "part3-rules-only.png"), fullPage: true });
+    ok("See why, rules-only: 'didn't run' note and model line, signs explained, '!' badge, no banner, at most the wary fish",
+      w.note === "The email model didn't run — this is a rules-only check." && /didn't run, so this score comes only from the signs below/.test(w.model) &&
+      w.signals.length === 3 && w.signals.every((s) => s.noticed && s.why && s.next) && v.badge === "!" && v.banner === null && ["happy", "wary"].includes(v.fish),
+      JSON.stringify({ w, badge: v.badge, fish: v.fish }));
+    await set(() => { T.classifier = "model"; });
+  });
+  await toInbox();
+
+  await step("banner and popup agree", async () => {
+    await set((a) => { T.phishy[a] = true; T.scores[a] = 90; }, id(23));
+    await settings({ email: false }); await settings({}); // drop the rules-only result
+    await open(`#inbox/${tok(23)}`);
+    await waitFor((v) => v.state === "result" && v.stateId === id(23) && v.banner, "banner");
+    const w = await why();
+    const banner = await bannerParts();
+    ok("banner and popup give the same guidance: the banner's two signs are the popup's first two, and its next step is shown in the popup",
+      JSON.stringify(banner.noticed) === JSON.stringify(w.signals.slice(0, 2).map((s) => s.noticed)) &&
+      (w.signals.some((s) => s.next === banner.next) || w.items.includes(banner.next)),
+      JSON.stringify({ banner, popup: w.signals.map((s) => [s.noticed, s.next]), items: w.items }));
   });
 
   ok("no service-worker, Gmail page or popup errors", errors.length === 0, errors.join(" | "));

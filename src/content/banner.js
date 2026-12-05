@@ -1,6 +1,7 @@
 // The "Possible phishing" banner above an open Gmail message. Runs as a content script (before
 // gmail-content.js), which decides when to show it (see bannerFor in active-email.js).
 //
+// Its wording comes from src/shared/advice.js, the same as the popup's "See why".
 // It uses Maggie's banner markup and styles (extension/ui/banner/banner.css) inside a shadow root,
 // so Gmail's styles can't change it, plus src/content/banner.css to place it above the message.
 // Every piece of text goes in with textContent.
@@ -8,20 +9,9 @@
 (function (root) {
   "use strict";
 
-  // One safe next step for the strongest signal (same order as the popup's advice).
-  const ADVICE = [
-    [["doubleExtension", "dangerousAttachment", "macroAttachment", "htmlAttachment"], "Do not open the attachment."],
-    [["credentialRequest"], "Do not enter your password from a link in this email."],
-    [["moneyRequest"], "Before you pay, call or text the person on a number you already know."],
-    [["lookalikeLink", "linkTextMismatch", "lookalikeSender", "displayNameBrandSpoof"], "Do not click its links. Type the website address into the address bar yourself."],
-  ];
-  const GENERAL_ADVICE = "Do not click its links or open attachments until you are sure who sent it.";
-  const NO_SIGNALS = "The wording is like phishing emails that Phish-i has seen.";
-
-  function adviceFor(signals) {
-    const ids = new Set(signals.map((s) => s.id));
-    return ADVICE.find(([match]) => match.some((id) => ids.has(id)))?.[1] ?? GENERAL_ADVICE;
-  }
+  // The same advice as the popup (src/shared/advice.js, loaded before this file).
+  const Advice = root.PhishiAdvice || (typeof require === "function" ? require("../shared/advice.js") : null);
+  const adviceFor = (signals) => Advice.nextStep(signals);
 
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -68,8 +58,9 @@
       const header = el("div", "safety-ext-header");
       header.append(el("span", null, "⚠"), el("span", null, "Possible phishing"));
       const reasons = el("ul", "safety-ext-reasons");
-      const titles = signals.slice(0, 2).map((s) => s.title);
-      for (const title of titles.length ? titles : [NO_SIGNALS]) reasons.append(el("li", null, title));
+      // What Phish-i noticed (up to two signs), kept apart from the model score line above.
+      const noticed = signals.slice(0, 2).map((s) => Advice.explain(s).noticed);
+      for (const line of noticed.length ? noticed : [Advice.NO_SIGNALS]) reasons.append(el("li", null, line));
       content.append(
         header,
         el("p", "safety-ext-score", `Phish-i's model scored this email ${score} out of 100.`),

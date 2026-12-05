@@ -11,14 +11,10 @@ const LOOK = {
   danger: { tone: "tone-danger", mood: "alarmed", bait: "low", icon: "#i-alert", headline: "This email looks like phishing", colour: "var(--level-red)" },
 };
 
-// Advice for the strongest reason. The first match wins, so the list is in order of importance.
-const ADVICE = [
-  [["doubleExtension", "dangerousAttachment", "macroAttachment", "htmlAttachment"], "Do not open the attachment."],
-  [["credentialRequest"], "Do not enter your password from a link in this email."],
-  [["moneyRequest"], "Before you pay, call or text the person on a number you already know."],
-  [["lookalikeLink", "linkTextMismatch", "lookalikeSender", "displayNameBrandSpoof"], "Do not click its links. Type the website address into the address bar yourself."],
-];
-const GENERAL_ADVICE = "Do not click its links or open attachments until you are sure who sent it.";
+// What each warning sign means and what to do: src/shared/advice.js, shared with the Gmail banner
+// and loaded by popup.html before this module.
+const Advice = globalThis.PhishiAdvice;
+const MAX_SIGNALS = 3;
 
 const send = (type) => chrome.runtime.sendMessage({ type });
 const view = document.getElementById("view");
@@ -33,6 +29,30 @@ function scene(root, { mood, bait, water = false }) {
   }
   element.classList.toggle("water", water);
   buildScene(element);
+}
+
+// One observed sign: what Phish-i noticed, the concrete evidence, why it matters, the next step.
+function signalItem(signal) {
+  const li = document.createElement("li");
+  li.className = "signal";
+  li.innerHTML = `<svg width="18" height="18"><use href="#b-careful"/></svg><span><b class="signal-noticed"></b><span class="signal-evidence"></span><span class="signal-why"></span><span class="signal-next"></span></span>`;
+  // Email fields (in the evidence) are untrusted, so never innerHTML.
+  li.querySelector(".signal-noticed").textContent = signal.noticed;
+  const evidence = li.querySelector(".signal-evidence");
+  if (signal.evidence) evidence.textContent = signal.evidence; else evidence.remove();
+  li.querySelector(".signal-why").textContent = signal.why;
+  li.querySelector(".signal-next").textContent = signal.next;
+  return li;
+}
+
+// The model's part of the verdict, kept apart from the signs Phish-i noticed.
+function modelLine(risk) {
+  const p = document.createElement("p");
+  p.className = "model-line";
+  p.textContent = risk.source === "model"
+    ? `Model score: ${risk.score} out of 100. The Phish-i model compares the whole email with phishing and normal emails it learned from.`
+    : "The email model didn't run, so this score comes only from the signs below.";
+  return p;
 }
 
 function item(icon, text, todo = false) {
@@ -78,7 +98,9 @@ function checks(result) {
 function renderEmail(result) {
   const { score } = result.risk;
   const level = shownLevel(result.risk); // a rules-only result shows at most "careful"
-  const look = LOOK[level.name];
+  const signals = Advice.signalsOf(result.reasons);
+  // "No warning signs found" only when nothing fired; a low score with a sign is not a phishing warning.
+  const look = level.name === "low" && signals.length ? { ...LOOK.low, headline: "No phishing warning" } : LOOK[level.name];
   const root = clone("email-verdict");
   root.classList.add(look.tone);
   scene(root, look);
@@ -94,22 +116,32 @@ function renderEmail(result) {
   }
 
   const list = root.querySelector(".list");
+  root.querySelector("[data-why-label]").textContent = level.name === "low" && !signals.length ? "See what Phish-i checked" : "See why";
+  list.before(modelLine(result.risk));
+  if (signals.length) {
+    const head = document.createElement("p");
+    head.className = "signals-head";
+    head.textContent = "What Phish-i noticed";
+    list.before(head);
+    const shown = signals.slice(0, MAX_SIGNALS);
+    for (const signal of shown) list.append(signalItem(signal));
+    // The banner's one next step (the most harmful action first); listed too if no shown sign has it.
+    const first = Advice.nextStep(signals);
+    if (!shown.some((signal) => signal.next === first)) list.append(item("#i-arrow", first, true));
+  } else {
+    if (level.name === "low") {
+      list.append(item("#i-check", "No warning signs found."));
+      for (const line of checks(result)) list.append(item("#i-check", line));
+    } else {
+      list.append(item("#b-careful", Advice.NO_SIGNALS));
+      list.append(item("#i-arrow", Advice.nextStep([]), true));
+    }
+  }
   if (level.name === "low") {
-    root.querySelector("[data-why-label]").textContent = "See what Phish-i checked";
-    for (const line of checks(result)) list.append(item("#i-check", line));
-    for (const reason of result.reasons) if (reason.category !== "model") list.append(item("#b-careful", reason.title));
     const note = document.createElement("p");
     note.className = "note";
     note.textContent = "Phish-i can miss some phishing. If the email asks for something unusual, check with the sender another way.";
     list.after(note);
-  } else {
-    root.querySelector("[data-why-label]").textContent = "See why";
-    const reasons = result.reasons.filter((r) => r.category !== "model").slice(0, 3);
-    if (!reasons.length) list.append(item("#b-danger", "The wording is like phishing emails that Phish-i has seen."));
-    for (const reason of reasons) list.append(item(reason.weight >= 0.3 ? "#b-danger" : "#b-careful", reason.title));
-    const ids = new Set(result.reasons.map((r) => r.id));
-    const advice = ADVICE.find(([match]) => match.some((id) => ids.has(id)))?.[1] ?? GENERAL_ADVICE;
-    list.append(item("#i-arrow", advice, true));
   }
   [...list.children].forEach((li, i) => li.style.setProperty("--i", i));
   view.replaceChildren(root);
@@ -180,11 +212,17 @@ async function syncTrackerBlocking(settings) {
   if (res?.enabled !== enabled) console.warn("[Phish-i] Tracker blocking did not change:", res);
 }
 
+// Renders can overlap (each storage change starts one); only the newest may draw, so a slower
+// earlier render never puts an old state back on screen.
+let renderGen = 0;
 async function render() {
+  const gen = ++renderGen;
   const [settings, status] = await Promise.all([getSettings(), send("phishi:status")]);
+  if (gen !== renderGen) return;
   const signedIn = !!status?.data?.signedIn;
   renderSwitches(settings, signedIn);
   await syncTrackerBlocking(settings);
+  if (gen !== renderGen) return;
 
   if (!settings.enabled) {
     return renderMessage({
@@ -208,6 +246,7 @@ async function render() {
     });
   }
   const { gmail, email } = await currentEmail();
+  if (gen !== renderGen) return;
   if ((email?.state === "result" || email?.state === "unavailable") && email.result?.risk) return renderEmail(email.result);
   if (email?.state === "pending") {
     return renderMessage({ mood: "curious", water: true, headline: "Checking this email…", text: "Phish-i is reading the email you opened." });

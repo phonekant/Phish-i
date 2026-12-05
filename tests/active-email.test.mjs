@@ -242,6 +242,6 @@ test("banner content: signal ids/titles without the model entry, and one next st
     { id: "urgency", category: "content", title: "Pressures you to act fast", detail: "y", weight: 0.2 }];
   const b = shown(80, "model", { reasons });
   assert.deepEqual(b.signals, [{ id: "credentialRequest", title: "Asks you to log in" }, { id: "urgency", title: "Pressures you to act fast" }]);
-  assert.equal(adviceFor(b.signals), "Do not enter your password from a link in this email.");
+  assert.equal(adviceFor(b.signals), "Do not enter your password from a link in this email. Go to the site yourself.");
   assert.match(adviceFor([]), /Do not click its links/);
 });

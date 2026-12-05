@@ -291,3 +291,11 @@ figure { margin: 0; }
 .link-btn { padding: 6px 0; border: 0; background: none; color: var(--ink-3); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-btn:hover { color: var(--ink); }
 .error { margin: 8px 0 0; color: var(--danger-ink); font-size: 13.5px; }
+
+/* "See why": the model line, then each sign Phish-i noticed (what, evidence, why, next step). */
+.why .model-line { margin: 12px 0 0; color: var(--ink-2); font-size: 13px; }
+.why .signals-head { margin: 12px 0 0; color: var(--ink); font-size: 13px; font-weight: 650; }
+.why .model-line + .list { margin-top: 10px; }
+.list li.signal > span { display: grid; gap: 2px; }
+.signal-evidence, .signal-why { color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
+.signal-next { font-weight: 600; }
