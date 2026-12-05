@@ -1,28 +1,37 @@
 import { getTrustedDomains } from "./trustedDomains.js";
-import { getSkeleton } from "./domainNormalizer.js";
+import { buildSkeletonIndex } from "./homographsquatting.js";
 
-export async function generateSkeletonMap() {
+let cachedIndexPromise = null;
+let cachedListId = null;
 
-    const trustedDomains = await getTrustedDomains();
+/*
+ * Build once per service-worker lifetime. trustedDomains.js separately caches
+ * the downloaded list in IndexedDB, so a new worker does not redownload it.
+ */
+export async function generateSkeletonMap({ forceRefresh = false } = {}) {
+    if (cachedIndexPromise && !forceRefresh) return cachedIndexPromise;
 
-    const skeletonMap = new Map();
+    cachedIndexPromise = (async () => {
+        const { domains, listId } = await getTrustedDomains();
+        const index = buildSkeletonIndex(domains);
+        cachedListId = listId || null;
+        return index;
+    })();
 
-    for (const domain of trustedDomains) {
-
-        // Generate UTS #39 skeleton
-
-        const domainSkeleton = getSkeleton(domain);
-
-        if (!domainSkeleton) {
-            continue;
-        }
-
-        if (!skeletonMap.has(domainSkeleton)) {
-            skeletonMap.set(domainSkeleton, []);
-        }
-
-        skeletonMap.get(domainSkeleton).push(domain);
+    try {
+        return await cachedIndexPromise;
+    } catch (error) {
+        cachedIndexPromise = null;
+        cachedListId = null;
+        throw error;
     }
+}
 
-    return skeletonMap;
+export function getSkeletonMapListId() {
+    return cachedListId;
+}
+
+export function clearSkeletonMapCache() {
+    cachedIndexPromise = null;
+    cachedListId = null;
 }
