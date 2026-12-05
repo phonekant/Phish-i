@@ -1,15 +1,118 @@
-export async function detectSpoofing(domain) {
+import { normalizeHostname, getSkeleton } from "./domainNormalizer.js";
+import { generateSkeletonMap } from "./skeletonMap.js";
+import { findHomographMatches } from "./homographsquatting.js";
+import { findTypoMatches } from "./typosquatting.js";
+import { scoreRisk } from "./riskScorer.js";
 
-    // Your domain-spoofing algorithm goes here.
-    // Note that this is just an outline of what the code should look like
+/*
+ * Initial, configurable research threshold. This is a starting point for
+ * evaluation, not a scientifically validated cutoff.
+ */
+export const DEFAULT_SIMILARITY_THRESHOLD = 0.85;
+export const DEFAULT_MAX_MATCHES = 10;
+
+function isIPv4(hostname) {
+    return /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname);
+}
+
+function isIPv6(hostname) {
+    return hostname.includes(":");
+}
+
+/*
+ * Analyze the full hostname, including subdomains, against the Tranco list
+ * configured with subdomains=true.
+ */
+export async function detectSpoofing(
+    inputHostname,
+    {
+        similarityThreshold = DEFAULT_SIMILARITY_THRESHOLD,
+        maxMatches = DEFAULT_MAX_MATCHES
+    } = {}
+) {
+    if (typeof similarityThreshold !== "number" ||
+        similarityThreshold < 0 || similarityThreshold > 1) {
+        throw new RangeError("similarityThreshold must be between 0 and 1.");
+    }
+
+    const hostname = normalizeHostname(inputHostname);
+
+    if (isIPv4(hostname) || isIPv6(hostname)) {
+        return {
+            hostname,
+            verdict: "not-a-domain",
+            riskScore: 0,
+            riskLevel: "unknown",
+            exactMatches: [],
+            fuzzyMatches: [],
+            detectedIssues: [],
+            explanation: "IP addresses are not evaluated by the domain lookalike detector."
+        };
+    }
+
+    const skeletonIndex = await generateSkeletonMap();
+
+    // An exact hostname in the trusted list is treated as trusted.
+    // Exact hostname matching avoids trusting attacker.example.com merely
+    // because its string ends with a trusted domain name.
+    const exactTrustedDomain =
+        (skeletonIndex.get(getSkeleton(hostname)) || []).includes(hostname);
+
+    if (exactTrustedDomain) {
+        return {
+            hostname,
+            verdict: "trusted-domain",
+            riskScore: 0,
+            riskLevel: "low",
+            exactMatches: [],
+            fuzzyMatches: [],
+            detectedIssues: [],
+            explanation: "This exact hostname appears in the Tranco trusted-domain list."
+        };
+    }
+
+    const { visitedSkeleton, matches: exactMatches } =
+        findHomographMatches(hostname, skeletonIndex);
+
+    const fuzzyMatches = findTypoMatches(
+        visitedSkeleton,
+        skeletonIndex,
+        similarityThreshold,
+        maxMatches
+    ).filter((match) => !exactMatches.includes(match.domain));
+
+    const risk = scoreRisk({ exactMatches, fuzzyMatches });
+    const detectedIssues = [];
+
+    if (exactMatches.length) {
+        detectedIssues.push("UTS #39 confusable hostname");
+    }
+    if (fuzzyMatches.length) {
+        detectedIssues.push("High domain-string similarity");
+    }
+
+    let explanation;
+    if (exactMatches.length) {
+        explanation =
+            "The hostname has the same UTS #39 skeleton as one or more trusted hostnames. This is a strong homograph-spoofing signal, but automated matching is not proof of malicious intent.";
+    } else if (fuzzyMatches.length) {
+        explanation =
+            "The hostname is highly similar to one or more trusted hostnames. This may indicate a typo-based lookalike, but similarity alone does not establish malicious intent.";
+    } else {
+        explanation =
+            "No matching trusted hostname was found using the current UTS #39 and similarity checks. This does not establish that the website is safe.";
+    }
 
     return {
-        isSuspicious: true,
-        riskScore: 85,
-        riskLevel: "high",
-        detectedIssues: [
-            "Domain similarity"
-        ],
-        explanation: "Potentially spoofed domain."
+        hostname,
+        verdict: risk.verdict,
+        riskScore: risk.riskScore,
+        riskLevel: risk.riskLevel,
+        exactMatches,
+        fuzzyMatches,
+        visitedSkeleton,
+        similarityThreshold,
+        detectedIssues,
+        explanation
     };
 }
