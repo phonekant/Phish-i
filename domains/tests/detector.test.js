@@ -202,3 +202,75 @@ test("IP addresses are returned as not-a-domain", async () => {
   assert.deepEqual(result.exactMatches, []);
   assert.deepEqual(result.fuzzyMatches, []);
 });
+
+const knownPhishingExamples = [
+  { phishingDomain: "att-rsshelp.com", legitimateDomain: "att.com" },
+  { phishingDomain: "paypal-opladen.be", legitimateDomain: "paypal.com" },
+  { phishingDomain: "login.microsoftonline.ccisystems.us", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "dhlinfos.link", legitimateDomain: "dhl.com" },
+  { phishingDomain: "facebookztv.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "irs-contact-payments.com", legitimateDomain: "irs.gov" },
+  { phishingDomain: "loginnnaolcccom.weebly.com", legitimateDomain: "verizon.com" },
+  { phishingDomain: "cufjaj.id", legitimateDomain: "nicos.co.jp" },
+  { phishingDomain: "adobe-pdf-sick-alley.surge.sh", legitimateDomain: "adobe.com" },
+  { phishingDomain: "login-amazon-account.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "apple-grx-support-online.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "connect-secure-wellsfargo-com.herokuapp.com", legitimateDomain: "wellsfargo.com" },
+  { phishingDomain: "www.ebay8.bar", legitimateDomain: "ebay.com" },
+  { phishingDomain: "uzzmuqwv.naveicoipa.tech", legitimateDomain: "naver.com" },
+  { phishingDomain: "instagram-com-p.proxy.webtoppings.bar", legitimateDomain: "instagram.com" },
+  { phishingDomain: "joingrub-whatsapp-pistol90.duckdns.org", legitimateDomain: "whatsapp.com" },
+  { phishingDomain: "rakutentk.com", legitimateDomain: "rakuten.co.jp" },
+  { phishingDomain: "www.jreast.co.jp.card.servicelist.bcens.net", legitimateDomain: "jreast.co.jp" },
+  { phishingDomain: "webcome-aexp.com", legitimateDomain: "americanexpress.com" },
+  { phishingDomain: "aupay.kddi-fshruyrt.com", legitimateDomain: "kddi.com" },
+  { phishingDomain: "office365loginonlinemicrosoft.weebly.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "safemailschaseonlineserviceupgrade09.weebly.com", legitimateDomain: "chase.com" },
+  { phishingDomain: "aeon-ver1fy.shop", legitimateDomain: "aeon.co.jp" },
+  { phishingDomain: "myoptus.mobi", legitimateDomain: "optus.com.au" },
+  { phishingDomain: "supp0rt-coinbase.com", legitimateDomain: "coinbase.com" },
+  { phishingDomain: "portalbradesco-acesso.com", legitimateDomain: "bradesco.com.br" },
+  { phishingDomain: "lnternetbanklng-caixa.com", legitimateDomain: "caixa.gov.br" },
+  { phishingDomain: "www.jcb-co-jp.ascaceeccea.ioukrg.top", legitimateDomain: "jcb.co.jp" },
+  { phishingDomain: "ing-ingdirect-movil.com", legitimateDomain: "ing.com" },
+  { phishingDomain: "hsbc-bm-online.com", legitimateDomain: "hsbc.com" },
+  { phishingDomain: "renew-netflix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "smbc.co.jp.xazee.com", legitimateDomain: "smbc.co.jp" },
+  { phishingDomain: "nuvip2.ru", legitimateDomain: "nubank.com.br" },
+  { phishingDomain: "www.bankmillenium-pl.com", legitimateDomain: "bankmillennium.pl" },
+  { phishingDomain: "sun.pollice.xyz", legitimateDomain: "npa.go.jp" },
+  { phishingDomain: "powiadomienieallegro.net", legitimateDomain: "allegro.pl" },
+  { phishingDomain: "www.inpost-polska-lox.order9512951.info", legitimateDomain: "inpost.pl" },
+  { phishingDomain: "correosa.online", legitimateDomain: "correos.es" },
+  { phishingDomain: "fedexpress-couriers.com", legitimateDomain: "fedex.com" },
+  { phishingDomain: "linkkedin-2.weebly.com", legitimateDomain: "linkedin.com" },
+  { phishingDomain: "uspstrack-7518276417-addressredelivery-itemnumber.netlify.app", legitimateDomain: "usps.com" },
+  { phishingDomain: "www.googlecom.vn10000.cc", legitimateDomain: "google.com" },
+  { phishingDomain: "baanofamericase8.hostfree.pw", legitimateDomain: "bankofamerica.com" },
+  { phishingDomain: "dpd-info.net", legitimateDomain: "dpd.com" },
+  { phishingDomain: "silly-itauu.netlify.app", legitimateDomain: "itau.com.br" },
+  { phishingDomain: "gift-steam-discord.com", legitimateDomain: "steampowered.com" },
+  { phishingDomain: "swiss-comch.duckdns.org", legitimateDomain: "swisscom.ch" },
+  { phishingDomain: "mexce.live", legitimateDomain: "lexisnexis.com" },
+  { phishingDomain: "orange-france24.yolasite.com", legitimateDomain: "orange.com" },
+  { phishingDomain: "www.swiss-post-ch.com", legitimateDomain: "post.ch" }
+];
+
+for (const { phishingDomain, legitimateDomain } of knownPhishingExamples) {
+  test(`${phishingDomain} is flagged and lists ${legitimateDomain} as an impersonation target`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+    const matches = [
+      ...result.exactMatches,
+      ...result.fuzzyMatches.map((match) => match.domain)
+    ];
+
+    assert.ok(
+      result.verdict === "likely-impersonation" || result.verdict === "possible-impersonation",
+      `Expected an impersonation verdict for ${phishingDomain}, got ${result.verdict}`
+    );
+    assert.ok(
+      matches.includes(legitimateDomain),
+      `Expected ${legitimateDomain} in the match list for ${phishingDomain}; got ${JSON.stringify(matches)}`
+    );
+  });
+}
