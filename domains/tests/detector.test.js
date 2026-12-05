@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { detectSpoofing } from "../backend/detector.js";
 import { getSkeleton, normalizeHostname } from "../backend/domainNormalizer.js";
 
-const AMAZON = "amazon.com";
-
 async function detect(hostname, trustedDomains, options = {}) {
   return detectSpoofing(hostname, { ...options, trustedDomains });
 }
@@ -18,7 +16,7 @@ test("real lookalike example: paypall.com is similar to paypal.com", async () =>
 });
 
 test("compares full domains and subdomains against the trusted list", async () => {
-  const result = await detect("login.amazon.com", [AMAZON, "login.amazon.com"]);
+  const result = await detect("login.amazon.com", ["amazon.com", "login.amazon.com"]);
   assert.equal(result.verdict, "trusted-domain");
 
   const lookalikeSubdomain = await detect("login.amaz0n.com", ["login.amazon.com"]);
@@ -35,7 +33,7 @@ test("supports multiple trusted domains belonging to one website", async () => {
 });
 
 test("algorithmically generated domains can produce no close matches", async () => {
-  const result = await detect("c32DyQG9dyYtuB471Db.com", [AMAZON, "wnba.com"]);
+  const result = await detect("c32DyQG9dyYtuB471Db.com", ["amazon.com", "wnba.com"]);
   assert.equal(result.verdict, "no-match-found");
   // The current detector calls this result list fuzzyMatches (md_closest in
   // the checklist does not exist in the current implementation).
@@ -43,12 +41,12 @@ test("algorithmically generated domains can produce no close matches", async () 
 });
 
 test("hostname case does not affect equality or matching", async () => {
-  assert.equal(normalizeHostname("amAzOn.com"), AMAZON);
-  const trusted = await detect("amAzOn.com", [AMAZON]);
+  assert.equal(normalizeHostname("amAzOn.com"), "amazon.com");
+  const trusted = await detect("amAzOn.com", ["amazon.com"]);
   assert.equal(trusted.verdict, "trusted-domain");
 
-  const lookalike = await detect("AmAz0N.com", [AMAZON]);
-  assert.deepEqual(lookalike.fuzzyMatches.map((match) => match.domain), [AMAZON]);
+  const lookalike = await detect("AmAz0N.com", ["amazon.com"]);
+  assert.deepEqual(lookalike.fuzzyMatches.map((match) => match.domain), ["amazon.com"]);
 });
 
 test("Unicode with no letter-like resemblance does not match a trusted hostname", async () => {
@@ -60,10 +58,10 @@ test("Unicode with no letter-like resemblance does not match a trusted hostname"
 
 test("Cyrillic a and Latin a have the same skeleton", async () => {
   const spoof = "аmazon.com"; // The first character is Cyrillic U+0430.
-  assert.equal(getSkeleton(spoof), getSkeleton(AMAZON));
-  const result = await detect(spoof, [AMAZON]);
+  assert.equal(getSkeleton(spoof), getSkeleton("amazon.com"));
+  const result = await detect(spoof, ["amazon.com"]);
   assert.equal(result.verdict, "likely-impersonation");
-  assert.deepEqual(result.exactMatches, [AMAZON]);
+  assert.deepEqual(result.exactMatches, ["amazon.com"]);
 });
 
 test("the œ ligature skeleton matches the two letters oe", async () => {
@@ -84,11 +82,11 @@ test("Unicode confusables and an additional spelling change report all evidence"
 });
 
 test("Unicode confusable combined with a digit substitution reports fuzzy evidence", async () => {
-  const result = await detect("аmaz0n.com", [AMAZON]);
+  const result = await detect("аmaz0n.com", ["amazon.com"]);
   assert.equal(result.verdict, "possible-impersonation");
   assert.deepEqual(result.exactMatches, []);
   assert.deepEqual(result.fuzzyMatches, [
-    { domain: AMAZON, similarityScore: 0.9 }
+    { domain: "amazon.com", similarityScore: 0.9 }
   ]);
 });
 
@@ -104,13 +102,13 @@ test("returns the complete accurate list of possible trusted impersonations", as
 });
 
 test("reports an empty close-match list when no trusted hostname is similar", async () => {
-  const result = await detect("qzxv.example", [AMAZON, "wnba.com"]);
+  const result = await detect("qzxv.example", ["amazon.com", "wnba.com"]);
   assert.deepEqual(result.fuzzyMatches, []);
 });
 
 test("an exact skeleton match is reported as a homograph", async () => {
-  const result = await detect("аmazon.com", [AMAZON]);
-  assert.deepEqual(result.exactMatches, [AMAZON]);
+  const result = await detect("аmazon.com", ["amazon.com"]);
+  assert.deepEqual(result.exactMatches, ["amazon.com"]);
   assert.equal(result.verdict, "likely-impersonation");
 });
 
@@ -196,7 +194,7 @@ test("trusted hostname wins over its own homograph and fuzzy candidates", async 
 });
 
 test("IP addresses are returned as not-a-domain", async () => {
-  const result = await detect("192.0.2.1", [AMAZON]);
+  const result = await detect("192.0.2.1", ["amazon.com"]);
   assert.equal(result.verdict, "not-a-domain");
   assert.equal(result.hostname, "192.0.2.1");
   assert.deepEqual(result.exactMatches, []);
