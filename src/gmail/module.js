@@ -9,11 +9,12 @@ import { runClassifier } from "../classifier/client.js";
 import { levelOf } from "../scoring/levels.js";
 import { getSettings, SETTINGS_KEY } from "../settings.js";
 import { DEV_SCORE_OVERRIDE } from "../config.js";
-import { BY_TAB_KEY, RECENT_KEY, fishIcon, refreshBadge, refreshAllBadges } from "./badge.js";
+import { EMAIL_BY_TAB_KEY, RECENT_KEY, fishIcon, refreshBadge, refreshAllBadges } from "./badge.js";
 
-// Small in-memory cache so re-opening the same email doesn't re-hit the API.
+// Small in-memory cache so re-opening the same email doesn't re-hit the API. Only results the
+// model produced are kept: a rules-only result is checked again (with the model) when reopened.
 const cache = new Map();
-const MAX_RECENT = 10; // RECENT_KEY / BY_TAB_KEY: see badge.js
+const MAX_RECENT = 10; // RECENT_KEY / EMAIL_BY_TAB_KEY: see badge.js
 
 // Debug logging for the service worker console. Never logs bodies, links, or tokens.
 const DEBUG = true;
@@ -63,7 +64,7 @@ async function analyzeEmail(messageId) {
   log("4. scored", { score: scored.score, level: scored.level, signals: scored.reasons.map((r) => r.id) });
 
   const result = {
-    messageId: raw.id, threadId: raw.threadId, resolvedFromThread,
+    requestedId: messageId, messageId: raw.id, threadId: raw.threadId, resolvedFromThread,
     from: email.from, subject: email.subject,
     parsed: { auth: email.auth, links: email.links.length, attachments: email.attachments.length, replyTo: email.replyTo?.address ?? null },
     ...scored,
@@ -72,8 +73,10 @@ async function analyzeEmail(messageId) {
     heuristicScore: heuristic.score,
     risk: riskOf(classifier, scored),
   };
-  cache.set(messageId, result);
-  if (cache.size > 200) cache.delete(cache.keys().next().value);
+  if (classifier) {
+    cache.set(messageId, result);
+    if (cache.size > 200) cache.delete(cache.keys().next().value);
+  }
   await saveRecent(result);
   return result;
 }
@@ -99,32 +102,105 @@ async function saveRecent(result) {
   await chrome.storage.session.set({ [RECENT_KEY]: next });
 }
 
-// The popup shows the email that was opened last in the current tab.
-async function rememberTab(tabId, messageId) {
-  if (tabId == null) return;
-  const { [BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(BY_TAB_KEY);
-  await chrome.storage.session.set({ [BY_TAB_KEY]: { ...byTab, [tabId]: messageId } });
+// ---------------- The email open in each Gmail tab ----------------
+// The content script (src/content/active-email.js) reports which email is open and its state. The
+// worker keeps one entry per tab in EMAIL_BY_TAB_KEY; the badge and the popup read only that.
+//
+// Late results must never bring back an old score:
+//   - the content script ignores scan replies for an email that is no longer open;
+//   - reports from one page are applied in order (pageId + seq), one at a time;
+//   - every settings change bumps an epoch; a scan that ran across a change is answered
+//     { stale: true }, and a result reported with an old epoch is dropped.
+const EPOCH_KEY = "phishiSettingsEpoch";
+let queue = Promise.resolve();
+// Runs updates of EMAIL_BY_TAB_KEY / EPOCH_KEY one at a time (they are read-modify-write).
+function serial(task) {
+  const run = queue.then(task, task);
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function getEpoch() {
+  const { [EPOCH_KEY]: epoch = 0 } = await chrome.storage.session.get(EPOCH_KEY);
+  return epoch;
+}
+
+async function editTabs(change) {
+  const { [EMAIL_BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(EMAIL_BY_TAB_KEY);
+  const next = change({ ...byTab });
+  if (next) await chrome.storage.session.set({ [EMAIL_BY_TAB_KEY]: next });
+}
+
+const forgetTab = (tabId) => serial(() => editTabs((byTab) => {
+  if (!(tabId in byTab)) return null;
+  delete byTab[tabId];
+  return byTab;
+}));
+
+async function resultFor(requestedId) {
+  const { [RECENT_KEY]: recent = [] } = await chrome.storage.session.get(RECENT_KEY);
+  return recent.find((r) => r.requestedId === requestedId) ?? null;
+}
+
+const STATES = new Set(["none", "pending", "result", "unavailable", "signedOut", "off", "error"]);
+
+async function setTabEmail(tabId, { pageId, seq, state, messageId = null, epoch }) {
+  if (typeof tabId !== "number" || !STATES.has(state)) return { applied: false };
+  const applied = await serial(async () => {
+    const { [EMAIL_BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(EMAIL_BY_TAB_KEY);
+    const prev = byTab[tabId];
+    if (prev && prev.pageId === pageId && seq <= prev.seq) return false; // older report from the same page
+
+    const settings = await getSettings();
+    const entry = { pageId, seq, state, messageId };
+    if (!settings.enabled || !settings.email) entry.state = "off";
+    else if (state === "result" || state === "unavailable") {
+      if (epoch !== (await getEpoch())) return false; // checked before the settings last changed
+      const result = await resultFor(messageId);
+      if (!result) return false;
+      entry.state = result.risk.source === "model" ? "result" : "unavailable"; // the worker's own record decides
+      entry.result = result;
+    }
+    await chrome.storage.session.set({ [EMAIL_BY_TAB_KEY]: { ...byTab, [tabId]: entry } });
+    return true;
+  });
+  if (applied) await refreshBadge(tabId);
+  return { applied };
+}
+
+// Protection, the email switch or sign-in changed: drop every tab's email state (the content
+// scripts check the open email again) and the cached results, so nothing old is restored.
+function onEmailSettingsChanged() {
+  cache.clear();
+  return serial(async () => {
+    await chrome.storage.session.set({ [EPOCH_KEY]: (await getEpoch()) + 1 });
+    await chrome.storage.session.remove(EMAIL_BY_TAB_KEY);
+  });
 }
 
 const handlers = {
   "phishi:signIn": async () => { await signIn(); return { signedIn: true }; },
   "phishi:signOut": async () => {
     await signOut();
-    cache.clear();
+    await onEmailSettingsChanged();
     await chrome.storage.session.remove(RECENT_KEY);
     await refreshAllBadges(); // no email scores on the icon after sign-out
     return { signedIn: false };
   },
   "phishi:status": async () => ({ signedIn: await isSignedIn() }),
-  "phishi:analyzeEmail": async ({ messageId, idSource }, sender) => {
-    log("1. content script detected email", { messageId, idSource, tabId: sender.tab?.id });
-    const settings = await getSettings();
-    if (!settings.enabled || !settings.email) return { off: true };
+  // Checks one email. The badge is not set here: the content script reports the result with
+  // phishi:activeEmail only if that email is still open.
+  "phishi:analyzeEmail": async ({ messageId }, sender) => {
+    log("1. content script opened email", { messageId, tabId: sender.tab?.id });
+    const enabled = (s) => s.enabled && s.email;
+    const epoch = await getEpoch();
+    if (!enabled(await getSettings())) return { off: true };
     const result = await analyzeEmail(messageId);
-    await rememberTab(sender.tab?.id, result.messageId);
-    await refreshBadge(sender.tab?.id);
-    return result;
+    if (!enabled(await getSettings())) return { off: true };
+    if ((await getEpoch()) !== epoch) return { stale: true };
+    return { ...result, epoch };
   },
+  "phishi:activeEmail": (msg, sender) => setTabEmail(sender.tab?.id, msg),
 };
 
 // The default fish (tabs without their own icon) sleeps only when protection is off.
@@ -145,8 +221,11 @@ function refreshSoon(tabId) {
 function onStorageChanged(changes, area) {
   if (area === "local" && changes[SETTINGS_KEY]) {
     // Protection or a feature switch changed: old scores and counts must not stay on the icon.
-    setDefaultFish({ enabled: true, ...changes[SETTINGS_KEY].newValue });
-    refreshAllBadges();
+    const before = { enabled: true, email: true, ...changes[SETTINGS_KEY].oldValue };
+    const after = { enabled: true, email: true, ...changes[SETTINGS_KEY].newValue };
+    setDefaultFish(after);
+    const emailChanged = before.enabled !== after.enabled || before.email !== after.email;
+    (emailChanged ? onEmailSettingsChanged() : Promise.resolve()).then(refreshAllBadges);
   }
   if (area === "session") {
     for (const key of Object.keys(changes)) {
@@ -162,6 +241,9 @@ export function init() {
   // Chrome resets a tab's badge when it navigates, and David's module only writes it when it records
   // a new tracker, so a reload of the same page would lose the count. Re-apply when loading finishes.
   chrome.tabs.onUpdated.addListener((tabId, changeInfo) => { if (changeInfo.status === "complete") refreshSoon(tabId); });
+  // A closed tab, or a tab that loads a new page, no longer has that email open.
+  chrome.tabs.onRemoved.addListener((tabId) => forgetTab(tabId));
+  chrome.webNavigation.onCommitted.addListener(({ tabId, frameId }) => { if (frameId === 0) forgetTab(tabId).then(() => refreshBadge(tabId)); });
   getSettings().then(setDefaultFish);
 }
 

@@ -30,6 +30,11 @@ node --test tests/*.test.mjs
 node scripts/smoke-sw.mjs
 ```
 
+```bash
+node scripts/e2e-open-email.cjs
+```
+
 `check-imports` fails if a file the extension loads is missing or left out of the store zip.
 `smoke-sw` loads the service worker (Gmail, website and tracker modules) with a mocked `chrome` API.
+`e2e-open-email` loads the extension in Chromium on a mock Gmail page and checks that the score follows the open email (it needs Playwright).
 `DEV_SCORE_OVERRIDE` in `src/config.js` must stay `null`: the tests and the packaging script refuse anything else.

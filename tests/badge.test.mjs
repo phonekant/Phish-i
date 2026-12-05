@@ -4,12 +4,18 @@ import assert from "node:assert/strict";
 import { installChromeMock } from "./chrome-mock.mjs";
 
 const mock = installChromeMock();
-const { refreshBadge, TRACKER_BADGE_COLOR } = await import("../src/gmail/badge.js");
+const { refreshBadge, TRACKER_BADGE_COLOR, EMAIL_BY_TAB_KEY } = await import("../src/gmail/badge.js");
 const { LEVELS } = await import("../src/scoring/levels.js");
 
 const GMAIL = 1, NEWS = 2;
-const email = (score, source = "model") => ({ messageId: "m1", risk: { score, source } });
+mock.tabs.set(GMAIL, { id: GMAIL, url: "https://mail.google.com/mail/u/0/#inbox/FMfcgzQXJWDsKmVhtRxDqBzzNlbzVwWn" });
+mock.tabs.set(NEWS, { id: NEWS, url: "https://news.example.com/" });
+const color = (name) => LEVELS.find((l) => l.name === name).badge;
 const settings = (s) => chrome.storage.local.set({ phishiSettings: { enabled: true, email: true, website: true, trackers: true, ...s } });
+const open = (tabId, state, score, source = "model") => chrome.storage.session.set({
+  [EMAIL_BY_TAB_KEY]: { [tabId]: { pageId: "p", seq: 1, state, messageId: "m1", ...(score ? { result: { messageId: "m1", risk: { score, source } } } : {}) } },
+});
+const trackers = (tabId, n) => chrome.storage.session.set({ [`trackers_tab_${tabId}`]: Array.from({ length: n }, (_, i) => ({ domain: `t${i}.com` })) });
 
 beforeEach(async () => {
   chrome.storage.local.data.clear();
@@ -19,24 +25,61 @@ beforeEach(async () => {
 });
 
 test("email open on the Gmail tab: its score, level colour and fish win over trackers", async () => {
-  await chrome.storage.session.set({ phishiByTab: { [GMAIL]: "m1" }, phishiRecent: [email(80)], [`trackers_tab_${GMAIL}`]: [{ domain: "a.com" }] });
+  await open(GMAIL, "result", 80);
+  await trackers(GMAIL, 1);
   await refreshBadge(GMAIL);
-  assert.deepEqual({ ...mock.badge[GMAIL], path: undefined }, { text: "80", color: LEVELS[2].badge, path: undefined });
+  assert.equal(mock.badge[GMAIL].text, "80");
+  assert.equal(mock.badge[GMAIL].color, color("danger"));
   assert.equal(mock.mood(GMAIL), "alarmed");
 });
 
 test("careful and low email scores use their own colour and fish", async () => {
-  await chrome.storage.session.set({ phishiByTab: { [GMAIL]: "m1" }, phishiRecent: [email(40)] });
+  await open(GMAIL, "result", 40);
   await refreshBadge(GMAIL);
   assert.equal(mock.badge[GMAIL].text, "40");
   assert.equal(mock.mood(GMAIL), "wary");
-  await chrome.storage.session.set({ phishiRecent: [email(12)] });
+  await open(GMAIL, "result", 12);
   await refreshBadge(GMAIL);
   assert.equal(mock.mood(GMAIL), "happy");
 });
 
+test("rules-only result (model didn't run): at most the careful colour and the wary fish", async () => {
+  await open(GMAIL, "unavailable", 90, "rules");
+  await refreshBadge(GMAIL);
+  assert.equal(mock.badge[GMAIL].text, "90");
+  assert.equal(mock.badge[GMAIL].color, color("careful"));
+  assert.equal(mock.mood(GMAIL), "wary");
+});
+
+test("email being checked or failed: no number at all (no old score, no tracker count)", async () => {
+  await trackers(GMAIL, 2);
+  for (const state of ["pending", "error"]) {
+    await open(GMAIL, state);
+    await refreshBadge(GMAIL);
+    assert.equal(mock.badge[GMAIL].text, "", state);
+    assert.equal(mock.mood(GMAIL), "happy", state);
+  }
+});
+
+test("inbox (no open email) on Gmail: tracker count with the happy fish, or nothing", async () => {
+  await open(GMAIL, "none");
+  await refreshBadge(GMAIL);
+  assert.equal(mock.badge[GMAIL].text, "");
+  await trackers(GMAIL, 2);
+  await refreshBadge(GMAIL);
+  assert.equal(mock.badge[GMAIL].text, "2");
+  assert.equal(mock.mood(GMAIL), "happy");
+});
+
+test("a tab that is not Gmail never shows an email score", async () => {
+  await open(NEWS, "result", 80); // e.g. state left behind when the tab moved away from Gmail
+  await refreshBadge(NEWS);
+  assert.equal(mock.badge[NEWS].text, "");
+  assert.equal(mock.mood(NEWS), "happy");
+});
+
 test("no open email: David's tracker count with the happy fish", async () => {
-  await chrome.storage.session.set({ [`trackers_tab_${NEWS}`]: [{ domain: "a.com" }, { domain: "b.com" }, { domain: "c.com" }] });
+  await trackers(NEWS, 3);
   await refreshBadge(NEWS);
   assert.equal(mock.badge[NEWS].text, "3");
   assert.equal(mock.badge[NEWS].color, TRACKER_BADGE_COLOR);
@@ -50,7 +93,8 @@ test("nothing to show: cleared badge, happy fish", async () => {
 });
 
 test("protection off: badge cleared and the fish asleep, even with an email and trackers", async () => {
-  await chrome.storage.session.set({ phishiByTab: { [GMAIL]: "m1" }, phishiRecent: [email(80)], [`trackers_tab_${GMAIL}`]: [{ domain: "a.com" }] });
+  await open(GMAIL, "result", 80);
+  await trackers(GMAIL, 1);
   await settings({ enabled: false });
   await refreshBadge(GMAIL);
   assert.equal(mock.badge[GMAIL].text, "");
@@ -58,7 +102,8 @@ test("protection off: badge cleared and the fish asleep, even with an email and 
 });
 
 test("email check off: no email score; tracker count still shows", async () => {
-  await chrome.storage.session.set({ phishiByTab: { [GMAIL]: "m1" }, phishiRecent: [email(80)], [`trackers_tab_${GMAIL}`]: [{ domain: "a.com" }] });
+  await open(GMAIL, "result", 80);
+  await trackers(GMAIL, 1);
   await settings({ email: false });
   await refreshBadge(GMAIL);
   assert.equal(mock.badge[GMAIL].text, "1");
@@ -66,7 +111,7 @@ test("email check off: no email score; tracker count still shows", async () => {
 });
 
 test("Block trackers off: no tracker count", async () => {
-  await chrome.storage.session.set({ [`trackers_tab_${NEWS}`]: [{ domain: "a.com" }] });
+  await trackers(NEWS, 1);
   await settings({ trackers: false });
   await refreshBadge(NEWS);
   assert.equal(mock.badge[NEWS].text, "");

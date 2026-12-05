@@ -6,6 +6,8 @@
 //   - storage keys: domain results (tab_<id>) and trackers (trackers_tab_<id>) don't collide
 //   - protection off: a tracker request and a navigation store nothing
 //   - email analysis end to end with a synthetic Gmail message (model available / unavailable)
+//   - the open email's state per tab (phishi:activeEmail): stored, shown on the badge, dropped when
+//     stale, when protection goes off and when the tab closes
 //   - a tracker found on the Gmail tab doesn't replace the email badge
 // No network, Gmail account or model is used.
 //
@@ -40,8 +42,9 @@ chrome.declarativeNetRequest = {
 };
 chrome.identity = { getAuthToken: async () => ({ token: "test-token" }), removeCachedAuthToken: async () => {}, clearAllCachedAuthTokens: async () => {} };
 chrome.offscreen = { createDocument: async () => {} };
+let classifierCalls = 0;
 let classifierReply = async () => ({ ok: true, data: { score: 72, threshold: 65, warning: true, probability: 0.72, odds: 0.9, modelId: "tiny-hashed-links-v1" } });
-chrome.runtime.sendMessage = async (msg) => (msg?.type === "phishi:classifyLocal" ? classifierReply() : undefined);
+chrome.runtime.sendMessage = async (msg) => (msg?.type === "phishi:classifyLocal" ? (classifierCalls++, classifierReply()) : undefined);
 
 // A synthetic Gmail message (no real account is used).
 const b64url = (t) => Buffer.from(t).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -101,7 +104,7 @@ await check("tracker entity map loaded from trackers/data/entity_map.json", () =
   assert.ok(fetched.includes("chrome-extension://test/trackers/data/entity_map.json")));
 
 // ---- Message ownership ----
-const OWNED = ["phishi:signIn", "phishi:signOut", "phishi:status", "phishi:analyzeEmail",
+const OWNED = ["phishi:signIn", "phishi:signOut", "phishi:status", "phishi:analyzeEmail", "phishi:activeEmail",
   "GET_ACTIVE_TAB_RESULT", "GET_TAB_TRACKERS", "TOGGLE_BLOCKING", "TOGGLE_SITE_PAUSE"];
 const NOT_OWNED = ["TRACKERS_UPDATED", "phishi:classifyLocal", "SOMETHING_ELSE"];
 const claims = (type) => listeners["runtime.onMessage"].filter((fn) =>
@@ -115,7 +118,7 @@ await check("broadcasts, offscreen requests and unknown types are not claimed", 
 // ---- Storage keys ----
 const session = chrome.storage.session.data;
 const settings = (s) => chrome.storage.local.set({ phishiSettings: { enabled: true, email: true, website: true, trackers: true, ...s } });
-const navigate = (tabId, url) => listeners["webNavigation.onCommitted"][0]({ frameId: 0, tabId, url });
+const navigate = (tabId, url) => Promise.all(listeners["webNavigation.onCommitted"].map((fn) => fn({ frameId: 0, tabId, url })));
 const trackerRequest = (tabId, initiator) => listeners["webRequest.onBeforeRequest"][0]({
   tabId, url: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", initiator });
 
@@ -140,29 +143,52 @@ await check("tracker cleanup on navigation leaves the domain result alone", () =
 
 // ---- Protection off stops the features (guards in David's and Caroline's listeners) ----
 session.clear();
+// Keys written by the website and tracker features (not the Gmail module's own bookkeeping).
+const featureKeys = () => [...session.keys()].filter((k) => k.startsWith("tab_") || k.startsWith("trackers_tab_"));
 await settings({ enabled: false });
 await navigate(NEWS_TAB, "https://news.example.com/");
 await trackerRequest(NEWS_TAB, "https://news.example.com");
-await check("protection off: a navigation and a tracker request store nothing", () => assert.deepEqual([...session.keys()], []));
+await check("protection off: a navigation and a tracker request store nothing", () => assert.deepEqual(featureKeys(), []));
 await settings({ enabled: true, trackers: false, website: false });
 await navigate(NEWS_TAB, "https://news.example.com/");
 await trackerRequest(NEWS_TAB, "https://news.example.com");
-await check("feature switches off (trackers, website): nothing stored", () => assert.deepEqual([...session.keys()], []));
+await check("feature switches off (trackers, website): nothing stored", () => assert.deepEqual(featureKeys(), []));
 await settings({});
 
 // ---- Email analysis through the real Gmail module ----
 const gmailListener = listeners["runtime.onMessage"].find((fn) => fn({ type: "phishi:status" }, { id: "test" }, () => {}) === true);
 const ask = (msg, tabId = GMAIL_TAB) => new Promise((res) => gmailListener(msg, { id: "test", tab: { id: tabId } }, res));
+const EMAIL_KEY = "phishiEmailByTab";
+const tabEmail = (tabId = GMAIL_TAB) => session.get(EMAIL_KEY)?.[tabId];
+let seq = 0;
+const report = (state, messageId, epoch, tabId = GMAIL_TAB) => ask({ type: "phishi:activeEmail", pageId: "page-1", seq: ++seq, state, messageId, epoch }, tabId);
+
 logs.length = 0;
-let reply = await ask({ type: "phishi:analyzeEmail", messageId: "m1", idSource: "test" });
+let reply = await ask({ type: "phishi:analyzeEmail", messageId: "m1" });
 await check("email result: model score is the risk (72 -> danger, source model)", () => {
   assert.equal(reply.ok, true, reply.error);
   assert.deepEqual(reply.data.risk, { score: 72, level: "danger", source: "model" });
-  assert.equal(session.get("phishiRecent")?.[0]?.messageId, "m1");
+  assert.equal(session.get("phishiRecent")?.[0]?.requestedId, "m1");
 });
-await check("Gmail tab badge: the email's score and alarmed fish", () => {
+await check("analyzing alone sets no badge (only a report of the open email does)", () => {
+  assert.ok(!mock.badge[GMAIL_TAB]?.text);
+});
+await report("pending", "m1");
+await check("phishi:activeEmail pending: stored for the tab, badge cleared", () => {
+  assert.equal(tabEmail()?.state, "pending");
+  assert.equal(mock.badge[GMAIL_TAB]?.text, "");
+});
+await report("result", "m1", reply.data.epoch);
+await check("phishi:activeEmail result: the worker's own result stored per tab; badge 72 alarmed", () => {
+  assert.equal(tabEmail()?.state, "result");
+  assert.equal(tabEmail()?.result?.risk?.score, 72);
   assert.equal(mock.badge[GMAIL_TAB]?.text, "72");
   assert.equal(mock.mood(GMAIL_TAB), "alarmed");
+});
+const older = await ask({ type: "phishi:activeEmail", pageId: "page-1", seq: seq - 1, state: "none", messageId: null });
+await check("an older report from the same page is ignored", () => {
+  assert.equal(older.data.applied, false);
+  assert.equal(tabEmail()?.state, "result");
 });
 
 await trackerRequest(GMAIL_TAB, "https://mail.google.com");
@@ -175,13 +201,27 @@ await check("...and the email badge is re-applied over it", () => {
   assert.equal(mock.badge[GMAIL_TAB]?.text, "72");
   assert.equal(mock.mood(GMAIL_TAB), "alarmed");
 });
+await report("none", null);
+await check("inbox (none): no email score; the tracker count comes back", () => {
+  assert.equal(mock.badge[GMAIL_TAB]?.text, "1");
+  assert.equal(mock.mood(GMAIL_TAB), "happy");
+});
 
 classifierReply = async () => { throw new Error("Could not establish connection. Receiving end does not exist."); };
-reply = await ask({ type: "phishi:analyzeEmail", messageId: "m2", idSource: "test" });
+classifierCalls = 0;
+reply = await ask({ type: "phishi:analyzeEmail", messageId: "m2" });
 await check("model unavailable: rules-only result (source rules)", () => {
   assert.equal(reply.ok, true, reply.error);
   assert.equal(reply.data.risk.source, "rules");
 });
+await report("result", "m2", reply.data.epoch);
+await check("rules-only: stored as unavailable, badge capped at the wary fish", () => {
+  assert.equal(tabEmail()?.state, "unavailable");
+  assert.notEqual(mock.mood(GMAIL_TAB), "alarmed");
+});
+await ask({ type: "phishi:analyzeEmail", messageId: "m2" });
+await check("rules-only results are not cached: reopening runs the model again", () => assert.equal(classifierCalls, 2));
+classifierReply = async () => ({ ok: true, data: { score: 72, threshold: 65, warning: true, probability: 0.72, odds: 0.9, modelId: "tiny-hashed-links-v1" } });
 
 await check("logs never include the email body, subject or the OAuth token", () => {
   const all = logs.join("\n");
@@ -189,19 +229,39 @@ await check("logs never include the email body, subject or the OAuth token", () 
   for (const secret of ["Dear customer", "verify your account", "test-token"]) assert.ok(!all.includes(secret), secret);
 });
 
+// A scan that ran across a settings change.
+reply = await ask({ type: "phishi:analyzeEmail", messageId: "m1" });
+const oldEpoch = reply.data.epoch;
+await settings({ email: false });
+await settings({ email: true });
+await sleep(20);
+await report("result", "m1", oldEpoch);
+await check("a result checked before a settings change is dropped", () => assert.notEqual(tabEmail()?.state, "result"));
+
+await report("result", "m1", (await ask({ type: "phishi:analyzeEmail", messageId: "m1" })).data.epoch);
 await settings({ enabled: false });
 await sleep(50);
-await check("protection off: every tab's badge cleared and the fish asleep", () => {
+await check("protection off: every tab's email state dropped, badges cleared, fish asleep", () => {
+  assert.equal(tabEmail(), undefined);
   for (const tabId of [GMAIL_TAB, NEWS_TAB]) {
     assert.equal(mock.badge[tabId]?.text, "", `tab ${tabId}`);
     assert.equal(mock.mood(tabId), "asleep", `tab ${tabId}`);
   }
 });
-reply = await ask({ type: "phishi:analyzeEmail", messageId: "m3", idSource: "test" });
+const fetchedBefore = fetched.length;
+reply = await ask({ type: "phishi:analyzeEmail", messageId: "m3" });
 await check("protection off: no scan (analyze returns off, Gmail API not called)", () => {
   assert.deepEqual(reply.data, { off: true });
-  assert.ok(!fetched.some((u) => u.includes("/messages/m3")));
+  assert.equal(fetched.length, fetchedBefore);
 });
+await report("result", "m1", reply.data.epoch);
+await check("protection off: a late result report is not stored", () => assert.notEqual(tabEmail()?.state, "result"));
+
+await settings({});
+await report("pending", "m1");
+for (const fn of listeners["tabs.onRemoved"]) fn(GMAIL_TAB, {});
+await sleep(20);
+await check("closing the tab removes its email state", () => assert.equal(tabEmail(), undefined));
 
 out(failures ? `\n${failures} check(s) failed` : "\nAll service-worker smoke checks passed.");
 process.exit(failures ? 1 : 0);

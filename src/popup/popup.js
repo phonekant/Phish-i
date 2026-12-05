@@ -1,5 +1,6 @@
 import { buildScene } from "./scene.js";
-import { LEVELS, levelOf } from "../scoring/levels.js";
+import { LEVELS } from "../scoring/levels.js";
+import { EMAIL_BY_TAB_KEY, GMAIL_ORIGIN, shownLevel } from "../gmail/badge.js";
 import { getSettings, setSettings } from "../settings.js";
 import { DOMAIN_DETECTION_READY } from "../config.js";
 
@@ -76,7 +77,7 @@ function checks(result) {
 
 function renderEmail(result) {
   const { score } = result.risk;
-  const level = levelOf(score);
+  const level = shownLevel(result.risk); // a rules-only result shows at most "careful"
   const look = LOOK[level.name];
   const root = clone("email-verdict");
   root.classList.add(look.tone);
@@ -89,7 +90,7 @@ function renderEmail(result) {
   if (result.risk.source === "rules") {
     const note = root.querySelector("[data-note]");
     note.hidden = false;
-    note.textContent = "The Phish-i model did not run, so this score uses the email rules only.";
+    note.textContent = "The email model didn't run — this is a rules-only check.";
   }
 
   const list = root.querySelector(".list");
@@ -144,13 +145,15 @@ async function signIn(button) {
   verdict.append(error);
 }
 
-// The email that was opened last in the current tab, from what background.js stored.
-// The popup can read the URL of a Gmail tab because the manifest has host access to mail.google.com.
+// The email open in the current tab, as the worker stored it (src/gmail/module.js). A tab that is
+// not Gmail never shows an email score.
+let shownTabId = null;
 async function currentEmail() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.url?.startsWith("https://mail.google.com/")) return { gmail: false };
-  const { phishiByTab = {}, phishiRecent = [] } = await chrome.storage.session.get(["phishiByTab", "phishiRecent"]);
-  return { gmail: true, result: phishiRecent.find((r) => r.messageId === phishiByTab[tab.id]) };
+  shownTabId = tab?.id ?? null;
+  if (!tab?.url?.startsWith(GMAIL_ORIGIN)) return { gmail: false, email: null };
+  const { [EMAIL_BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(EMAIL_BY_TAB_KEY);
+  return { gmail: true, email: byTab[tab.id] ?? null };
 }
 
 function renderSwitches(settings, signedIn) {
@@ -204,8 +207,18 @@ async function render() {
       text: "Turn on “Phishing email check” below to check the emails you open.",
     });
   }
-  const { gmail, result } = await currentEmail();
-  if (result) return renderEmail(result);
+  const { gmail, email } = await currentEmail();
+  if ((email?.state === "result" || email?.state === "unavailable") && email.result?.risk) return renderEmail(email.result);
+  if (email?.state === "pending") {
+    return renderMessage({ mood: "curious", water: true, headline: "Checking this email…", text: "Phish-i is reading the email you opened." });
+  }
+  if (email?.state === "error") {
+    return renderMessage({
+      tone: "tone-caution", mood: "curious", water: true, icon: "#i-caution",
+      headline: "Phish-i couldn't check this email",
+      text: "Something went wrong, so there is no score. Open the email again to retry.",
+    });
+  }
   renderMessage({
     mood: "happy", water: true, headline: gmail ? "Open an email to check it" : "Go to Gmail to check an email",
     text: "Phish-i checks each email when you open it in Gmail.",
@@ -230,9 +243,12 @@ document.addEventListener("toggle", (event) => {
   for (const li of event.target.querySelectorAll(".list li")) { li.style.animation = "none"; li.offsetWidth; li.style.animation = ""; }
 }, true);
 
-// A new result arrives while the popup is open when Gmail finishes scoring the email.
+// The open email changes, or its check finishes, while the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "session" && (changes.phishiByTab || changes.phishiRecent)) render();
+  const change = area === "session" && changes[EMAIL_BY_TAB_KEY];
+  if (!change) return;
+  const entry = (value) => JSON.stringify(value?.[shownTabId] ?? null);
+  if (entry(change.oldValue) !== entry(change.newValue)) render();
 });
 
 render();
