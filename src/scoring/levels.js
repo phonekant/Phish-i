@@ -7,9 +7,9 @@
 //   danger  starts at 65, the saved model threshold, so the model warning does not change
 // The splits are reused development data, not real inboxes, so real false-warning rates can be higher.
 export const LEVELS = [
-  { name: "low", label: "Low risk", to: 29, badge: "#7f8a52" },
-  { name: "careful", label: "Be careful", to: 64, badge: "#f8b026" },
-  { name: "danger", label: "Danger", to: 100, badge: "#a12521" },
+  { name: "low", label: "Low risk", to: 29, badge: "#7f8a52", mood: "happy" },
+  { name: "careful", label: "Be careful", to: 64, badge: "#f8b026", mood: "wary" },
+  { name: "danger", label: "Danger", to: 100, badge: "#a12521", mood: "alarmed" },
 ];
 
 export function levelOf(score) {
