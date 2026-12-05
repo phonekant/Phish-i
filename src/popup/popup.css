@@ -1,0 +1,294 @@
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 14px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --g-green: #7f8a52; --g-yellow: #f8b026; --g-red: #a12521;
+}
+:root {
+  color-scheme: dark;
+  --bg: #1b1e21;
+  --raised: #24282c;
+  --line: #31363b;
+  --ink: #f1f3f5;
+  --ink-2: #b4bcc4;
+  --ink-3: #8a939b;
+  --accent: #6ea8ff;
+  --accent-ink: #0b1a33;
+  --track-off: #3a4046;
+  --danger: #ff6b5e;   --danger-ink: #ff6b5e;   --danger-bg: #3a1a17;  --danger-soft: #5a2621;
+  --caution: #ffbe3d;  --caution-ink: #ffbe3d;  --caution-bg: #352a10; --caution-soft: #574416;
+  --safe: #5fd38d;     --safe-ink: #5fd38d;     --safe-bg: #15301f;    --safe-soft: #1f4a30;
+  --focus: #9cc4ff;
+  --fish: #7fb0ff; --fish-belly: #d3e3ff; --fish-fin: #4b7fdc; --fish-ink: #0d1b2e;
+  --line-ink: #c9d1d9;
+  --water: #3d6fb8; --water-bg: #15243a;
+  --level-yellow: #f8b026; --level-red: #e2453c;
+}
+@media (prefers-color-scheme: light) {
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --raised: #f3f5f7;
+  --line: #dde1e5;
+  --ink: #15181b;
+  --ink-2: #3f4850;
+  --ink-3: #5d6770;
+  --accent: #1f5fd1;
+  --accent-ink: #ffffff;
+  --track-off: #c3c9cf;
+  --danger: #b3261e;   --danger-ink: #b3261e;   --danger-bg: #fdeceb;  --danger-soft: #f6c9c5;
+  --caution: #8a5a00;  --caution-ink: #8a5a00;  --caution-bg: #fff4dc; --caution-soft: #f5dd9e;
+  --safe: #1d6b3d;     --safe-ink: #1d6b3d;     --safe-bg: #e6f4ec;    --safe-soft: #bfe2cc;
+  --focus: #1f5fd1;
+  --fish: #4f8ef7; --fish-belly: #c4dbff; --fish-fin: #2c66cc; --fish-ink: #0d1b2e;
+  --line-ink: #4f5862;
+  --water: #6c9be6; --water-bg: #e3eefc;
+  --level-yellow: #b37b00; --level-red: #a12521;
+}
+}
+
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { margin: 0; width: 360px; font-family: var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+svg { display: block; flex: none; }
+figure { margin: 0; }
+[hidden] { display: none !important; }
+
+/* ---------- Popup ---------- */
+.popup { width: 360px; background: var(--bg); font-size: 15px; line-height: 1.45; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px 18px; }
+.wordmark { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.wordmark svg { color: var(--accent); }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color .15s, color .15s, transform .3s var(--ease-out); }
+.icon-btn:hover { background: var(--raised); color: var(--ink); }
+.icon-btn:hover svg { transform: rotate(45deg); transition: transform .4s var(--ease-out); }
+
+.master { display: flex; align-items: center; gap: 14px; padding: 8px 18px 16px; }
+.master-text b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+.switch { --w: 52px; --h: 30px; position: relative; width: var(--w); height: var(--h); border-radius: 999px; border: 0; padding: 0; background: var(--track-off); cursor: pointer; flex: none; transition: background-color .2s var(--ease-out); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: calc(var(--h) - 6px); height: calc(var(--h) - 6px); border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .25s var(--ease-out), width .15s var(--ease-out); }
+.switch:active:not(:disabled)::after { width: calc(var(--h) + 2px); }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(calc(var(--w) - var(--h))); }
+.switch[aria-checked="true"]:active:not(:disabled)::after { transform: translateX(calc(var(--w) - var(--h) - 8px)); }
+.switch:disabled { opacity: .45; cursor: not-allowed; }
+.switch.big { --w: 64px; --h: 36px; }
+
+.verdict { margin: 0 12px; padding: 0 4px 14px; border-radius: 12px; background: var(--bg); color: var(--ink); overflow: clip; transition: background-color .4s var(--ease-out); }
+.tone-danger  { --tone: var(--danger);  --tone-ink: var(--danger-ink);  --tone-bg: var(--danger-bg);  --tone-soft: var(--danger-soft); }
+.tone-caution { --tone: var(--caution); --tone-ink: var(--caution-ink); --tone-bg: var(--caution-bg); --tone-soft: var(--caution-soft); }
+.tone-safe    { --tone: var(--safe);    --tone-ink: var(--safe-ink);    --tone-bg: var(--safe-bg);    --tone-soft: var(--safe-soft); }
+.tone-neutral { --tone: var(--accent);  --tone-ink: var(--accent);  --tone-bg: var(--raised);     --tone-soft: var(--line); }
+
+.verdict-head { display: flex; gap: 10px; align-items: flex-start; }
+.verdict-head > svg { color: var(--tone-ink); margin-top: 1px; }
+.verdict h2 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+.verdict .from { margin: 4px 0 0; color: var(--ink-2); font-size: 13.5px; overflow-wrap: anywhere; }
+.verdict .from b { color: var(--ink); font-weight: 600; }
+.verdict .from .addr { display: block; }
+
+/* ---------- Aquarium scene with the fish ---------- */
+.scene {
+  position: relative; height: 118px; margin: 0 -4px 14px; border-radius: 12px;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--tone) 20%, transparent), transparent 65%),
+    color-mix(in srgb, var(--tone) 10%, var(--tone-bg));
+  overflow: clip;
+}
+.scene .floor { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 22px; color: color-mix(in srgb, var(--tone) 28%, var(--tone-bg)); }
+.scene .weed { position: absolute; bottom: 6px; color: color-mix(in srgb, var(--tone) 40%, var(--tone-bg)); transform-origin: 50% 100%; animation: sway 4.5s ease-in-out infinite; }
+.scene .weed.w1 { left: 14px; }
+.scene .weed.w2 { right: 12px; animation-delay: -2s; animation-duration: 5.5s; }
+@keyframes sway { 50% { transform: rotate(6deg); } }
+/* Reef: three depths, all mixed from the water tone so the scene stays one colour family */
+.scene .reef { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.reef .ray { fill: #fff; opacity: .045; }
+.reef .far { color: color-mix(in srgb, var(--tone) 26%, var(--tone-bg)); }
+.reef .mid { color: color-mix(in srgb, var(--tone) 42%, var(--tone-bg)); }
+.reef .near { color: color-mix(in srgb, var(--tone) 58%, var(--tone-bg)); }
+.reef .hole { fill: color-mix(in srgb, var(--tone) 10%, var(--tone-bg)); }
+.reef .branch { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.reef .fan { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+
+.fish-pos { position: absolute; left: var(--x, 30%); top: var(--y, 30px); width: 92px; animation: swim-in .8s var(--ease-out) both; }
+.fish-move { position: relative; animation: var(--loop, bob 2.6s ease-in-out infinite); }
+.fish { width: 92px; height: auto; overflow: visible; }
+@keyframes swim-in { from { transform: translateX(-180px); } }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+
+.fish .body { fill: var(--fish); }
+.fish .belly { fill: var(--fish-belly); }
+.fish .fin, .fish .tail path { fill: var(--fish-fin); }
+.fish .eye-white { fill: #fff; }
+.fish .pupil { fill: var(--fish-ink); transition: transform .4s var(--ease-out); }
+.fish .glint { fill: #fff; }
+.fish .lid, .fish .brow, .fish .m { fill: none; stroke: var(--fish-ink); stroke-width: 2.4; stroke-linecap: round; }
+.fish .m-o { fill: var(--fish-ink); stroke: none; }
+.fish .blush { fill: #ff8fa3; opacity: .55; }
+.fish .sweat { fill: #bfe3ff; stroke: var(--fish-fin); stroke-width: 1; }
+.fish .tail { transform-origin: 30px 40px; transform-box: view-box; animation: wag var(--wag, 1s) ease-in-out infinite; }
+.fish .pec { transform-origin: 70px 47px; transform-box: view-box; animation: flap calc(var(--wag, 1s) * 1.3) ease-in-out infinite; }
+.fish .eye { transform-origin: 80px 35px; transform-box: view-box; animation: blink 4.8s infinite; }
+.fish .brow { transform-origin: 80px 23px; transform-box: view-box; transition: transform .4s var(--ease-out); }
+@keyframes wag { 50% { transform: rotate(-14deg); } }
+@keyframes flap { 50% { transform: rotate(-16deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+
+.fish .m, .fish .lid, .fish .blush, .fish .sweat, .fish .brow { display: none; }
+
+/* Moods */
+[data-mood="happy"]   { --x: 24%; --y: 28px; --wag: .7s; --loop: patrol 9s ease-in-out infinite; }
+[data-mood="happy"] .m-smile, [data-mood="happy"] .blush { display: block; }
+@keyframes patrol {
+  0%   { transform: translate(0, 0) scaleX(1); }
+  40%  { transform: translate(120px, -6px) scaleX(1); }
+  45%  { transform: translate(124px, -4px) scaleX(-1); }
+  85%  { transform: translate(0, 2px) scaleX(-1); }
+  90%  { transform: translate(-4px, 0) scaleX(1); }
+  100% { transform: translate(0, 0) scaleX(1); }
+}
+
+[data-mood="wary"] { --x: 26%; --y: 38px; --wag: 1.4s; --loop: bob 3.4s ease-in-out infinite; }
+[data-mood="wary"] .m-flat, [data-mood="wary"] .brow { display: block; }
+[data-mood="wary"] .brow { transform: rotate(-12deg) translateY(1px); }
+[data-mood="wary"] .pupil { transform: translate(2.5px, -3px); }
+
+[data-mood="alarmed"] { --x: 6%; --y: 40px; --wag: .22s; --loop: tremble 2.4s linear infinite; }
+[data-mood="alarmed"] .m-o, [data-mood="alarmed"] .sweat, [data-mood="alarmed"] .brow { display: block; }
+[data-mood="alarmed"] .brow { transform: translateY(-4px) rotate(8deg); }
+[data-mood="alarmed"] .pupil { transform: translate(2px, -1px) scale(.7); transform-box: fill-box; transform-origin: center; }
+[data-mood="alarmed"] .fin.dorsal { transform: scaleY(1.18); transform-box: fill-box; transform-origin: bottom; }
+@keyframes tremble {
+  0%, 30%, 100% { transform: translate(0, 0); }
+  3%, 9%, 15%, 21% { transform: translate(-3px, 0); }
+  6%, 12%, 18%, 24% { transform: translate(2px, -1px); }
+  27% { transform: translate(-1px, 0); }
+  65% { transform: translate(-2px, 3px); }
+}
+
+[data-mood="asleep"] { --x: 18%; --y: 58px; --wag: 3s; --loop: breathe 3.6s ease-in-out infinite; }
+[data-mood="asleep"] .lid, [data-mood="asleep"] .m-small { display: block; }
+[data-mood="asleep"] .eye-white, [data-mood="asleep"] .pupil, [data-mood="asleep"] .glint { display: none; }
+[data-mood="asleep"] .eye { animation: none; }
+[data-mood="asleep"] .fish { transform: rotate(-8deg); }
+@keyframes breathe { 50% { transform: translateY(-2px) scale(1.03); } }
+
+[data-mood="curious"] { --x: 30%; --y: 30px; --wag: 1s; --loop: tilt 3.2s ease-in-out infinite; }
+[data-mood="curious"] .m-small { display: block; }
+[data-mood="curious"] .pupil { transform: translate(2px, 2.5px); }
+@keyframes tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(7deg) translateY(-3px); } }
+
+/* Bubbles rise from the mouth; sleep bubbles carry a z */
+.bubbles { position: absolute; left: 84px; top: 4px; width: 20px; height: 1px; pointer-events: none; }
+.bubbles i { position: absolute; left: 0; bottom: 0; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--fish-belly) 80%, transparent); animation: rise 3s ease-in infinite; opacity: 0; font-style: normal; }
+.bubbles i:nth-child(2) { animation-delay: 1s; width: 5px; height: 5px; left: 6px; }
+.bubbles i:nth-child(3) { animation-delay: 2s; width: 9px; height: 9px; left: -3px; }
+@keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(8px, -46px); opacity: 0; } }
+[data-mood="asleep"] .bubbles i { border: 0; width: auto; height: auto; color: var(--ink-2); font: 700 12px/1 var(--font); animation-duration: 3.6s; }
+[data-mood="alarmed"] .bubbles i { animation-duration: 1.2s; }
+[data-mood="wary"] .bubbles { display: none; }
+
+/* The hook: phishing is fishing */
+.hook { position: absolute; top: -28px; right: 16%; width: 60px; transform-origin: 34px 0; animation: drop .9s var(--ease-out) .25s both, dangle 3.2s ease-in-out 1.15s infinite; }
+.hook .lineq { stroke: var(--line-ink); stroke-width: 1.2; opacity: .55; }
+.hook .swivel { fill: none; stroke: var(--line-ink); stroke-width: 1.6; }
+.hook .metal { fill: none; stroke: #aab4bf; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.hook .shine { stroke: #f4f7fa; stroke-width: 1.2; stroke-linecap: round; opacity: .8; }
+.hook .bait { fill: color-mix(in srgb, var(--tone) 22%, var(--bg)); stroke: var(--tone-ink); stroke-width: 2.2; stroke-linejoin: round; }
+.hook .bait-flap { fill: none; stroke: var(--tone-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hook .bait-seal { fill: var(--tone-ink); }
+.hook .bait-hole { fill: var(--bg); stroke: var(--tone-ink); stroke-width: 1.6; }
+.hook .bait-text { fill: var(--tone-ink); font: 800 15px var(--font); }
+.hook .bait-body { transform-box: view-box; transform-origin: 30px 100px; transform: rotate(var(--tilt)); animation: wobble 2.4s ease-in-out infinite; }
+@keyframes drop { from { transform: translateY(-120px); } }
+@keyframes dangle { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes wobble { 50% { transform: rotate(calc(var(--tilt) + 6deg)); } }
+[data-bait-height="high"] .hook { top: -58px; }
+
+/* ---------- Risk line ---------- */
+.gauge { margin: 14px 0 4px; }
+.gauge-read { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.gauge-read b { color: var(--level); font-size: 26px; line-height: 1; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.gauge-read b small { font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+.gauge-read span { font-size: 14px; font-weight: 650; color: var(--ink); }
+.meter { position: relative; display: flex; gap: 3px; height: 16px; }
+.meter i { border-radius: 3px; }
+.meter i:first-child { border-radius: 8px 3px 3px 8px; }
+.meter i:last-of-type { border-radius: 3px 8px 8px 3px; }
+.meter .m-low { background: var(--g-green); }
+.meter .m-careful { background: var(--g-yellow); }
+.meter .m-danger { background: var(--g-red); }
+.marker { position: absolute; inset: 0; transform: translateX(calc(var(--score) * 1%)); animation: sweep 1.2s var(--ease-out) .35s both; pointer-events: none; }
+@keyframes sweep { from { transform: translateX(0); } }
+.tick { position: absolute; top: -7px; left: -3px; width: 6px; height: 30px; border-radius: 3px; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); }
+
+/* ---------- Reasons and advice ---------- */
+.why { margin-top: 12px; }
+.why summary { display: inline-flex; align-items: center; gap: 0; transition: transform .15s var(--ease-out); min-height: 36px; padding: 6px 0; color: var(--accent); font-size: 14.5px; font-weight: 650; cursor: pointer; list-style: none; }
+.why summary::-webkit-details-marker { display: none; }
+.why summary:active { transform: scale(.95); }
+/* The caret overshoots a little as it flips, and nudges toward where the list will open on hover */
+.why summary svg { margin-left: -1px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.why summary:hover svg { transform: translateY(2px); }
+.why[open] summary svg { transform: rotate(180deg); }
+.why[open] summary:hover svg { transform: rotate(180deg) translateY(2px); }
+/* The panel grows open instead of jumping; browsers without ::details-content just open at once */
+.why { interpolate-size: allow-keywords; }
+.why::details-content { block-size: 0; overflow: clip; transition: block-size .35s var(--ease-out), content-visibility .35s allow-discrete; }
+.why[open]::details-content { block-size: auto; }
+.why .list li { animation-delay: calc(.06s + var(--i, 0) * 70ms); }
+.why .list { margin-top: 12px; }
+.why .note { margin: 10px 0 0; color: var(--ink-2); font-size: 13px; }
+.list li.todo { color: var(--ink); font-weight: 600; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list li { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: 14px; color: var(--ink); animation: arrive .45s var(--ease-out) both; animation-delay: calc(.55s + var(--i, 0) * 70ms); }
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+.list li svg { margin-top: 1px; color: var(--tone-ink); }
+.list li.todo svg { color: var(--accent); }
+.list code { font-family: inherit; font-weight: 650; overflow-wrap: anywhere; }
+.actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.btn { min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1px solid transparent; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: filter .15s, background-color .15s, transform .12s var(--ease-out); }
+.btn:active { transform: scale(.97); }
+.actions .btn { flex: 1 1 auto; justify-content: center; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-quiet { background: transparent; border-color: var(--line); color: var(--ink); }
+.btn-quiet:hover { background: var(--raised); }
+
+/* ---------- Totals and feature switches ---------- */
+.section-title { margin: 20px 18px 4px; font-size: 13px; font-weight: 650; color: var(--ink-3); }
+.rows { list-style: none; margin: 0; padding: 0 6px; }
+.row { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; border-top: 1px solid var(--line); transition: opacity .3s var(--ease-out); }
+.rows li:first-child.row { border-top: 0; }
+.row > svg { color: var(--ink-3); }
+.row .label { font-size: 15px; }
+.row .label small { display: block; color: var(--ink-3); font-size: 12.5px; }
+.row .num { font-weight: 650; font-variant-numeric: tabular-nums; }
+.foot { height: 12px; }
+
+.popup.off .rows .row { opacity: .5; }
+.off-panel { animation: arrive .35s var(--ease-out) both; }
+
+.signin p { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+.google-btn { margin-top: 14px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); width: 100%; justify-content: center; }
+.google-btn:hover { background: var(--raised); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .fish-pos, .fish-move, .fish .tail, .fish .pec, .hook, .hook .bait-body, .scene .weed, .bubbles i, .marker { animation: none !important; }
+  .bubbles { display: none; }
+  .list li { animation-name: fade !important; }
+  .why summary, .why summary svg, .why::details-content { transition: none; }
+  @keyframes fade { from { opacity: 0; } }
+}
+
+/* ---------- Extension popup only ---------- */
+.verdict .note { margin: 10px 0 0; color: var(--ink-2); font-size: 13px; }
+.scene.water { --tone: var(--water); --tone-bg: var(--water-bg); }
+.account { margin: 4px 18px 0; }
+.link-btn { padding: 6px 0; border: 0; background: none; color: var(--ink-3); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover { color: var(--ink); }
+.error { margin: 8px 0 0; color: var(--danger-ink); font-size: 13.5px; }
