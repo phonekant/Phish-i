@@ -3,6 +3,7 @@ import { generateSkeletonMap } from "./skeletonMap.js";
 import { buildSkeletonIndex, findHomographMatches } from "./homographsquatting.js";
 import { findTypoMatches } from "./typosquatting.js";
 import { scoreRisk } from "./riskScorer.js";
+import { KNOWN_PHISHING_DOMAINS } from "../data/known-phishing-domains.js";
 
 /*
  * Initial, configurable research threshold. This is a starting point for
@@ -46,8 +47,34 @@ export async function detectSpoofing(
             riskLevel: "unknown",
             exactMatches: [],
             fuzzyMatches: [],
+            knownPhishingMatches: [],
+            impersonatedDomains: [],
             detectedIssues: [],
             explanation: "IP addresses are not evaluated by the domain lookalike detector."
+        };
+    }
+
+    const knownPhishingEntry = KNOWN_PHISHING_DOMAINS.find(
+        (entry) => entry.phishingDomain === hostname
+    );
+
+    if (knownPhishingEntry) {
+        const knownPhishingMatch = {
+            phishingDomain: knownPhishingEntry.phishingDomain,
+            legitimateDomain: knownPhishingEntry.legitimateDomain
+        };
+
+        return {
+            hostname,
+            verdict: "known-phishing",
+            riskScore: 100,
+            riskLevel: "very-high",
+            exactMatches: [],
+            fuzzyMatches: [],
+            knownPhishingMatches: [knownPhishingMatch],
+            impersonatedDomains: [knownPhishingEntry.legitimateDomain],
+            detectedIssues: ["Known phishing domain"],
+            explanation: `This hostname is in the known-phishing list and is associated with ${knownPhishingEntry.legitimateDomain}.`
         };
     }
 
@@ -71,6 +98,8 @@ export async function detectSpoofing(
             riskLevel: "low",
             exactMatches: [],
             fuzzyMatches: [],
+            knownPhishingMatches: [],
+            impersonatedDomains: [],
             detectedIssues: [],
             explanation: "This exact hostname appears in the Tranco trusted-domain list."
         };
@@ -115,6 +144,13 @@ export async function detectSpoofing(
         riskLevel: risk.riskLevel,
         exactMatches,
         fuzzyMatches,
+        knownPhishingMatches: [],
+        impersonatedDomains: [
+            ...new Set([
+                ...exactMatches,
+                ...fuzzyMatches.map((match) => match.domain)
+            ])
+        ],
         visitedSkeleton,
         similarityThreshold,
         detectedIssues,

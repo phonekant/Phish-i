@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { detectSpoofing } from "../backend/detector.js";
 import { getSkeleton, normalizeHostname } from "../backend/domainNormalizer.js";
+import { KNOWN_PHISHING_DOMAINS } from "../data/known-phishing-domains.js";
 
 async function detect(hostname, trustedDomains, options = {}) {
   return detectSpoofing(hostname, { ...options, trustedDomains });
@@ -257,18 +258,12 @@ const knownPhishingExamples = [
 for (const { phishingDomain, legitimateDomain } of knownPhishingExamples) {
   test(`${phishingDomain} is flagged and lists ${legitimateDomain} as an impersonation target`, async () => {
     const result = await detect(phishingDomain, [legitimateDomain]);
-    const matches = [
-      ...result.exactMatches,
-      ...result.fuzzyMatches.map((match) => match.domain)
-    ];
-
-    assert.ok(
-      result.verdict === "likely-impersonation" || result.verdict === "possible-impersonation",
-      `Expected an impersonation verdict for ${phishingDomain}, got ${result.verdict}`
-    );
-    assert.ok(
-      matches.includes(legitimateDomain),
-      `Expected ${legitimateDomain} in the match list for ${phishingDomain}; got ${JSON.stringify(matches)}`
-    );
+    assert.equal(result.verdict, "known-phishing");
+    assert.deepEqual(result.impersonatedDomains, [legitimateDomain]);
+    assert.deepEqual(result.knownPhishingMatches, [{ phishingDomain, legitimateDomain }]);
   });
 }
+
+test("known phishing list contains the supplied phishing examples", () => {
+  assert.deepEqual(KNOWN_PHISHING_DOMAINS, knownPhishingExamples);
+});
