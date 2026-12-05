@@ -61,7 +61,6 @@ figure { margin: 0; }
 .popup { width: 360px; background: var(--bg); font-size: 15px; line-height: 1.45; }
 .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px 18px; }
 .wordmark { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
-.wordmark svg { color: var(--accent); }
 .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color .15s, color .15s, transform .3s var(--ease-out); }
 .icon-btn:hover { background: var(--raised); color: var(--ink); }
 .icon-btn:hover svg { transform: rotate(45deg); transition: transform .4s var(--ease-out); }

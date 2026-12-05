@@ -97,7 +97,19 @@ function setBadge(tabId, result) {
   if (tabId == null) return;
   chrome.action.setBadgeText({ tabId, text: String(result.risk.score) });
   chrome.action.setBadgeBackgroundColor({ tabId, color: levelOf(result.risk.score).badge });
+  chrome.action.setIcon({ tabId, path: fishIcon(levelOf(result.risk.score).mood) });
 }
+
+// The toolbar fish shows the level of the open email: happy, wary or alarmed. It sleeps when protection is off.
+function fishIcon(mood) {
+  return Object.fromEntries([16, 32, 48, 128].map((size) => [size, `/src/icons/fish-${mood}-${size}.png`]));
+}
+
+function isOn(settings) {
+  return settings.enabled !== false && settings.email !== false;
+}
+
+getSettings().then((settings) => chrome.action.setIcon({ path: fishIcon(isOn(settings) ? "happy" : "asleep") }));
 
 // The popup shows the email that was opened last in the current tab.
 async function rememberTab(tabId, messageId) {
@@ -106,13 +118,18 @@ async function rememberTab(tabId, messageId) {
   await chrome.storage.session.set({ [BY_TAB_KEY]: { ...byTab, [tabId]: messageId } });
 }
 
-// When the user turns protection or the email check off, old scores must not stay on the icon.
+// When the user turns protection or the email check off or on, old scores must not stay on the icon.
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== "local" || !changes[SETTINGS_KEY]) return;
-  const settings = changes[SETTINGS_KEY].newValue ?? {};
-  if (settings.enabled !== false && settings.email !== false) return;
+  const on = isOn(changes[SETTINGS_KEY].newValue ?? {});
+  if (on === isOn(changes[SETTINGS_KEY].oldValue ?? {})) return;
+  const path = fishIcon(on ? "happy" : "asleep");
+  chrome.action.setIcon({ path });
   const { [BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(BY_TAB_KEY);
-  for (const tabId of Object.keys(byTab)) chrome.action.setBadgeText({ tabId: Number(tabId), text: "" }).catch(() => {});
+  for (const tabId of Object.keys(byTab).map(Number)) {
+    chrome.action.setBadgeText({ tabId, text: "" }).catch(() => {});
+    chrome.action.setIcon({ tabId, path }).catch(() => {});
+  }
 });
 
 const handlers = {
