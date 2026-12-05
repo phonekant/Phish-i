@@ -1,6 +1,7 @@
 import { buildScene } from "./scene.js";
 import { LEVELS, levelOf } from "../scoring/levels.js";
 import { getSettings, setSettings } from "../settings.js";
+import { DOMAIN_DETECTION_READY } from "../config.js";
 
 // How each risk level looks. The fish mood and the hook repeat the level for people who do not read the number.
 const LOOK = {
@@ -158,19 +159,29 @@ function renderSwitches(settings, signedIn) {
   for (const button of document.querySelectorAll("[data-setting]")) {
     const key = button.dataset.setting;
     const needsSignIn = key === "email" && !signedIn;
-    // The website and tracker modules are not in this extension yet, so their switches cannot do anything.
-    const soon = button.hasAttribute("data-soon");
+    // The fake website check stays "Coming soon" until Caroline's detector replaces its placeholder.
+    const soon = button.hasAttribute("data-soon") && !(key === "website" && DOMAIN_DETECTION_READY);
     button.setAttribute("aria-checked", String(settings[key] && !needsSignIn && !soon));
     button.disabled = soon || (key !== "enabled" && (!settings.enabled || needsSignIn));
   }
+  document.querySelector("[data-soon-hint]").hidden = DOMAIN_DETECTION_READY;
   document.querySelector("[data-email-hint]").hidden = signedIn;
   document.querySelector("[data-account]").hidden = !signedIn;
+}
+
+// David's tracker blocking (trackers/background.js) is on only while protection and "Block trackers"
+// are both on. TOGGLE_BLOCKING is idempotent, so the popup re-applies it every time it renders.
+async function syncTrackerBlocking(settings) {
+  const enabled = settings.enabled && settings.trackers;
+  const res = await chrome.runtime.sendMessage({ type: "TOGGLE_BLOCKING", enabled }).catch(() => null);
+  if (res?.enabled !== enabled) console.warn("[Phish-i] Tracker blocking did not change:", res);
 }
 
 async function render() {
   const [settings, status] = await Promise.all([getSettings(), send("phishi:status")]);
   const signedIn = !!status?.data?.signedIn;
   renderSwitches(settings, signedIn);
+  await syncTrackerBlocking(settings);
 
   if (!settings.enabled) {
     return renderMessage({

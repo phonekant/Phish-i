@@ -5,8 +5,10 @@ const ALLOWLIST_RULE_OFFSET = 100000;
 
 async function loadEntityMap() {
   try {
-    const url = chrome.runtime.getURL("data/entity_map.json");
-    const response = await fetch(url);
+    // Phish-i integration: the combined extension loads from the repo root, where this file is
+    // trackers/data/...; the standalone trackers/manifest.json loads from trackers/, where it is data/...
+    let response = await fetch(chrome.runtime.getURL("trackers/data/entity_map.json")).catch(() => null);
+    if (!response?.ok) response = await fetch(chrome.runtime.getURL("data/entity_map.json"));
     entityMap = await response.json();
   } catch (err) {
     console.error("Failed to load entity_map.json:", err);
@@ -118,6 +120,10 @@ async function setSitePaused(hostname, pause) {
 // Observe outgoing requests and log third-party trackers per tab
 chrome.webRequest.onBeforeRequest.addListener(
   async (details) => {
+    // Phish-i: do nothing while protection or "Block trackers" is off (settings set in the popup).
+    const { phishiSettings: settings = {} } = await chrome.storage.local.get("phishiSettings");
+    if (settings.enabled === false || settings.trackers === false) return;
+
     if (details.tabId < 0) return;
 
     const initiatorUrl = details.initiator || details.originUrl || details.documentUrl;
@@ -131,7 +137,7 @@ chrome.webRequest.onBeforeRequest.addListener(
     const match = lookupTracker(targetHost);
     if (!match) return;
 
-    const key = `tab_${details.tabId}`;
+    const key = `trackers_tab_${details.tabId}`;
     const stored = await chrome.storage.session.get(key);
     const currentList = stored[key] || [];
 
@@ -161,7 +167,7 @@ chrome.webRequest.onBeforeRequest.addListener(
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading" && changeInfo.url) {
-    chrome.storage.session.remove(`tab_${tabId}`);
+    chrome.storage.session.remove(`trackers_tab_${tabId}`);
     chrome.action.setBadgeText({ tabId, text: "" });
   }
 });
@@ -173,12 +179,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const tab = await chrome.tabs.get(message.tabId);
       const hostname = tab?.url ? new URL(tab.url).hostname : "";
       const [stored, enabledRulesets, paused] = await Promise.all([
-        chrome.storage.session.get(`tab_${message.tabId}`),
+        chrome.storage.session.get(`trackers_tab_${message.tabId}`),
         chrome.declarativeNetRequest.getEnabledRulesets(),
         isSitePaused(hostname)
       ]);
 
-      const trackers = stored[`tab_${message.tabId}`] || [];
+      const trackers = stored[`trackers_tab_${message.tabId}`] || [];
       const globalEnabled = enabledRulesets.includes("tracker_ruleset");
       sendResponse(buildUiReport(message.tabId, trackers, globalEnabled, paused, hostname));
     })();

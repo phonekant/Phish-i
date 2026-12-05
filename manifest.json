@@ -13,13 +13,17 @@
     "identity", 
     "storage", 
     "webNavigation",
-    "offscreen"
+    "offscreen",
+    "tabs",
+    "webRequest",
+    "declarativeNetRequest"
   ],
 
   "host_permissions": [
     "https://mail.google.com/*",
     "https://gmail.googleapis.com/*",
-    "https://tranco-list.eu/*"
+    "https://tranco-list.eu/*",
+    "<all_urls>"
   ],
 
   "content_security_policy": {
@@ -29,6 +33,16 @@
   "background": {
     "service_worker": "src/background.js",
     "type": "module"
+  },
+
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "tracker_ruleset",
+        "enabled": true,
+        "path": "trackers/rules/tracker_rules.json"
+      }
+    ]
   },
 
   "content_scripts": [

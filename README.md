@@ -15,3 +15,21 @@ It packs only the committed files that the extension loads (an allow-list in the
 The PyTorch checkpoint (`.pt`), the browser check and the dataset scripts stay in git but are not in the zip.
 The zip has no `key` in `manifest.json`, because the store gives the item its own ID.
 The Google OAuth client must then also allow that store ID.
+
+## Checks before committing
+
+```bash
+node scripts/check-imports.mjs
+```
+
+```bash
+node --test tests/*.test.mjs
+```
+
+```bash
+node scripts/smoke-sw.mjs
+```
+
+`check-imports` fails if a file the extension loads is missing or left out of the store zip.
+`smoke-sw` loads the service worker (Gmail, website and tracker modules) with a mocked `chrome` API.
+`DEV_SCORE_OVERRIDE` in `src/config.js` must stay `null`: the tests and the packaging script refuse anything else.

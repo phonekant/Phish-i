@@ -9,6 +9,7 @@ The zip is written to dist/phish-i-<version>.zip.
 """
 import fnmatch
 import json
+import re
 import subprocess
 import sys
 import zipfile
@@ -30,6 +31,11 @@ INCLUDE = [
     f"{RELEASE}/features.mjs",
     f"{RELEASE}/runtime.mjs",
     f"{RELEASE}/worker.mjs",
+    "domains/background.js",
+    "domains/backend/*",
+    "trackers/background.js",
+    "trackers/rules/*",
+    "trackers/data/*",
 ]
 ## These must never be in the zip, even if a pattern above matches them by mistake.
 NEVER = ["*.pt", "*.py", "*/.DS_Store", ".DS_Store"]
@@ -47,7 +53,23 @@ def selected(path):
     return any(fnmatch.fnmatch(path, pattern) for pattern in INCLUDE)
 
 
+## The dev-only score override in src/config.js must never ship. Fail closed: package only when the
+## file has exactly one assignment to DEV_SCORE_OVERRIDE and it is exactly this line.
+DEV_OVERRIDE_LINE = "export const DEV_SCORE_OVERRIDE = null;"
+
+
+def check_dev_override():
+    config = ROOT / "src" / "config.js"
+    lines = config.read_text().splitlines() if config.exists() else []
+    assignments = [line.strip() for line in lines if re.search(r"\bDEV_SCORE_OVERRIDE\s*=", line)]
+    if assignments != [DEV_OVERRIDE_LINE]:
+        found = "; ".join(assignments) or "no DEV_SCORE_OVERRIDE line"
+        sys.exit(f"DEV_SCORE_OVERRIDE must be null before packaging. Expected exactly one line "
+                 f"'{DEV_OVERRIDE_LINE}' in src/config.js, found: {found}")
+
+
 def main():
+    check_dev_override()
     files = [path for path in tracked_files() if selected(path)]
     for required in ("manifest.json", f"{RELEASE}/assets/manifest.json", f"{RELEASE}/vendor/onnxruntime-web/ort-wasm-simd-threaded.wasm"):
         if required not in files:

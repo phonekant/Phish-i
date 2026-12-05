@@ -50,6 +50,12 @@ function extractHostname(url) {
 
 chrome.webNavigation.onCommitted.addListener(async (details) => {
 
+    // Phish-i: do nothing while protection or "Fake website check" is off (settings set in the popup).
+    const { phishiSettings: settings = {} } = await chrome.storage.local.get("phishiSettings");
+    if (settings.enabled === false || settings.website === false) {
+        return;
+    }
+
     // Only analyze main-frame navigation, not embedded frames
     if (details.frameId !== 0) {
         return;
