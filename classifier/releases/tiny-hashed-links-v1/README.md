@@ -121,3 +121,19 @@ In Chrome, load the repository root through the extensions page.
 Connect Gmail through Eddy's existing popup and open an email.
 Expand its result to compare the model, rules-only and combined scores.
 The model threshold remains 65; Eddy's combined score retains his existing levels.
+
+## Popup risk levels
+
+`levels.json` gives the score where each popup level starts.
+The model and its warning threshold do not change.
+
+| Level | Scores | Why this start | Test: phishing caught | Test: false warnings |
+|---|---|---|---|---|
+| Low risk | 1–29 | – | – | – |
+| Be careful | 30–64 | chosen by the team | 98.1% | 0.31% |
+| Danger | 65–100 | saved model threshold | 95.9% | 0.11% |
+
+"Phishing caught" and "false warnings" count the emails at that level or higher.
+On the calibration split, 30 caught 98.7% of phishing with 0.56% false warnings.
+The calibration and test splits are reused development data, not real inboxes.
+Real false-warning rates can be higher. On FERB, the threshold of 65 gave 259 false warnings in 4,772 legitimate emails.
