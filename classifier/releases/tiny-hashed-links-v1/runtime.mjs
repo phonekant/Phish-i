@@ -1,9 +1,9 @@
-import * as ort from './node_modules/onnxruntime-web/dist/ort.wasm.min.mjs';
+import * as ort from './vendor/onnxruntime-web/ort.wasm.min.mjs';
 import {Features,loadFeatures,normalize,roundEven} from './features.mjs';
 
 export class Classifier extends Features {
   static async load(base='../model/browser/'){
-    const start=performance.now();ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('./node_modules/onnxruntime-web/dist/',import.meta.url).href;
+    const start=performance.now();ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('./vendor/onnxruntime-web/',import.meta.url).href;
     const features=await loadFeatures(base);
     const get=async name=>{const response=await fetch(base+name);if(!response.ok)throw Error('Asset unavailable: '+name);return response;};
     const context=await ort.InferenceSession.create(await (await get('context.onnx')).arrayBuffer(),{executionProviders:['wasm']});

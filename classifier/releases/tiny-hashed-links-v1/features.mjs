@@ -1,4 +1,4 @@
-import {Tokenizer} from './node_modules/@huggingface/tokenizers/dist/tokenizers.mjs';
+import {Tokenizer} from './vendor/tokenizers/tokenizers.mjs';
 
 const encoder = new TextEncoder();
 const crcTable = Uint32Array.from({length:256},(_,i)=>{let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
