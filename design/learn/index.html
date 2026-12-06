@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phish-i: Learn about phishing emails (design mock)</title>
+<link rel="stylesheet" href="../../src/popup/popup.css">
+<style>
+  /* ---------- Review board (not part of the extension) ---------- */
+  :root { --canvas: #0e1012; --canvas-ink: #9aa3ab; }
+  @media (prefers-color-scheme: light) { :root { --canvas: #e7e9ec; --canvas-ink: #4f5862; } }
+  html, body { background: var(--canvas); }
+  body { width: auto; padding: 0 0 80px; }
+  .board-head { max-width: 1340px; margin: 0 auto; padding: 32px 32px 8px; color: var(--canvas-ink); }
+  .board-head h1 { margin: 0; color: var(--ink); font-size: 22px; letter-spacing: -0.01em; }
+  .board-head p { margin: 6px 0 0; max-width: 80ch; font-size: 14.5px; }
+  .board-sec { max-width: 1340px; margin: 0 auto; padding: 28px 32px 0; }
+  .board-sec > h2 { margin: 0 0 14px; font-size: 15px; font-weight: 650; color: var(--ink); }
+  .row-frames { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  figure { margin: 0; width: min-content; }
+  figcaption { margin: 0 0 10px 2px; min-width: 300px; color: var(--canvas-ink); font-size: 13.5px; }
+  figcaption strong { color: var(--ink); font-weight: 600; }
+  .frame { border-radius: 14px; overflow: clip; box-shadow: 0 1px 2px rgba(0,0,0,.25), 0 12px 32px rgba(0,0,0,.25); }
+
+  /* The real popup, in a frame as wide as Chrome shows it */
+  .popup-iframe { display: block; width: 360px; height: 900px; border: 0; background: var(--bg); }
+
+  /* A Gmail message; the real banner (src/content/banner.js) is put above it */
+  .gmail { width: 720px; background: #fff; color: #202124; padding: 20px 24px 28px; font-family: Arial, sans-serif; }
+  .gmail h3 { margin: 0 0 4px; font: 400 22px Arial, sans-serif; }
+  .gmail .g-from { font-size: 14px; color: #5f6368; margin: 0 0 4px; }
+  .gmail .g-from b { color: #202124; }
+  .gmail .g-body { margin-top: 16px; font-size: 14px; line-height: 1.5; }
+  .gmail .g-btn { display: inline-block; margin-top: 8px; padding: 10px 18px; background: #0070ba; color: #fff; border-radius: 20px; font-weight: 700; }
+
+  /* Learn page shown smaller */
+  .shot { width: 576px; height: 432px; }
+  .shot iframe { width: 1280px; height: 960px; border: 0; transform: scale(.45); transform-origin: 0 0; background: var(--bg); }
+  .open-link { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 13.5px; }
+</style>
+</head>
+<body>
+
+<header class="board-head">
+  <h1>Learn about phishing emails: design mock</h1>
+  <p>The popup and the Gmail banner below are the real ones, with one sample phishing email. The only new parts are the Learn links. Each link opens a short page about the trick behind that sign.</p>
+</header>
+
+<section class="board-sec">
+  <h2>Where people find it: at the warning</h2>
+  <div class="row-frames">
+    <figure>
+      <figcaption><strong>Popup, “See why” open.</strong> Everything is as it is now: fish, risk line, “See why”, next step, trackers and switches. New: a link under each sign, named after its topic.</figcaption>
+      <div class="frame"><iframe class="popup-iframe" src="popup-frame.html" title="Phish-i popup with the Learn links"></iframe></div>
+    </figure>
+
+    <figure>
+      <figcaption><strong>Gmail banner.</strong> The banner is as it is now. New: a short “How it works” link after each sign.</figcaption>
+      <div class="frame gmail">
+        <h3>Your account is on hold</h3>
+        <div data-banner-anchor>
+          <p class="g-from"><b>PayPal</b> &lt;service@paypa1.com&gt;</p>
+          <div class="g-body">We could not confirm your payment details. Update them today to keep your account open.<br><span class="g-btn">Update payment</span></div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="board-sec">
+  <h2>The Learn page (shown smaller; it opens in its own tab)</h2>
+  <div class="row-frames">
+    <figure>
+      <figcaption><strong>Fake sender names.</strong> Press “Show the real address”: the name lifts off like a sticker and shows the address under it.</figcaption>
+      <div class="frame shot"><iframe src="learn.html#fake-name" title="Learn page: fake sender names"></iframe></div>
+      <a class="open-link" href="learn.html#fake-name" target="_blank">Open full size</a>
+    </figure>
+    <figure>
+      <figcaption><strong>Links that hide their destination.</strong> The link label lifts and shows the real address; the owner part is marked.</figcaption>
+      <div class="frame shot"><iframe src="learn.html#hidden-link" title="Learn page: hidden links"></iframe></div>
+      <a class="open-link" href="learn.html#hidden-link" target="_blank">Open full size</a>
+    </figure>
+    <figure>
+      <figcaption><strong>Lookalike addresses.</strong> “Look closer” puts a lens over the changed letter.</figcaption>
+      <div class="frame shot"><iframe src="learn.html#lookalike" title="Learn page: lookalike addresses"></iframe></div>
+      <a class="open-link" href="learn.html#lookalike" target="_blank">Open full size</a>
+    </figure>
+    <figure>
+      <figcaption><strong>All topics.</strong> The topics found in the opened email come first.</figcaption>
+      <div class="frame shot"><iframe src="learn.html#topics" title="Learn page: all topics"></iframe></div>
+      <a class="open-link" href="learn.html#topics" target="_blank">Open full size</a>
+    </figure>
+  </div>
+</section>
+
+<script src="../../src/shared/advice.js"></script>
+<script src="../../src/content/banner.js"></script>
+<script type="module">
+  import { SAMPLE_RESULT, TOPIC_OF } from "./sample.js";
+
+  // The popup frame grows to the height of the popup.
+  const frame = document.querySelector(".popup-iframe");
+  setInterval(() => {
+    const height = frame.contentDocument?.querySelector(".popup")?.scrollHeight;
+    if (height) frame.style.height = `${height}px`;
+  }, 300);
+
+  // The real banner, with the same CSS files that the content script gives it.
+  const { Banner } = globalThis.PhishiBanner;
+  const signals = globalThis.PhishiAdvice.signalsOf(SAMPLE_RESULT.reasons);
+  const banner = new Banner({ cssUrls: ["../../extension/ui/banner/banner.css", "../../src/content/banner.css"] });
+  banner.show(document.querySelector("[data-banner-anchor]"), { messageId: "sample", score: SAMPLE_RESULT.risk.score, signals }, () => {});
+
+  // New in this design: "How it works" after each sign in the banner.
+  const shadow = document.querySelector("[data-phishi-banner]").shadowRoot;
+  const style = document.createElement("style");
+  style.textContent = `.safety-ext-learn { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; white-space: nowrap; }
+    .safety-ext-learn:hover { text-decoration-thickness: 2px; }
+    .safety-ext-learn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 2px; }`;
+  shadow.append(style);
+  shadow.querySelectorAll(".safety-ext-reasons li").forEach((li, i) => {
+    const topic = TOPIC_OF[signals[i]?.id];
+    if (!topic) return;
+    const link = document.createElement("a");
+    link.className = "safety-ext-learn";
+    link.href = `learn.html#${topic[0]}`;
+    link.target = "_blank";
+    link.textContent = "How it works";
+    li.append(" ", link);
+  });
+</script>
+</body>
+</html>
