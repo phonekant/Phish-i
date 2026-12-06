@@ -270,7 +270,50 @@ test("known phishing list contains the supplied phishing examples", () => {
 const typosquattingExamples = [
   { phishingDomain: "gooogle.com", legitimateDomain: "google.com" },
   { phishingDomain: "faceb0ok.com", legitimateDomain: "facebook.com" },
-  { phishingDomain: "microisoft.com", legitimateDomain: "microsoft.com" }
+  { phishingDomain: "microisoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "amaz0n.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypa1.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "g00gle.com", legitimateDomain: "google.com" },
+  { phishingDomain: "micros0ft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "faceb00k.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "app1e.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netf1ix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "amazn.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypl.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "gogle.com", legitimateDomain: "google.com" },
+  { phishingDomain: "microsft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "facebok.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "aple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflx.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "amaazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypaal.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "gooogle.com", legitimateDomain: "google.com" },
+  { phishingDomain: "miccrosoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "faceebook.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "appple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netfllix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "amzaon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "payapl.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "goolge.com", legitimateDomain: "google.com" },
+  { phishingDomain: "micorsoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "faceboko.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "alppe.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netlfix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "amazonn.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypall.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "gooogle.com", legitimateDomain: "google.com" },
+  { phishingDomain: "faceboook.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "netfllix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "welsfargo.com", legitimateDomain: "wellsfargo.com" },
+  { phishingDomain: "bankofameria.com", legitimateDomain: "bankofamerica.com" },
+  { phishingDomain: "bankofamericaa.com", legitimateDomain: "bankofamerica.com" },
+  { phishingDomain: "linkedln.com", legitimateDomain: "linkedin.com" },
+  { phishingDomain: "dropboxx.com", legitimateDomain: "dropbox.com" },
+  { phishingDomain: "spotfy.com", legitimateDomain: "spotify.com" },
+  { phishingDomain: "pay-pal.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "face-book.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "micro-soft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "net-flix.com", legitimateDomain: "netflix.com" }
 ];
 
 for (const { phishingDomain, legitimateDomain } of typosquattingExamples) {
@@ -285,6 +328,15 @@ for (const { phishingDomain, legitimateDomain } of typosquattingExamples) {
       result.impersonatedDomains.includes(legitimateDomain),
       `Expected ${legitimateDomain} in the impersonated domains for ${phishingDomain}; got ${JSON.stringify(result.impersonatedDomains)}`
     );
+  });
+}
+
+const nonTyposquattingExamples = [];
+
+for (const { domain, trustedDomain } of nonTyposquattingExamples) {
+  test(`${domain} is not classified as typosquatting against ${trustedDomain}`, async () => {
+    const result = await detect(domain, [trustedDomain]);
+    assert.deepEqual(result.fuzzyMatches, []);
   });
 }
 
@@ -309,11 +361,17 @@ for (const { phishingDomain, legitimateDomain } of homographsquattingExamples) {
   });
 }
 
+const nonHomographsquattingExamples = [];
+
+for (const { domain, trustedDomain } of nonHomographsquattingExamples) {
+  test(`${domain} is not classified as homographsquatting against ${trustedDomain}`, async () => {
+    const result = await detect(domain, [trustedDomain]);
+    assert.deepEqual(result.exactMatches, []);
+  });
+}
+
 const levelsquattingExamples = [
-  {
-    phishingDomain: "safety.microsoft.com.mdmfmztwjj.l6kan7uf04p102xmpq.bid",
-    legitimateDomain: "safety.microsoft.com"
-  },
+  { phishingDomain: "safety.microsoft.com.mdmfmztwjj.l6kan7uf04p102xmpq.bid", legitimateDomain: "safety.microsoft.com" },
   { phishingDomain: "wnba.com.jskldfj3290jfs.com", legitimateDomain: "wnba.com" },
   { phishingDomain: "paypal.com.secure.login.example.net", legitimateDomain: "paypal.com" }
 ];
@@ -330,6 +388,15 @@ for (const { phishingDomain, legitimateDomain } of levelsquattingExamples) {
       result.impersonatedDomains.includes(legitimateDomain),
       `Expected ${legitimateDomain} in the impersonated domains for ${phishingDomain}; got ${JSON.stringify(result.impersonatedDomains)}`
     );
+  });
+}
+
+const nonLevelsquattingExamples = [];
+
+for (const { domain, trustedDomain } of nonLevelsquattingExamples) {
+  test(`${domain} is not classified as levelsquatting against ${trustedDomain}`, async () => {
+    const result = await detect(domain, [trustedDomain]);
+    assert.deepEqual(result.levelsquattingMatches, []);
   });
 }
 
