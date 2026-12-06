@@ -3,8 +3,10 @@
 // mocked chrome API (tests/chrome-mock.mjs: storage.set fires onChanged like Chrome) and checks:
 //   - all three modules load and register their listeners
 //   - each message type has exactly one owner; unknown types and broadcasts are not claimed
-//   - Caroline's domain lookup with a Tranco fixture: an outage stores an error and leaves the Gmail
-//     check working; a successful lookup stores a result
+//   - Caroline's domain lookup: with DOMAIN_DETECTION_READY false (as committed) a navigation makes
+//     no Tranco request and stores nothing; flipped on (in this test only, through
+//     tests/domain-ready-hooks.mjs), a Tranco fixture: an outage stores an error and leaves the
+//     Gmail check working, and a successful lookup stores a result
 //   - storage keys: domain results (tab_<id>) and trackers (trackers_tab_<id>) don't collide
 //   - protection off: a tracker request and a navigation store nothing
 //   - email analysis end to end with a synthetic Gmail message (model available / unavailable)
@@ -19,6 +21,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { register } from "node:module";
 import { installChromeMock } from "../tests/chrome-mock.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -99,6 +102,8 @@ const keep = (arr) => (...a) => arr.push(a.map((x) => (typeof x === "string" ? x
 console.info = console.warn = console.log = console.debug = keep(logs);
 console.error = keep(errors);
 
+// Serve src/config.js with a flippable DOMAIN_DETECTION_READY (starts false, as committed).
+register("../tests/domain-ready-hooks.mjs", import.meta.url);
 await import(pathToFileURL(join(ROOT, "src/background.js")).href);
 await sleep(50);
 
@@ -134,10 +139,19 @@ const session = chrome.storage.session.data;
 const settings = (s) => chrome.storage.local.set({ phishiSettings: { enabled: true, email: true, website: true, trackers: true, ...s } });
 const navigate = (tabId, url) => Promise.all(listeners["webNavigation.onCommitted"].map((fn) => fn({ frameId: 0, tabId, url })));
 
-// ---- Domain lookup: Tranco outage first (a successful list is kept in memory for 24 hours) ----
+// ---- Domain lookup while the website check is "Coming soon" (the committed flag) ----
+await settings({});
+fetched.length = 0;
+await navigate(NEWS_TAB, "https://news.example.com/");
+await check("DOMAIN_DETECTION_READY false: a navigation makes no Tranco request and stores no domain result", () => {
+  assert.deepEqual(fetched.filter((u) => u.startsWith("https://tranco-list.eu/")), []);
+  assert.ok(!session.has(`tab_${NEWS_TAB}`));
+});
+
+// ---- Flag on (test only): Tranco outage first (a successful list is kept in memory for 24 hours) ----
+globalThis.__phishiSetDomainDetectionReady(true);
 const domainErrors = errors.length;
 trancoUp = false;
-await settings({});
 await navigate(NEWS_TAB, "https://news.example.com/");
 await check("Tranco unreachable: the domain lookup stores an error for the tab, nothing else breaks", () => {
   assert.equal(session.get(`tab_${NEWS_TAB}`)?.status, "error");
@@ -155,7 +169,7 @@ await check("Tranco unreachable: the domain lookup stores an error for the tab, 
 trancoUp = true;
 fetched.length = 0;
 await navigate(NEWS_TAB, "https://news.example.com/");
-await check("Tranco fixture: a successful lookup stores a complete result (news.example.com is in the list)", () => {
+await check("DOMAIN_DETECTION_READY true: the Tranco fixture lookup runs and stores status complete", () => {
   const result = session.get(`tab_${NEWS_TAB}`);
   assert.equal(result?.status, "complete", JSON.stringify(result));
   assert.deepEqual(fetched.filter((u) => u.startsWith("https://tranco-list.eu/")), [TRANCO_API, TRANCO_DOWNLOAD]);

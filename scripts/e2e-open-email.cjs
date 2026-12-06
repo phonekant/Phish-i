@@ -4,8 +4,8 @@
 // Usage: node scripts/e2e-open-email.cjs   (screenshots go to the OS temp folder)
 //
 // What is real: the extension (worker, content scripts, popup), Chrome's badge/icon, messaging and
-// storage. Caroline's domain lookup gets a Tranco fixture (self.fetch): it is unreachable while the
-// Gmail checks run, then a small fixed list for one successful lookup at the end.
+// storage. Caroline's domain lookup is gated off (DOMAIN_DETECTION_READY false); the last check
+// confirms no page starts a Tranco request. A Tranco fixture in self.fetch keeps it off the network.
 // What is faked inside the worker: the OAuth token, the Gmail API (self.fetch) and the
 // classifier reply (chrome.runtime.sendMessage for phishi:classifyLocal), so scores are chosen.
 //
@@ -599,31 +599,22 @@ function installFakes() {
     await toInbox();
   }
 
-  // Caroline's domain lookup. Tranco has been unreachable for every check above: opening Gmail
-  // started a lookup, it failed, and the email checks still ran.
-  await step("tranco outage and fixture", async () => {
-    const outage = await sw.evaluate(async (tab) => ({
-      fetches: T.trancoFetches.slice(), stored: (await chrome.storage.session.get(`tab_${tab}`))[`tab_${tab}`] ?? null,
-    }), tabId);
-    const failures = errors.filter((e) => e.startsWith("sw: Domain detection failed"));
-    ok("Tranco unreachable: opening Gmail started a lookup, it failed and was stored as an error; every Gmail check above still passed",
-      outage.fetches.includes("https://tranco-list.eu/api/lists/date/latest?subdomains=true") && outage.stored?.status === "error" && failures.length > 0,
-      JSON.stringify({ fetches: outage.fetches.length, stored: outage.stored?.status, failures: failures.length }));
-    for (const f of failures) errors.splice(errors.indexOf(f), 1); // expected while Tranco is down
-
-    await set(() => { T.tranco = "up"; T.trancoFetches = []; });
+  // Caroline's domain lookup. DOMAIN_DETECTION_READY is false as committed, so no page (Gmail or any
+  // other) starts a lookup. (Both flag states, an outage and a successful lookup are covered by
+  // scripts/smoke-sw.mjs.) The Tranco fixture above stays as a net: nothing reaches the network.
+  await step("domain lookup gated", async () => {
+    await set(() => { T.tranco = "up"; });
     await context.route("https://news.example.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>News</title><p>News</p>" }));
     const news = await context.newPage();
     await news.goto("https://news.example.com/");
-    const newsTab = await sw.evaluate(async () => (await chrome.tabs.query({ url: "https://news.example.com/*" }))[0].id);
-    let stored = null;
-    for (let i = 0; i < 50 && stored?.status !== "complete" && stored?.status !== "error"; i++) {
-      await new Promise((r) => setTimeout(r, 100));
-      stored = await sw.evaluate(async (tab) => (await chrome.storage.session.get(`tab_${tab}`))[`tab_${tab}`] ?? null, newsTab);
-    }
-    const fetches = await sw.evaluate(() => T.trancoFetches.slice());
-    ok("Tranco fixture: a successful lookup stores a complete result for the new tab",
-      stored?.status === "complete" && fetches.length === 2, JSON.stringify({ stored: stored?.status, fetches }));
+    await news.waitForTimeout(1500);
+    const r = await sw.evaluate(async () => {
+      const tabs = await chrome.tabs.query({});
+      const keys = Object.keys(await chrome.storage.session.get(null)).filter((k) => /^tab_\d+$/.test(k));
+      return { fetches: T.trancoFetches.slice(), keys, tabs: tabs.length };
+    });
+    ok("DOMAIN_DETECTION_READY false: opening Gmail and another site makes no Tranco request and stores no domain result",
+      r.fetches.length === 0 && r.keys.length === 0, JSON.stringify(r));
     await news.close();
   });
 

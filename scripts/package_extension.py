@@ -70,8 +70,24 @@ def check_dev_override():
                  f"'{DEV_OVERRIDE_LINE}' in src/config.js, found: {found}")
 
 
+## The website check is "Coming soon": DOMAIN_DETECTION_READY must stay false, which also keeps the
+## worker from making Tranco lookups. Fail closed, as above.
+DOMAIN_READY_LINE = "export const DOMAIN_DETECTION_READY = false;"
+
+
+def check_domain_ready():
+    config = ROOT / "src" / "config.js"
+    lines = config.read_text().splitlines() if config.exists() else []
+    assignments = [line.strip() for line in lines if re.search(r"\bDOMAIN_DETECTION_READY\s*=", line)]
+    if assignments != [DOMAIN_READY_LINE]:
+        found = "; ".join(assignments) or "no DOMAIN_DETECTION_READY line"
+        sys.exit(f"DOMAIN_DETECTION_READY must be false before packaging. Expected exactly one line "
+                 f"'{DOMAIN_READY_LINE}' in src/config.js, found: {found}")
+
+
 def main():
     check_dev_override()
+    check_domain_ready()
     files = [path for path in tracked_files() if selected(path)]
     for required in ("manifest.json", f"{RELEASE}/assets/manifest.json", f"{RELEASE}/vendor/onnxruntime-web/ort-wasm-simd-threaded.wasm"):
         if required not in files:

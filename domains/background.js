@@ -13,6 +13,8 @@
 
 // Import the main domain-spoofing detection algorithm
 import { detectSpoofing } from "./backend/detector.js";
+// Phish-i: the website check stays off until src/config.js says it is ready.
+import { DOMAIN_DETECTION_READY } from "../src/config.js";
 
 
 // 1. CONFIGURATION
@@ -50,7 +52,11 @@ function extractHostname(url) {
 
 chrome.webNavigation.onCommitted.addListener(async (details) => {
 
-    // Phish-i: do nothing while protection or "Fake website check" is off (settings set in the popup).
+    // Phish-i: do nothing while the website check is "Coming soon" (no lookup, no Tranco request,
+    // nothing stored), or while protection or "Fake website check" is off (set in the popup).
+    if (!DOMAIN_DETECTION_READY) {
+        return;
+    }
     const { phishiSettings: settings = {} } = await chrome.storage.local.get("phishiSettings");
     if (settings.enabled === false || settings.website === false) {
         return;
