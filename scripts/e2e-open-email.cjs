@@ -4,8 +4,9 @@
 // Usage: node scripts/e2e-open-email.cjs   (screenshots go to the OS temp folder)
 //
 // What is real: the extension (worker, content scripts, popup), Chrome's badge/icon, messaging and
-// storage. Caroline's domain lookup is gated off (DOMAIN_DETECTION_READY false); the last check
-// confirms no page starts a Tranco request. A Tranco fixture in self.fetch keeps it off the network.
+// storage. Caroline's website check runs (DOMAIN_DETECTION_READY true) against a Tranco fixture in
+// self.fetch: unreachable while the Gmail checks run, then a small fixed list of popular sites for
+// the popup's website checks at the end. Nothing reaches the network.
 // What is faked inside the worker: the OAuth token, the Gmail API (self.fetch) and the
 // classifier reply (chrome.runtime.sendMessage for phishi:classifyLocal), so scores are chosen.
 //
@@ -74,7 +75,11 @@ function installFakes() {
       if (url === "https://tranco-list.eu/api/lists/date/latest?subdomains=true") {
         return new Response(JSON.stringify({ list_id: "FIXTURE", available: true, failed: false, download }), { status: 200 });
       }
-      if (url === download) return new Response("1,google.com\n2,example.com\n3,news.example.com\n4,paypal.com", { status: 200 });
+      if (url === download) {
+        const list = ["google.com", "mail.google.com", "example.com", "news.example.com", "paypal.com", "www.paypal.com", "amazon.com",
+          "www.amazon.com", "wikipedia.org", "en.wikipedia.org", "github.com", "microsoft.com", "apple.com", "chase.com"];
+        return new Response(list.map((d, i) => `${i + 1},${d}`).join("\n"), { status: 200 });
+      }
       return new Response("not found", { status: 404 });
     }
     if (!url.startsWith("https://gmail.googleapis.com/")) return realFetch(url, init);
@@ -599,23 +604,73 @@ function installFakes() {
     await toInbox();
   }
 
-  // Caroline's domain lookup. DOMAIN_DETECTION_READY is false as committed, so no page (Gmail or any
-  // other) starts a lookup. (Both flag states, an outage and a successful lookup are covered by
-  // scripts/smoke-sw.mjs.) The Tranco fixture above stays as a net: nothing reaches the network.
-  await step("domain lookup gated", async () => {
-    await set(() => { T.tranco = "up"; });
-    await context.route("https://news.example.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>News</title><p>News</p>" }));
-    const news = await context.newPage();
-    await news.goto("https://news.example.com/");
-    await news.waitForTimeout(1500);
-    const r = await sw.evaluate(async () => {
-      const tabs = await chrome.tabs.query({});
-      const keys = Object.keys(await chrome.storage.session.get(null)).filter((k) => /^tab_\d+$/.test(k));
-      return { fetches: T.trancoFetches.slice(), keys, tabs: tabs.length };
+  // Caroline's website check. Tranco has been unreachable for every check above: opening Gmail
+  // started a lookup, it failed, and the email checks still ran.
+  await step("website check: tranco outage", async () => {
+    const outage = await sw.evaluate(async (tab) => ({
+      fetches: T.trancoFetches.slice(), stored: (await chrome.storage.session.get(`tab_${tab}`))[`tab_${tab}`] ?? null,
+    }), tabId);
+    const failures = errors.filter((e) => e.startsWith("sw: Domain detection failed"));
+    ok("Tranco unreachable: opening Gmail started a lookup, it failed and was stored as an error; every Gmail check above still passed",
+      outage.fetches.includes("https://tranco-list.eu/api/lists/date/latest?subdomains=true") && outage.stored?.status === "error" && failures.length > 0,
+      JSON.stringify({ fetches: outage.fetches.length, stored: outage.stored?.status, failures: failures.length }));
+    for (const f of failures) errors.splice(errors.indexOf(f), 1); // expected while Tranco is down
+  });
+
+  // With Tranco up: the popup shows the detector's actual result for the website open in this tab.
+  await set(() => { T.tranco = "up"; T.trancoFetches = []; });
+  const page = "<title>Site</title><p>A page</p>";
+  const websiteView = () => popup.evaluate(() => {
+    const v = document.querySelector("#view .verdict");
+    return { tone: [...(v?.classList ?? [])].find((c) => c.startsWith("tone-")) ?? null, mood: v?.querySelector(".scene")?.dataset.mood ?? null,
+      headline: v?.querySelector("[data-headline]")?.textContent ?? null, text: v?.querySelector("[data-text]")?.textContent ?? null };
+  });
+  const visit = async (host, label) => {
+    await context.route(`https://${host}/**`, (route) => route.fulfill({ contentType: "text/html", body: page }));
+    const site = await context.newPage();
+    await site.goto(`https://${host}/`);
+    await site.bringToFront();
+    const siteTab = await sw.evaluate(async (h) => (await chrome.tabs.query({ url: `https://${h}/*` }))[0].id, host);
+    let stored = null;
+    for (let i = 0; i < 80 && stored?.status !== "complete" && stored?.status !== "error"; i++) {
+      await sleep(100);
+      stored = await sw.evaluate(async (t) => (await chrome.storage.session.get(`tab_${t}`))[`tab_${t}`] ?? null, siteTab);
+    }
+    await popup.reload();
+    let v;
+    for (let i = 0; i < 50; i++) { v = await websiteView(); if (v.headline && v.headline !== "Checking this website…") break; await sleep(100); }
+    await popup.screenshot({ path: path.join(OUT, `website-${label}.png`), fullPage: true });
+    await site.close();
+    return { stored, v };
+  };
+  const cases = [
+    ["news.example.com", "trusted", (r) => r.stored?.verdict === "trusted-domain" && r.stored.riskScore === 0 && r.v.tone === "tone-safe" && r.v.mood === "happy" &&
+      r.v.headline === "No fake-website signs found" && r.v.text === "news.example.com is a well-known website. Website risk score: 0 out of 100."],
+    ["quiet-bakery-garden.org", "no-match", (r) => r.stored?.verdict === "no-match-found" && r.v.tone === "tone-neutral" && r.v.mood === "happy" &&
+      r.v.headline === "No lookalike found" && !/risk score/i.test(r.v.text)],
+    ["paypa1.com", "lookalike", (r) => /impersonation/.test(r.stored?.verdict) && r.stored.impersonatedDomains.includes("paypal.com") &&
+      r.v.text.includes(`Website risk score: ${r.stored.riskScore} out of 100.`) && r.v.text.startsWith("paypa1.com looks like paypal.com") &&
+      (r.stored.riskScore >= 75 ? r.v.tone === "tone-danger" && r.v.mood === "alarmed" && r.v.headline === "This website may be fake"
+        : r.v.tone === "tone-caution" && r.v.mood === "wary" && r.v.headline === "Be careful with this website")],
+    ["login-amazon-account.com", "known-phishing", (r) => r.stored?.verdict === "known-phishing" && r.stored.riskScore === 100 && r.v.tone === "tone-danger" &&
+      r.v.headline === "This is a known phishing website" && r.v.text.includes("imitate amazon.com") && r.v.text.includes("Website risk score: 100 out of 100.")],
+  ];
+  for (const [host, label, pass] of cases) {
+    await step(`website ${label}`, async () => {
+      const r = await visit(host, label);
+      ok(`website check, ${label} (${host}): the popup shows the detector's stored result and score`, pass(r),
+        JSON.stringify({ verdict: r.stored?.verdict, score: r.stored?.riskScore, like: r.stored?.impersonatedDomains, view: r.v }));
     });
-    ok("DOMAIN_DETECTION_READY false: opening Gmail and another site makes no Tranco request and stores no domain result",
-      r.fetches.length === 0 && r.keys.length === 0, JSON.stringify(r));
-    await news.close();
+  }
+  await step("website check: one list download", async () => {
+    const fetches = await sw.evaluate(() => T.trancoFetches.slice());
+    ok("the Tranco list was downloaded once for all four sites", fetches.length === 2, JSON.stringify(fetches));
+  });
+  await gmail.bringToFront();
+  await popup.reload();
+  await step("gmail tab after websites", async () => {
+    const v = await waitFor((v) => v.headline === "Open an email to check it", "gmail tab again");
+    ok("back on Gmail: the popup shows the email view, not a website result", v.headline === "Open an email to check it", JSON.stringify(v));
   });
 
   ok("no service-worker, Gmail page or popup errors", errors.length === 0, errors.join(" | "));
