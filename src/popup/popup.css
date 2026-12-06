@@ -229,6 +229,12 @@ figure { margin: 0; }
 .why summary { display: inline-flex; align-items: center; gap: 0; transition: transform .15s var(--ease-out); min-height: 36px; padding: 6px 0; color: var(--accent); font-size: 14.5px; font-weight: 650; cursor: pointer; list-style: none; }
 .why summary::-webkit-details-marker { display: none; }
 .why summary:active { transform: scale(.95); }
+
+/* "Trackers on this page": same single chevron as "See why" (hide the browser's own triangle). */
+.tracker-details summary { display: inline-flex; align-items: center; gap: 0; min-height: 36px; padding: 6px 0; color: var(--accent); font-size: 14.5px; font-weight: 650; cursor: pointer; list-style: none; }
+.tracker-details summary::-webkit-details-marker { display: none; }
+.tracker-details summary svg { margin-left: -1px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.tracker-details[open] summary svg { transform: rotate(180deg); }
 /* The caret overshoots a little as it flips, and nudges toward where the list will open on hover */
 .why summary svg { margin-left: -1px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
 .why summary:hover svg { transform: translateY(2px); }
@@ -280,7 +286,7 @@ figure { margin: 0; }
   .fish-pos, .fish-move, .fish .tail, .fish .pec, .hook, .hook .bait-body, .scene .weed, .bubbles i, .marker { animation: none !important; }
   .bubbles { display: none; }
   .list li { animation-name: fade !important; }
-  .why summary, .why summary svg, .why::details-content { transition: none; }
+  .why summary, .why summary svg, .why::details-content, .tracker-details summary svg { transition: none; }
   @keyframes fade { from { opacity: 0; } }
 }
 
