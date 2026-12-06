@@ -49,9 +49,11 @@ function signalItem(signal) {
 function modelLine(risk) {
   const p = document.createElement("p");
   p.className = "model-line";
-  p.textContent = risk.source === "model"
-    ? `Model score: ${risk.score} out of 100. The Phish-i model compares the whole email with phishing and normal emails it learned from.`
-    : "The email model didn't run, so this score comes only from the signs below.";
+  p.textContent = risk.source !== "model"
+    ? "The email model didn't run, so this score comes only from the signs below."
+    : risk.capped
+      ? `Model score: ${risk.modelScore} out of 100. Gmail confirmed that this email comes from ${risk.domain}, and Phish-i found no sign of a fake sender, link or attachment, so Phish-i shows a lower score of ${risk.score}.`
+      : `Model score: ${risk.score} out of 100. The Phish-i model compares the whole email with phishing and normal emails it learned from.`;
   return p;
 }
 
@@ -215,6 +217,53 @@ async function syncTrackerBlocking(settings) {
   if (res?.enabled !== enabled) console.warn("[Phish-i] Tracker blocking did not change:", res);
 }
 
+// "Trackers blocked" uses David's counter (trackers/background.js): the trackers blocked on the
+// page that is open in this tab. It is hidden while tracker blocking is off and on pages that are
+// not websites (for example chrome://), because no trackers are blocked there.
+let trackerTabId = null;
+const showTrackerCount = (count) => {
+  document.querySelector("[data-tracker-count]").textContent = count.toLocaleString();
+};
+
+// The dropdown under "Trackers blocked": which trackers they were. Only the items are replaced,
+// so an open dropdown stays open when a new tracker arrives. Tracker fields are never innerHTML.
+const showTrackerList = (trackers) => {
+  const drop = document.querySelector("[data-tracker-drop]");
+  drop.hidden = !trackers.length; // nothing to open when none were found
+  drop.querySelector(".tracker-list").replaceChildren(...trackers.map((t) => {
+    const li = document.createElement("li");
+    li.className = "tracker-item";
+    li.innerHTML = `<span class="t-main"><b data-entity></b><small data-why></small></span><span class="cat"></span>`;
+    li.querySelector("[data-entity]").textContent = t.entity;
+    li.querySelector("[data-why]").textContent = `${t.explanation} (${t.domain})`;
+    li.querySelector(".cat").textContent = t.category;
+    return li;
+  }));
+};
+async function renderTrackers(settings) {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  trackerTabId = tab?.id ?? null;
+  const website = /^https?:/.test(tab?.url ?? "");
+  const report = settings.enabled && settings.trackers && website
+    ? await chrome.runtime.sendMessage({ type: "GET_TAB_TRACKERS", tabId: tab.id }).catch(() => null)
+    : null;
+  const shown = typeof report?.trackerCount === "number" && !report.sitePaused;
+  document.querySelector("[data-trackers]").hidden = !shown;
+  if (shown) {
+    showTrackerCount(report.trackerCount);
+    showTrackerList(report.trackers ?? []);
+  }
+}
+
+// David's module sends TRACKERS_UPDATED when it blocks a new tracker on a tab.
+chrome.runtime.onMessage.addListener((message) => {
+  if (message?.type === "TRACKERS_UPDATED" && message.tabId === trackerTabId &&
+      !document.querySelector("[data-trackers]").hidden) {
+    showTrackerCount(message.trackerCount);
+    getSettings().then(renderTrackers); // also refreshes the list under the count
+  }
+});
+
 // Renders can overlap (each storage change starts one); only the newest may draw, so a slower
 // earlier render never puts an old state back on screen.
 let renderGen = 0;
@@ -225,6 +274,8 @@ async function render() {
   const signedIn = !!status?.data?.signedIn;
   renderSwitches(settings, signedIn);
   await syncTrackerBlocking(settings);
+  if (gen !== renderGen) return;
+  await renderTrackers(settings);
   if (gen !== renderGen) return;
 
   if (!settings.enabled) {
