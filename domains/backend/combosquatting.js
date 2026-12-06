@@ -48,22 +48,32 @@ function getBrandLabel(registrableDomain) {
 function getAddedTerms(candidateLabel, brandLabel) {
     if (candidateLabel === brandLabel) return null;
 
-    // Strong boundary signal: extra words are hyphen-separated and attached
-    // directly before or after the brand. This avoids treating any trusted
-    // domain whose label merely occurs somewhere in a candidate as the brand.
     const tokens = candidateLabel.split("-").filter(Boolean);
-    if (tokens[0] === brandLabel && tokens.length > 1) {
+
+    // Brand first, followed by recognized combo terms.
+    if (
+        tokens[0] === brandLabel &&
+        tokens.length > 1 &&
+        tokens.slice(1).every((token) => COMBO_TERMS.has(token))
+    ) {
         return tokens.slice(1);
     }
-    if (tokens.at(-1) === brandLabel && tokens.length > 1 &&
-        tokens.slice(0, -1).every((token) => COMBO_TERMS.has(token))) {
+
+    // Recognized combo terms first, followed by the brand.
+    if (
+        tokens.at(-1) === brandLabel &&
+        tokens.length > 1 &&
+        tokens.slice(0, -1).every((token) => COMBO_TERMS.has(token))
+    ) {
         return tokens.slice(0, -1);
     }
 
-    // Also recognize common joined forms such as "amazonlogin" and "loginamazon".
+    // Recognize joined forms, such as "paypalLogin" (normalized to lowercase).
     for (const term of COMBO_TERMS) {
-        if (candidateLabel === `${brandLabel}${term}` ||
-            candidateLabel === `${term}${brandLabel}`) {
+        if (
+            candidateLabel === `${brandLabel}${term}` ||
+            candidateLabel === `${term}${brandLabel}`
+        ) {
             return [term];
         }
     }
