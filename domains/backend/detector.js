@@ -4,6 +4,7 @@ import { buildSkeletonIndex, findHomographMatches } from "./homographsquatting.j
 import { findTypoMatches } from "./typosquatting.js";
 import { scoreRisk } from "./riskScorer.js";
 import { findCombosquattingMatches } from "./combosquatting.js";
+import { findLevelsquattingMatches } from "./levelsquatting.js";
 import { KNOWN_PHISHING_DOMAINS } from "../data/known-phishing-domains.js";
 
 /*
@@ -49,6 +50,7 @@ export async function detectSpoofing(
             exactMatches: [],
             fuzzyMatches: [],
             combosquattingMatches: [],
+            levelsquattingMatches: [],
             knownPhishingMatches: [],
             impersonatedDomains: [],
             detectedIssues: [],
@@ -74,6 +76,7 @@ export async function detectSpoofing(
             exactMatches: [],
             fuzzyMatches: [],
             combosquattingMatches: [],
+            levelsquattingMatches: [],
             knownPhishingMatches: [knownPhishingMatch],
             impersonatedDomains: [knownPhishingEntry.legitimateDomain],
             detectedIssues: ["Known phishing domain"],
@@ -102,6 +105,7 @@ export async function detectSpoofing(
             exactMatches: [],
             fuzzyMatches: [],
             combosquattingMatches: [],
+            levelsquattingMatches: [],
             knownPhishingMatches: [],
             impersonatedDomains: [],
             detectedIssues: [],
@@ -116,6 +120,10 @@ export async function detectSpoofing(
         hostname,
         skeletonIndex
     );
+    const levelsquattingMatches = findLevelsquattingMatches(
+        hostname,
+        skeletonIndex
+    );
 
     const fuzzyMatches = findTypoMatches(
         visitedSkeleton,
@@ -124,7 +132,12 @@ export async function detectSpoofing(
         maxMatches
     ).filter((match) => !exactMatches.includes(match.domain));
 
-    const risk = scoreRisk({ exactMatches, fuzzyMatches, combosquattingMatches });
+    const risk = scoreRisk({
+        exactMatches,
+        fuzzyMatches,
+        combosquattingMatches,
+        levelsquattingMatches
+    });
     const detectedIssues = [];
 
     if (exactMatches.length) {
@@ -136,11 +149,17 @@ export async function detectSpoofing(
     if (combosquattingMatches.length) {
         detectedIssues.push("Brand name combined with extra domain terms");
     }
+    if (levelsquattingMatches.length) {
+        detectedIssues.push("Trusted domain embedded in subdomain");
+    }
 
     let explanation;
     if (exactMatches.length) {
         explanation =
             "The hostname has the same UTS #39 skeleton as one or more trusted hostnames. This is a strong homograph-spoofing signal, but automated matching is not proof of malicious intent.";
+    } else if (levelsquattingMatches.length) {
+        explanation =
+            "A trusted hostname appears in the subdomain portion of a different registrable domain. This may indicate levelsquatting, but automated matching is not proof of malicious intent.";
     } else if (fuzzyMatches.length) {
         explanation =
             "The hostname is highly similar to one or more trusted hostnames. This may indicate a typo-based lookalike, but similarity alone does not establish malicious intent.";
@@ -160,12 +179,14 @@ export async function detectSpoofing(
         exactMatches,
         fuzzyMatches,
         combosquattingMatches,
+        levelsquattingMatches,
         knownPhishingMatches: [],
         impersonatedDomains: [
             ...new Set([
                 ...exactMatches,
                 ...fuzzyMatches.map((match) => match.domain),
-                ...combosquattingMatches.map((match) => match.domain)
+                ...combosquattingMatches.map((match) => match.domain),
+                ...levelsquattingMatches.map((match) => match.domain)
             ])
         ],
         visitedSkeleton,

@@ -1,5 +1,5 @@
 import { normalizeHostname } from "./domainNormalizer.js";
-import { PUBLIC_SUFFIX_RULES } from "../data/public-suffix-list.js";
+import { getRegistrableDomain } from "./publicSuffix.js";
 
 // Common terms used to make a brand plus extra word when there is no separator.
 const COMBO_TERMS = new Set([
@@ -13,35 +13,6 @@ const COMBO_TERMS = new Set([
 ]);
 
 const brandIndexCache = new WeakMap();
-
-function getRegistrableDomain(hostname) {
-    const labels = hostname.split(".");
-    if (labels.length < 2) return null;
-
-    let suffixLength = 1; // PSL's implicit default rule is "*".
-    let exceptionLength = 0;
-
-    for (let start = 0; start < labels.length; start++) {
-        const candidateRule = labels.slice(start).join(".");
-        const candidateLength = labels.length - start;
-
-        if (PUBLIC_SUFFIX_RULES.has(`!${candidateRule}`)) {
-            exceptionLength = Math.max(exceptionLength, candidateLength - 1);
-        }
-        if (PUBLIC_SUFFIX_RULES.has(candidateRule)) {
-            suffixLength = Math.max(suffixLength, candidateLength);
-        }
-        if (start + 1 < labels.length &&
-            PUBLIC_SUFFIX_RULES.has(`*.${labels.slice(start + 1).join(".")}`)) {
-            suffixLength = Math.max(suffixLength, candidateLength);
-        }
-    }
-
-    if (exceptionLength > 0) suffixLength = exceptionLength;
-    if (labels.length <= suffixLength) return null;
-
-    return labels.slice(-(suffixLength + 1)).join(".");
-}
 
 function getBrandLabel(registrableDomain) {
     return registrableDomain.split(".")[0];

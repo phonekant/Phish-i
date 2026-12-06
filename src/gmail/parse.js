@@ -58,9 +58,13 @@ export function parseAddress(raw) {
   return { name, address, domain };
 }
 
-// Reads SPF / DKIM / DMARC verdicts that Google stamps on every received message.
+// Reads the SPF / DKIM / DMARC verdicts that Gmail stamps on every received message.
+// Only Gmail's own header is read. Gmail adds it above all headers that the sender wrote, so it is
+// the first "Authentication-Results: mx.google.com; ..." header. A sender can put a false
+// Authentication-Results header lower in the message, so the other headers are not used.
+// dmarcFrom is the From domain that DMARC passed for ("" if DMARC did not pass).
 export function parseAuthResults(authHeaders, spfHeaders) {
-  const all = authHeaders.join(" ; ").toLowerCase();
+  const all = (authHeaders.find((h) => /^\s*mx\.google\.com\s*;/i.test(h)) ?? "").toLowerCase();
   const pick = (method) => {
     const m = all.match(new RegExp(`\\b${method}=(\\w+)`));
     return m ? m[1] : "none";
@@ -68,7 +72,8 @@ export function parseAuthResults(authHeaders, spfHeaders) {
   let spf = pick("spf");
   if (spf === "none" && spfHeaders.length) spf = spfHeaders[0].trim().split(/\s/)[0].toLowerCase();
   const dkimDomain = all.match(/header\.(?:i|d)=@?([\w.-]+)/)?.[1] ?? "";
-  return { spf, dkim: pick("dkim"), dmarc: pick("dmarc"), dkimDomain };
+  const dmarcFrom = all.match(/\bdmarc=pass\b[^;]*?\bheader\.from=([\w.-]+)/)?.[1] ?? "";
+  return { spf, dkim: pick("dkim"), dmarc: pick("dmarc"), dkimDomain, dmarcFrom };
 }
 
 // Returns [{ href, text }] for every link. Plain-text URLs get text === href.
