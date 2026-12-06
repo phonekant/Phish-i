@@ -55,43 +55,28 @@ function splitIntoComboTerms(value) {
 function getAddedTerms(candidateLabel, brandLabel) {
     if (candidateLabel === brandLabel) return null;
 
-    const tokens = candidateLabel.split("-").filter(Boolean);
+    const parseTermSide = (side) => {
+        if (!side) return [];
+        const parts = side.split("-").filter(Boolean);
+        const parsed = parts.map(splitIntoComboTerms);
+        if (parsed.some((terms) => terms === null)) return null;
+        return parsed.flat();
+    };
 
-    // Brand first, followed by recognized combo terms.
-    if (
-        tokens[0] === brandLabel &&
-        tokens.length > 1 &&
-        tokens.slice(1).every((token) => COMBO_TERMS.has(token))
-    ) {
-        return tokens.slice(1);
-    }
+    // Find the trusted brand anywhere in the label. Every character outside
+    // the brand must be accounted for by one or more recognized combo terms.
+    // This allows forms such as accountsecurityfacebook and
+    // facebookaccountsecurity, as well as terms on both sides of the brand.
+    let position = candidateLabel.indexOf(brandLabel);
+    while (position !== -1) {
+        const before = parseTermSide(candidateLabel.slice(0, position));
+        const after = parseTermSide(candidateLabel.slice(position + brandLabel.length));
 
-    // Recognized combo terms first, followed by the brand.
-    if (
-        tokens.at(-1) === brandLabel &&
-        tokens.length > 1 &&
-        tokens.slice(0, -1).every((token) => COMBO_TERMS.has(token))
-    ) {
-        return tokens.slice(0, -1);
-    }
+        if (before !== null && after !== null && before.length + after.length > 0) {
+            return [...before, ...after];
+        }
 
-    // Joined forms: brand followed by one or more recognized terms.
-    if (candidateLabel.startsWith(brandLabel)) {
-        const remaining = candidateLabel.slice(brandLabel.length);
-        const terms = splitIntoComboTerms(remaining);
-
-        if (terms) return terms;
-    }
-
-    // Joined forms: one or more recognized terms followed by brand.
-    if (candidateLabel.endsWith(brandLabel)) {
-        const remaining = candidateLabel.slice(
-            0,
-            candidateLabel.length - brandLabel.length
-        );
-        const terms = splitIntoComboTerms(remaining);
-
-        if (terms) return terms;
+        position = candidateLabel.indexOf(brandLabel, position + 1);
     }
 
     return null;
@@ -139,43 +124,6 @@ function getBrandIndex(trustedDomainSource) {
     return index;
 }
 
-function candidateBrandParts(candidateLabel) {
-    const candidates = [];
-    const tokens = candidateLabel.split("-").filter(Boolean);
-
-    if (tokens.length > 1) {
-        if (tokens[0]) candidates.push({
-            brandLabel: tokens[0],
-            addedTerms: tokens.slice(1)
-        });
-        if (tokens.at(-1) && tokens.slice(0, -1).every((token) => COMBO_TERMS.has(token))) {
-            candidates.push({
-                brandLabel: tokens.at(-1),
-                addedTerms: tokens.slice(0, -1)
-            });
-        }
-    }
-
-    // Joined forms are only accepted when the extra portion is a known
-    // account, support, payment, or service term.
-    for (const term of COMBO_TERMS) {
-        if (candidateLabel.endsWith(term) && candidateLabel.length > term.length) {
-            candidates.push({
-                brandLabel: candidateLabel.slice(0, -term.length),
-                addedTerms: [term]
-            });
-        }
-        if (candidateLabel.startsWith(term) && candidateLabel.length > term.length) {
-            candidates.push({
-                brandLabel: candidateLabel.slice(term.length),
-                addedTerms: [term]
-            });
-        }
-    }
-
-    return candidates;
-}
-
 /*
  * Find a trusted brand label combined with extra terms in the visited
  * hostname's registrable label, e.g. amazon-support.com. Brand names appearing
@@ -190,9 +138,10 @@ export function findCombosquattingMatches(hostname, trustedDomainSource) {
     const matches = [];
     const seen = new Set();
 
-    for (const { brandLabel, addedTerms } of candidateBrandParts(candidateLabel)) {
+    for (const brandLabel of brandIndex.keys()) {
+        const addedTerms = getAddedTerms(candidateLabel, brandLabel);
         const legitimateDomains = brandIndex.get(brandLabel);
-        if (!legitimateDomains || !addedTerms.length || getAddedTerms(candidateLabel, brandLabel) === null) {
+        if (!legitimateDomains || !addedTerms?.length) {
             continue;
         }
 
