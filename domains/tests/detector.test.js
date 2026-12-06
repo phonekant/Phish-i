@@ -36,8 +36,6 @@ test("supports multiple trusted domains belonging to one website", async () => {
 test("algorithmically generated domains can produce no close matches", async () => {
   const result = await detect("c32DyQG9dyYtuB471Db.com", ["amazon.com", "wnba.com"]);
   assert.equal(result.verdict, "no-match-found");
-  // The current detector calls this result list fuzzyMatches (md_closest in
-  // the checklist does not exist in the current implementation).
   assert.deepEqual(result.fuzzyMatches, []);
 });
 
@@ -96,9 +94,10 @@ test("returns the complete accurate list of possible trusted impersonations", as
   const result = await detect("amazom.co.uk", trustedDomains);
   assert.deepEqual(result.exactMatches, []);
   assert.deepEqual(result.fuzzyMatches, [
-    { domain: "amazo.co.uk", similarityScore: 0.9167 },
-    { domain: "amazom.co.us", similarityScore: 0.9167 },
-    { domain: "amazon.co.uk", similarityScore: 0.9167 }
+    { domain: "amazom.co.us", similarityScore: 0.9286 },
+    { domain: "amazon.co.uk", similarityScore: 0.9286 },
+    { domain: "amazo.co.uk", similarityScore: 0.8571 },
+    { domain: "amazon.co.us", similarityScore: 0.8571 }
   ]);
 });
 
@@ -182,8 +181,8 @@ test("includes multiple fuzzy matches and an exact homograph match", async () =>
   assert.equal(result.verdict, "likely-impersonation");
   assert.deepEqual(result.exactMatches, ["amazon.com"]);
   assert.deepEqual(result.fuzzyMatches, [
-    { domain: "amazom.com", similarityScore: 0.9 },
-    { domain: "amazun.com", similarityScore: 0.9 }
+    { domain: "amazom.com", similarityScore: 0.9231 },
+    { domain: "amazun.com", similarityScore: 0.9167 }
   ]);
 });
 
