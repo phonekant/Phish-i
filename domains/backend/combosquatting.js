@@ -9,7 +9,21 @@ const COMBO_TERMS = new Set([
     "log", "login", "mail", "map", "maps", "my", "nitro", "online", "pay", "payment", 
     "payments", "portal", "secure", "security", "service", "services", "shop", "signin", 
     "support", "supports", "track", "tracking", "update", "verify", "verification", "wallet", 
-    "web", "www"
+    "web", "www", "activate", "activation", "admin", "administrator", "authentication", "authorize", 
+    "authorization", "credential", "credentials", "identity", "member", "membership", "profile", 
+    "register", "registration", "reset", "password", "recover", "recovery", "unlock", "username",
+    "2fa", "mfa", "confirm", "confirmation", "fraud", "fraudalert", "protect", "protection", "suspend",
+    "suspended", "suspension", "warning", "notice", "notification", "validate", "validation", 
+    "checkout", "deposit", "invoice", "invoices", "refund", "refunds", "transfer", "transaction",
+    "transactions", "statement", "statements", "withdraw", "withdrawal", "contact", "contactus", "faq", 
+    "feedback", "helpdesk", "hotline", "customerservice", "customercare", "representative", "ticket", 
+    "tickets", "download", "downloads", "install", "installer", "software", "mobile", "desktop", 
+    "application", "applications", "upgrade", "upgrades", "address", "courier", "customs", "package",
+    "parcel", "shipment", "shipments", "shipping", "postal", "redelivery", "return", "returns", 
+    "waybill", "bonus", "claim", "claims", "coupon", "coupons", "discount", "discounts", "giveaway", 
+    "offer", "offers", "prize", "prizes", "reward", "rewards", "redeem", "redemption", "voucher", 
+    "vouchers", "official", "website", "homepage", "access", "connect", "connection", "dashboard", 
+    "myaccount", "webmail", "onlinebanking"
 ]);
 
 const brandIndexCache = new WeakMap();
