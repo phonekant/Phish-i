@@ -730,3 +730,66 @@ for (const { phishingDomain, legitimateDomain } of nonCombosquattingExamples) {
     assert.deepEqual(result.combosquattingMatches, []);
   });
 }
+
+// Black-box behavior checks: these assert externally visible outcomes without
+// depending on the detector's internal matching implementation.
+test("black-box: normalizes a URL, hostname case, and trailing root dot", async () => {
+  const result = await detect("HTTPS://AMAZON.COM./account", ["amazon.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.deepEqual(result.impersonatedDomains, []);
+});
+
+test("black-box: an exact known phishing hostname reports its legitimate target", async () => {
+  const result = await detect("ATT-RSSHELP.COM.", ["att.com"]);
+  assert.equal(result.verdict, "known-phishing");
+  assert.deepEqual(result.impersonatedDomains, ["att.com"]);
+});
+
+test("black-box: a domain embedded before an unrelated registrable domain is flagged", async () => {
+  const result = await detect("paypal.com.attacker.net", ["paypal.com"]);
+  assert.ok(result.impersonatedDomains.includes("paypal.com"));
+  assert.notEqual(result.verdict, "no-match-found");
+});
+
+test("black-box: a brand plus a support term is flagged as an impersonation", async () => {
+  const result = await detect("amazon-support.com", ["amazon.com"]);
+  assert.ok(result.impersonatedDomains.includes("amazon.com"));
+  assert.notEqual(result.verdict, "no-match-found");
+});
+
+test("black-box: a Unicode confusable is reported against its Latin hostname", async () => {
+  const result = await detect("аmazon.com", ["amazon.com"]); // First letter is Cyrillic U+0430.
+  assert.ok(result.impersonatedDomains.includes("amazon.com"));
+  assert.ok(["likely-impersonation", "possible-impersonation"].includes(result.verdict));
+});
+
+test("black-box: a typo lookalike is reported against its legitimate hostname", async () => {
+  const result = await detect("paypall.com", ["paypal.com"]);
+  assert.ok(result.impersonatedDomains.includes("paypal.com"));
+  assert.equal(result.verdict, "possible-impersonation");
+});
+
+test("black-box: a normal subdomain of a trusted site is not treated as levelsquatting", async () => {
+  const result = await detect("login.paypal.com", ["paypal.com"]);
+  assert.deepEqual(result.levelsquattingMatches, []);
+  assert.deepEqual(result.impersonatedDomains, []);
+});
+
+test("black-box: an unrelated domain produces no impersonation match", async () => {
+  const result = await detect("qzxv-example.invalid", ["amazon.com", "paypal.com"]);
+  assert.equal(result.verdict, "no-match-found");
+  assert.deepEqual(result.impersonatedDomains, []);
+});
+
+test("black-box: IPv4 addresses are not evaluated as domains", async () => {
+  const result = await detect("192.0.2.10", ["amazon.com"]);
+  assert.equal(result.verdict, "not-a-domain");
+  assert.deepEqual(result.impersonatedDomains, []);
+});
+
+test("black-box: invalid similarity thresholds are rejected", async () => {
+  await assert.rejects(
+    detect("amazon.com", ["amazon.com"], { similarityThreshold: 1.01 }),
+    RangeError
+  );
+});
