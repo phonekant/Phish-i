@@ -336,7 +336,8 @@ for (const { phishingDomain, legitimateDomain } of levelsquattingExamples) {
 const combosquattingExamples = [
   { phishingDomain: "amazon-support.com", legitimateDomain: "amazon.com" },
   { phishingDomain: "netflix-help.com", legitimateDomain: "netflix.com" },
-  { phishingDomain: "wnba-payments.com", legitimateDomain: "wnba.com" }
+  { phishingDomain: "wnba-payments.com", legitimateDomain: "wnba.com" },
+  { phishingDomain: "paypal-support-help-login.gov", legitimateDomain: "paypal.gov" },
 ];
 
 for (const { phishingDomain, legitimateDomain } of combosquattingExamples) {
