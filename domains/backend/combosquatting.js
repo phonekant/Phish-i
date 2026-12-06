@@ -1,0 +1,189 @@
+import { normalizeHostname } from "./domainNormalizer.js";
+import { PUBLIC_SUFFIX_RULES } from "../data/public-suffix-list.js";
+
+// Common terms used to make a brand plus extra word when there is no separator.
+const COMBO_TERMS = new Set([
+    "account", "accounts", "app", "bank", "banking", "billing", "buy",
+    "card", "cards", "client", "customer", "delivery", "help", "login",
+    "mail", "online", "payment", "payments", "portal", "secure", "security",
+    "service", "services", "shop", "signin", "support", "track", "tracking",
+    "update", "verify", "verification", "wallet", "web"
+]);
+
+const brandIndexCache = new WeakMap();
+
+function getRegistrableDomain(hostname) {
+    const labels = hostname.split(".");
+    if (labels.length < 2) return null;
+
+    let suffixLength = 1; // PSL's implicit default rule is "*".
+    let exceptionLength = 0;
+
+    for (let start = 0; start < labels.length; start++) {
+        const candidateRule = labels.slice(start).join(".");
+        const candidateLength = labels.length - start;
+
+        if (PUBLIC_SUFFIX_RULES.has(`!${candidateRule}`)) {
+            exceptionLength = Math.max(exceptionLength, candidateLength - 1);
+        }
+        if (PUBLIC_SUFFIX_RULES.has(candidateRule)) {
+            suffixLength = Math.max(suffixLength, candidateLength);
+        }
+        if (start + 1 < labels.length &&
+            PUBLIC_SUFFIX_RULES.has(`*.${labels.slice(start + 1).join(".")}`)) {
+            suffixLength = Math.max(suffixLength, candidateLength);
+        }
+    }
+
+    if (exceptionLength > 0) suffixLength = exceptionLength;
+    if (labels.length <= suffixLength) return null;
+
+    return labels.slice(-(suffixLength + 1)).join(".");
+}
+
+function getBrandLabel(registrableDomain) {
+    return registrableDomain.split(".")[0];
+}
+
+function getAddedTerms(candidateLabel, brandLabel) {
+    if (candidateLabel === brandLabel) return null;
+
+    // Strong boundary signal: extra words are hyphen-separated and attached
+    // directly before or after the brand. This avoids treating any trusted
+    // domain whose label merely occurs somewhere in a candidate as the brand.
+    const tokens = candidateLabel.split("-").filter(Boolean);
+    if (tokens[0] === brandLabel && tokens.length > 1) {
+        return tokens.slice(1);
+    }
+    if (tokens.at(-1) === brandLabel && tokens.length > 1 &&
+        tokens.slice(0, -1).every((token) => COMBO_TERMS.has(token))) {
+        return tokens.slice(0, -1);
+    }
+
+    // Also recognize common joined forms such as "amazonlogin" and "loginamazon".
+    for (const term of COMBO_TERMS) {
+        if (candidateLabel === `${brandLabel}${term}` ||
+            candidateLabel === `${term}${brandLabel}`) {
+            return [term];
+        }
+    }
+
+    return null;
+}
+
+function buildBrandIndex(trustedDomains) {
+    const index = new Map();
+
+    for (const rawTrustedDomain of trustedDomains) {
+        let trustedHostname;
+        try {
+            trustedHostname = normalizeHostname(rawTrustedDomain);
+        } catch {
+            continue;
+        }
+
+        const legitimateDomain = getRegistrableDomain(trustedHostname);
+        if (!legitimateDomain) continue;
+
+        const brandLabel = getBrandLabel(legitimateDomain);
+        if (!brandLabel) continue;
+
+        const domains = index.get(brandLabel) || new Set();
+        domains.add(legitimateDomain);
+        index.set(brandLabel, domains);
+    }
+
+    return index;
+}
+
+function getBrandIndex(trustedDomainSource) {
+    if ((typeof trustedDomainSource !== "object" || trustedDomainSource === null) ||
+        (!(trustedDomainSource instanceof Map) && !Array.isArray(trustedDomainSource))) {
+        throw new TypeError("trusted domains must be an array or skeleton index.");
+    }
+
+    let index = brandIndexCache.get(trustedDomainSource);
+    if (index) return index;
+
+    const trustedDomains = trustedDomainSource instanceof Map
+        ? [...trustedDomainSource.values()].flat()
+        : trustedDomainSource;
+    index = buildBrandIndex(trustedDomains);
+    brandIndexCache.set(trustedDomainSource, index);
+    return index;
+}
+
+function candidateBrandParts(candidateLabel) {
+    const candidates = [];
+    const tokens = candidateLabel.split("-").filter(Boolean);
+
+    if (tokens.length > 1) {
+        if (tokens[0]) candidates.push({
+            brandLabel: tokens[0],
+            addedTerms: tokens.slice(1)
+        });
+        if (tokens.at(-1) && tokens.slice(0, -1).every((token) => COMBO_TERMS.has(token))) {
+            candidates.push({
+                brandLabel: tokens.at(-1),
+                addedTerms: tokens.slice(0, -1)
+            });
+        }
+    }
+
+    // Joined forms are only accepted when the extra portion is a known
+    // account, support, payment, or service term.
+    for (const term of COMBO_TERMS) {
+        if (candidateLabel.endsWith(term) && candidateLabel.length > term.length) {
+            candidates.push({
+                brandLabel: candidateLabel.slice(0, -term.length),
+                addedTerms: [term]
+            });
+        }
+        if (candidateLabel.startsWith(term) && candidateLabel.length > term.length) {
+            candidates.push({
+                brandLabel: candidateLabel.slice(term.length),
+                addedTerms: [term]
+            });
+        }
+    }
+
+    return candidates;
+}
+
+/*
+ * Find a trusted brand label combined with extra terms in the visited
+ * hostname's registrable label, e.g. amazon-support.com. Brand names appearing
+ * only in subdomains are deliberately left to level-squatting detection.
+ */
+export function findCombosquattingMatches(hostname, trustedDomainSource) {
+    const normalizedHostname = normalizeHostname(hostname);
+    const brandIndex = getBrandIndex(trustedDomainSource);
+    const candidateDomain = getRegistrableDomain(normalizedHostname);
+    if (!candidateDomain) return [];
+    const candidateLabel = getBrandLabel(candidateDomain);
+    const matches = [];
+    const seen = new Set();
+
+    for (const { brandLabel, addedTerms } of candidateBrandParts(candidateLabel)) {
+        const legitimateDomains = brandIndex.get(brandLabel);
+        if (!legitimateDomains || !addedTerms.length || getAddedTerms(candidateLabel, brandLabel) === null) {
+            continue;
+        }
+
+        for (const legitimateDomain of legitimateDomains) {
+            if (legitimateDomain === candidateDomain) continue;
+
+            const key = `${legitimateDomain}\u0000${addedTerms.join("-")}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+
+            matches.push({
+                domain: legitimateDomain,
+                matchType: "combosquatting",
+                addedTerms
+            });
+        }
+    }
+
+    return matches.sort((a, b) => a.domain.localeCompare(b.domain));
+}
