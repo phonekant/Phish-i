@@ -17,10 +17,18 @@ export function scoreRisk({
         };
     }
 
-    if (levelsquattingMatches.length > 0) {
+    if (levelsquattingMatches.some((match) => match.matchType === "levelsquatting: full hostname in domain")) {
         return {
             riskScore: 80,
             riskLevel: "high",
+            verdict: "possible-impersonation"
+        };
+    }
+
+    if (levelsquattingMatches.length > 0) {
+        return {
+            riskScore: 60,
+            riskLevel: "moderate",
             verdict: "possible-impersonation"
         };
     }

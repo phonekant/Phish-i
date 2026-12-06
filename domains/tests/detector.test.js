@@ -537,6 +537,19 @@ for (const { phishingDomain, legitimateDomain } of levelsquattingExamples) {
   });
 }
 
+test("a trusted brand label alone in a subdomain is a lower-confidence spoofing signal", async () => {
+  const result = await detect("netflix.attacker.com.br", ["netflix.com"]);
+  assert.equal(result.verdict, "possible-impersonation");
+  assert.equal(result.riskLevel, "moderate");
+  assert.deepEqual(result.levelsquattingMatches, [
+    {
+      domain: "netflix.com",
+      matchType: "brand-label-subdomain",
+      registrableDomain: "attacker.com.br"
+    }
+  ]);
+});
+
 const nonLevelsquattingExamples = [
   { phishingDomain: "login.paypal.com", legitimateDomain: "paypal.com" },
   { phishingDomain: "www.amazon.com", legitimateDomain: "amazon.com" },

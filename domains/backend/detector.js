@@ -158,8 +158,9 @@ export async function detectSpoofing(
         explanation =
             "The hostname has the same UTS #39 skeleton as one or more trusted hostnames. This is a strong homograph-spoofing signal, but automated matching is not proof of malicious intent.";
     } else if (levelsquattingMatches.length) {
-        explanation =
-            "A trusted hostname appears in the subdomain portion of a different registrable domain. This may indicate levelsquatting, but automated matching is not proof of malicious intent.";
+        explanation = levelsquattingMatches.some((match) => match.matchType === "levelsquatting: full hostname in domain")
+            ? "A trusted hostname appears in the subdomain portion of a different registrable domain. This may indicate levelsquatting, but automated matching is not proof of malicious intent."
+            : "A trusted website/brand label appears as a subdomain of a different registrable domain. This is a weaker impersonation signal, yet it still may indicate levelsquatting. However, automated matching is not proof of malicious intent.";
     } else if (fuzzyMatches.length) {
         explanation =
             "The hostname is highly similar to one or more trusted hostnames. This may indicate a typo-based lookalike, but similarity alone does not establish malicious intent.";
