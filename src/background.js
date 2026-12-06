@@ -10,9 +10,12 @@
 import { init as initGmail } from "./gmail/module.js";
 import "../domains/background.js";
 import "../trackers/background.js";
+import { initWebsiteGuard } from "./block/guard.js";
 
 try {
   initGmail();
 } catch (error) {
   console.error("[Phish-i] Gmail module failed to start:", error);
 }
+
+initWebsiteGuard();

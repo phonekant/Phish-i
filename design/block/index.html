@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phish-i: block page for fake websites (design)</title>
+<link rel="stylesheet" href="../../src/popup/popup.css">
+<style>
+  /* Review board (not part of the extension) */
+  html, body { background: #0e1012; }
+  body { width: auto; padding: 32px 32px 80px; color: #9aa3ab; }
+  h1 { margin: 0; color: var(--ink); font-size: 22px; }
+  .intro { margin: 6px 0 24px; max-width: 80ch; font-size: 14.5px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 32px; }
+  figure { margin: 0; width: min-content; }
+  figcaption { margin: 0 0 10px 2px; min-width: 300px; font-size: 13.5px; }
+  figcaption strong { color: var(--ink); }
+  .shot { width: 576px; height: 405px; border-radius: 14px; overflow: clip; box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+  .shot iframe { width: 1280px; height: 900px; border: 0; transform: scale(.45); transform-origin: 0 0; }
+  a { color: var(--accent); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<h1>Block page for fake websites</h1>
+<p class="intro">These are the real block page files (src/block) with one sample result from the website check in each frame. The buttons that leave the page do nothing here.</p>
+<div class="grid">
+  <figure><figcaption><strong>One changed letter.</strong> paypa1.com and paypal.com.</figcaption><div class="shot"><iframe src="block-frame.html?case=typo" title="Block page: one changed letter"></iframe></div><a href="block-frame.html?case=typo" target="_blank">Open full size</a></figure>
+  <figure><figcaption><strong>Real name at the start.</strong> paypal.com.account-check.xyz.</figcaption><div class="shot"><iframe src="block-frame.html?case=level" title="Block page: real name at the start"></iframe></div><a href="block-frame.html?case=level" target="_blank">Open full size</a></figure>
+  <figure><figcaption><strong>Brand name with added words.</strong> paypal-billing.com.</figcaption><div class="shot"><iframe src="block-frame.html?case=combo" title="Block page: brand name with added words"></iframe></div><a href="block-frame.html?case=combo" target="_blank">Open full size</a></figure>
+  <figure><figcaption><strong>Known phishing website.</strong> On the list in domains/data.</figcaption><div class="shot"><iframe src="block-frame.html?case=known" title="Block page: known phishing website"></iframe></div><a href="block-frame.html?case=known" target="_blank">Open full size</a></figure>
+</div>
+</body>
+</html>
