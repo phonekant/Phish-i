@@ -35,21 +35,29 @@ function getBrandLabel(registrableDomain) {
 function splitIntoComboTerms(value) {
     if (!value) return null;
 
-    const terms = [];
-    let remaining = value;
+    const orderedTerms = [...COMBO_TERMS].sort((a, b) => b.length - a.length);
+    const memo = new Map();
 
-    while (remaining.length > 0) {
-        const matchingTerm = [...COMBO_TERMS]
-            .filter((term) => remaining.startsWith(term))
-            .sort((a, b) => b.length - a.length)[0];
+    function parseFrom(offset) {
+        if (offset === value.length) return [];
+        if (memo.has(offset)) return memo.get(offset);
 
-        if (!matchingTerm) return null;
+        for (const term of orderedTerms) {
+            if (!value.startsWith(term, offset)) continue;
 
-        terms.push(matchingTerm);
-        remaining = remaining.slice(matchingTerm.length);
+            const remainingTerms = parseFrom(offset + term.length);
+            if (remainingTerms !== null) {
+                const result = [term, ...remainingTerms];
+                memo.set(offset, result);
+                return result;
+            }
+        }
+
+        memo.set(offset, null);
+        return null;
     }
 
-    return terms.length > 0 ? terms : null;
+    return parseFrom(0);
 }
 
 function getAddedTerms(candidateLabel, brandLabel) {
