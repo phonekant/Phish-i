@@ -1,10 +1,10 @@
 // Shared integration flags for the combined Phish-i extension.
 
-// Caroline's detectSpoofing() (domains/backend/detector.js) is still a placeholder that returns
-// "high risk" for every site. While this is false, the popup keeps "Fake website check" as
-// "Coming soon" and never shows the placeholder's result.
-// Caroline: set this to true when the real detection algorithm lands.
-export const DOMAIN_DETECTION_READY = false;
+// Caroline's website impersonation check (domains/background.js, domains/backend/detector.js).
+// While false, the worker makes no website lookups (no Tranco download) and the popup shows
+// "Fake website check" as "Coming soon". tests/config.test.mjs and scripts/package_extension.py
+// expect exactly this line, so change them with it.
+export const DOMAIN_DETECTION_READY = true;
 
 // DEV ONLY. Set to a number from 1 to 100 to force every email's score (shown as a model score),
 // e.g. to demonstrate the 29 / 30 / 64 / 65 level boundaries, then reload the extension.
