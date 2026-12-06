@@ -3,11 +3,13 @@ import { PUBLIC_SUFFIX_RULES } from "../data/public-suffix-list.js";
 
 // Common terms used to make a brand plus extra word when there is no separator.
 const COMBO_TERMS = new Set([
-    "account", "accounts", "app", "bank", "banking", "billing", "buy",
-    "card", "cards", "client", "customer", "delivery", "help", "login",
-    "mail", "online", "payment", "payments", "portal", "secure", "security",
-    "service", "services", "shop", "signin", "support", "track", "tracking",
-    "update", "verify", "verification", "wallet", "web"
+    "account", "accounts", "alert", "app", "auth", "bank", "banking", "billing", "buy",
+    "card", "cards", "center", "chat", "client", "com", "customer", "delivery", "device", 
+    "event", "find", "findmyphone", "fmi", "gift", "help", "info", "live", "location", 
+    "log", "login", "mail", "map", "maps", "my", "nitro", "online", "pay", "payment", 
+    "payments", "portal", "secure", "security", "service", "services", "shop", "signin", 
+    "support", "supports", "track", "tracking", "update", "verify", "verification", "wallet", 
+    "web", "www"
 ]);
 
 const brandIndexCache = new WeakMap();
