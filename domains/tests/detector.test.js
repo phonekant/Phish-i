@@ -370,9 +370,9 @@ const nonTyposquattingExamples = [
   { phishingDomain: "digitalphotographytools.com", legitimateDomain: "apple.com" }
 ];
 
-for (const { domain, trustedDomain } of nonTyposquattingExamples) {
-  test(`${domain} is not classified as typosquatting against ${trustedDomain}`, async () => {
-    const result = await detect(domain, [trustedDomain]);
+for (const { phishingDomain, legitimateDomain } of nonTyposquattingExamples) {
+  test(`${phishingDomain} is not classified as typosquatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
     assert.deepEqual(result.fuzzyMatches, []);
   });
 }
@@ -468,9 +468,9 @@ const nonHomographsquattingExamples = [
   { phishingDomain: "microsoft.com.br", legitimateDomain: "microsoft.com.br" }
 ];
 
-for (const { domain, trustedDomain } of nonHomographsquattingExamples) {
-  test(`${domain} is not classified as homographsquatting against ${trustedDomain}`, async () => {
-    const result = await detect(domain, [trustedDomain]);
+for (const { phishingDomain, legitimateDomain } of nonHomographsquattingExamples) {
+  test(`${phishingDomain} is not classified as homographsquatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
     assert.deepEqual(result.exactMatches, []);
   });
 }
@@ -566,9 +566,9 @@ const nonLevelsquattingExamples = [
   { phishingDomain: "example.microsoft.com", legitimateDomain: "microsoft.com" }
 ];
 
-for (const { domain, trustedDomain } of nonLevelsquattingExamples) {
-  test(`${domain} is not classified as levelsquatting against ${trustedDomain}`, async () => {
-    const result = await detect(domain, [trustedDomain]);
+for (const { phishingDomain, legitimateDomain } of nonLevelsquattingExamples) {
+  test(`${phishingDomain} is not classified as levelsquatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
     assert.deepEqual(result.levelsquattingMatches, []);
   });
 }
@@ -668,57 +668,57 @@ for (const { phishingDomain, legitimateDomain } of combosquattingExamples) {
 }
 
 const nonCombosquattingExamples = [
-  { domain: "amazon.com", trustedDomain: "amazon.com" },
-  { domain: "amazonaws.com", trustedDomain: "amazon.com" },
-  { domain: "amazonsupporter.com", trustedDomain: "amazon.com" },
-  { domain: "amazon.co.uk", trustedDomain: "amazon.com" },
-  { domain: "support.com", trustedDomain: "amazon.com" },
-  { domain: "login.amazon.com", trustedDomain: "amazon.com" },
-  { domain: "support.paypal.com", trustedDomain: "paypal.com" },
-  { domain: "account.microsoft.com", trustedDomain: "microsoft.com" },
-  { domain: "support.apple.com", trustedDomain: "apple.com" },
-  { domain: "help.netflix.com", trustedDomain: "netflix.com" },
-  { domain: "mail.google.com", trustedDomain: "google.com" },
-  { domain: "secure.chase.com", trustedDomain: "chase.com" },
-  { domain: "business.facebook.com", trustedDomain: "facebook.com" },
-  { domain: "notpaypal.com", trustedDomain: "paypal.com" },
-  { domain: "superamazon.com", trustedDomain: "amazon.com" },
-  { domain: "microsofted.com", trustedDomain: "microsoft.com" },
-  { domain: "appletree.com", trustedDomain: "apple.com" },
-  { domain: "netflixer.com", trustedDomain: "netflix.com" },
-  { domain: "googleplex.com", trustedDomain: "google.com" },
-  { domain: "chaseable.com", trustedDomain: "chase.com" },
-  { domain: "facebooking.com", trustedDomain: "facebook.com" },
-  { domain: "www.google.com", trustedDomain: "google.com" },
-  { domain: "accounts.google.com", trustedDomain: "google.com" },
-  { domain: "mail.google.com", trustedDomain: "google.com" },
-  { domain: "drive.google.com", trustedDomain: "google.com" },
-  { domain: "docs.google.com", trustedDomain: "google.com" },
-  { domain: "www.youtube.com", trustedDomain: "youtube.com" },
-  { domain: "music.youtube.com", trustedDomain: "youtube.com" },
-  { domain: "www.facebook.com", trustedDomain: "facebook.com" },
-  { domain: "m.facebook.com", trustedDomain: "facebook.com" },
-  { domain: "business.facebook.com", trustedDomain: "facebook.com" },
-  { domain: "www.amazon.com", trustedDomain: "amazon.com" },
-  { domain: "aws.amazon.com", trustedDomain: "amazon.com" },
-  { domain: "www.microsoft.com", trustedDomain: "microsoft.com" },
-  { domain: "login.microsoftonline.com", trustedDomain: "microsoftonline.com" },
-  { domain: "outlook.office.com", trustedDomain: "office.com" },
-  { domain: "teams.microsoft.com", trustedDomain: "microsoft.com" },
-  { domain: "www.apple.com", trustedDomain: "apple.com" },
-  { domain: "support.apple.com", trustedDomain: "apple.com" },
-  { domain: "developer.apple.com", trustedDomain: "apple.com" },
-  { domain: "www.netflix.com", trustedDomain: "netflix.com" },
-  { domain: "www.linkedin.com", trustedDomain: "linkedin.com" },
-  { domain: "www.reddit.com", trustedDomain: "reddit.com" },
-  { domain: "old.reddit.com", trustedDomain: "reddit.com" },
-  { domain: "en.wikipedia.org", trustedDomain: "wikipedia.org" },
-  { domain: "www.wikipedia.org", trustedDomain: "wikipedia.org" }
+  { phishingDomain: "amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "amazonaws.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "amazonsupporter.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "amazon.co.uk", legitimateDomain: "amazon.com" },
+  { phishingDomain: "support.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "login.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "support.paypal.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "account.microsoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "support.apple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "help.netflix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "mail.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "secure.chase.com", legitimateDomain: "chase.com" },
+  { phishingDomain: "business.facebook.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "notpaypal.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "superamazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "microsofted.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "appletree.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflixer.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "googleplex.com", legitimateDomain: "google.com" },
+  { phishingDomain: "chaseable.com", legitimateDomain: "chase.com" },
+  { phishingDomain: "facebooking.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "www.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "accounts.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "mail.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "drive.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "docs.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "www.youtube.com", legitimateDomain: "youtube.com" },
+  { phishingDomain: "music.youtube.com", legitimateDomain: "youtube.com" },
+  { phishingDomain: "www.facebook.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "m.facebook.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "business.facebook.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "www.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "aws.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "www.microsoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "login.microsoftonline.com", legitimateDomain: "microsoftonline.com" },
+  { phishingDomain: "outlook.office.com", legitimateDomain: "office.com" },
+  { phishingDomain: "teams.microsoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "www.apple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "support.apple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "developer.apple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "www.netflix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "www.linkedin.com", legitimateDomain: "linkedin.com" },
+  { phishingDomain: "www.reddit.com", legitimateDomain: "reddit.com" },
+  { phishingDomain: "old.reddit.com", legitimateDomain: "reddit.com" },
+  { phishingDomain: "en.wikipedia.org", legitimateDomain: "wikipedia.org" },
+  { phishingDomain: "www.wikipedia.org", legitimateDomain: "wikipedia.org" }
 ];
 
-for (const { domain, trustedDomain } of nonCombosquattingExamples) {
-  test(`${domain} is not classified as combosquatting against ${trustedDomain}`, async () => {
-    const result = await detect(domain, [trustedDomain]);
+for (const { phishingDomain, legitimateDomain } of nonCombosquattingExamples) {
+  test(`${phishingDomain} is not classified as combosquatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
     assert.deepEqual(result.combosquattingMatches, []);
   });
 }
