@@ -219,9 +219,7 @@ function setDefaultFish(settings) {
   return chrome.action.setIcon({ path: fishIcon(settings.enabled ? "happy" : "asleep") }).catch(() => {});
 }
 
-// David's module writes the badge when it records a tracker. Re-apply the shared rule just after
-// his write, so an open email's score stays on the Gmail tab and protection-off stays cleared.
-const TRACKER_PREFIX = "trackers_tab_";
+// Re-apply the shared badge rule after a page finishes loading (Chrome resets a tab's badge on navigation).
 const BADGE_REFRESH_DELAY_MS = 150;
 const pendingRefresh = new Map();
 function refreshSoon(tabId) {
@@ -238,19 +236,13 @@ function onStorageChanged(changes, area) {
     const emailChanged = before.enabled !== after.enabled || before.email !== after.email;
     (emailChanged ? onEmailSettingsChanged() : Promise.resolve()).then(refreshAllBadges);
   }
-  if (area === "session") {
-    for (const key of Object.keys(changes)) {
-      if (key.startsWith(TRACKER_PREFIX)) refreshSoon(Number(key.slice(TRACKER_PREFIX.length)));
-    }
-  }
 }
 
 // Called synchronously by src/background.js, so the listeners are registered on every wake-up.
 export function init() {
   chrome.runtime.onMessage.addListener(onMessage);
   chrome.storage.onChanged.addListener(onStorageChanged);
-  // Chrome resets a tab's badge when it navigates, and David's module only writes it when it records
-  // a new tracker, so a reload of the same page would lose the count. Re-apply when loading finishes.
+  // Chrome resets a tab's badge when it navigates. Re-apply the shared rule when loading finishes.
   chrome.tabs.onUpdated.addListener((tabId, changeInfo) => { if (changeInfo.status === "complete") refreshSoon(tabId); });
   // A closed tab, or a tab that loads a new page, no longer has that email open.
   chrome.tabs.onRemoved.addListener((tabId) => forgetTab(tabId));
