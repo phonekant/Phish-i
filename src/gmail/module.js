@@ -7,6 +7,7 @@ import { parseMessage } from "./parse.js";
 import { scoreEmail } from "../scoring/score.js";
 import { runClassifier } from "../classifier/client.js";
 import { levelOf } from "../scoring/levels.js";
+import { senderMax } from "../scoring/sender.js";
 import { getSettings, SETTINGS_KEY } from "../settings.js";
 import { DEV_SCORE_OVERRIDE } from "../config.js";
 import { EMAIL_BY_TAB_KEY, RECENT_KEY, fishIcon, refreshBadge, refreshAllBadges } from "./badge.js";
@@ -71,7 +72,7 @@ async function analyzeEmail(messageId) {
     classifier,
     classifierError,
     heuristicScore: heuristic.score,
-    risk: riskOf(classifier, scored),
+    risk: { ...riskOf(classifier, scored, senderMax(email, scored.reasons, prior)), domain: email.from.domain },
   };
   if (classifier) {
     cache.set(messageId, result);
@@ -83,14 +84,21 @@ async function analyzeEmail(messageId) {
 
 // The popup and the badge show one score. The classifier score is the main verdict.
 // The rule score is used only when the classifier is unavailable.
-function riskOf(classifier, scored) {
+function riskOf(classifier, scored, max) {
   // DEV ONLY: forces a score so the levels can be demonstrated. Off (null) by default; the tests
   // and scripts/package_extension.py refuse anything else. See src/config.js.
   if (DEV_SCORE_OVERRIDE !== null) {
     return { score: DEV_SCORE_OVERRIDE, level: levelOf(DEV_SCORE_OVERRIDE).name, source: "model", devOverride: true };
   }
-  const score = classifier ? classifier.score : Math.max(1, scored.score);
-  return { score, level: levelOf(score).name, source: classifier ? "model" : "rules" };
+  if (!classifier) {
+    const score = Math.max(1, scored.score);
+    return { score, level: levelOf(score).name, source: "rules" };
+  }
+  // modelScore keeps the model's own score; score is what the popup, badge and banner show.
+  // max: see src/scoring/sender.js (null = no maximum).
+  const capped = max !== null && classifier.score > max;
+  const score = capped ? max : classifier.score;
+  return { score, modelScore: classifier.score, capped, level: levelOf(score).name, source: "model" };
 }
 
 // Keeps the last few results in session storage (cleared when Chrome closes).
