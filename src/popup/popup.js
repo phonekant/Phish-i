@@ -217,19 +217,25 @@ async function syncTrackerBlocking(settings) {
   if (res?.enabled !== enabled) console.warn("[Phish-i] Tracker blocking did not change:", res);
 }
 
-// "Trackers blocked" uses David's counter (trackers/background.js): the trackers blocked on the
-// page that is open in this tab. It is hidden while tracker blocking is off and on pages that are
-// not websites (for example chrome://), because no trackers are blocked there.
+// "Trackers blocked" is a running total across every page (trackers/background.js keeps it in
+// storage.local under TRACKER_TOTAL_KEY). It shows while protection and "Block trackers" are on.
+// The dropdown under it lists the trackers found on the page open in this tab.
+const TRACKER_TOTAL_KEY = "phishiTrackerTotal";
 let trackerTabId = null;
 const showTrackerCount = (count) => {
   document.querySelector("[data-tracker-count]").textContent = count.toLocaleString();
 };
+async function readTrackerTotal() {
+  const { [TRACKER_TOTAL_KEY]: total = 0 } = await chrome.storage.local.get(TRACKER_TOTAL_KEY);
+  return total;
+}
 
-// The dropdown under "Trackers blocked": which trackers they were. Only the items are replaced,
-// so an open dropdown stays open when a new tracker arrives. Tracker fields are never innerHTML.
+// The dropdown under "Trackers blocked": which trackers were found on this page. Only the items are
+// replaced, so an open dropdown stays open when a new tracker arrives. Tracker fields are never innerHTML.
 const showTrackerList = (trackers) => {
   const drop = document.querySelector("[data-tracker-drop]");
   drop.hidden = !trackers.length; // nothing to open when none were found
+  drop.querySelector("[data-page-count]").textContent = trackers.length ? ` (${trackers.length})` : "";
   drop.querySelector(".tracker-list").replaceChildren(...trackers.map((t) => {
     const li = document.createElement("li");
     li.className = "tracker-item";
@@ -243,24 +249,29 @@ const showTrackerList = (trackers) => {
 async function renderTrackers(settings) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   trackerTabId = tab?.id ?? null;
+  const on = settings.enabled && settings.trackers;
+  document.querySelector("[data-trackers]").hidden = !on;
+  if (!on) return;
+  showTrackerCount(await readTrackerTotal());
+  // The list is for the page in this tab; pages that are not websites (chrome://) have none.
   const website = /^https?:/.test(tab?.url ?? "");
-  const report = settings.enabled && settings.trackers && website
+  const report = website
     ? await chrome.runtime.sendMessage({ type: "GET_TAB_TRACKERS", tabId: tab.id }).catch(() => null)
     : null;
-  const shown = typeof report?.trackerCount === "number" && !report.sitePaused;
-  document.querySelector("[data-trackers]").hidden = !shown;
-  if (shown) {
-    showTrackerCount(report.trackerCount);
-    showTrackerList(report.trackers ?? []);
-  }
+  showTrackerList(report && !report.sitePaused ? report.trackers ?? [] : []);
 }
 
-// David's module sends TRACKERS_UPDATED when it blocks a new tracker on a tab.
+// The total changes whenever the worker blocks a new tracker, even while the popup is open.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes[TRACKER_TOTAL_KEY] && !document.querySelector("[data-trackers]").hidden) {
+    showTrackerCount(changes[TRACKER_TOTAL_KEY].newValue ?? 0);
+  }
+});
+// David's module also sends TRACKERS_UPDATED for the tab's own list.
 chrome.runtime.onMessage.addListener((message) => {
   if (message?.type === "TRACKERS_UPDATED" && message.tabId === trackerTabId &&
       !document.querySelector("[data-trackers]").hidden) {
-    showTrackerCount(message.trackerCount);
-    getSettings().then(renderTrackers); // also refreshes the list under the count
+    getSettings().then(renderTrackers); // refreshes the list under the total
   }
 });
 
