@@ -331,7 +331,44 @@ for (const { phishingDomain, legitimateDomain } of typosquattingExamples) {
   });
 }
 
-const nonTyposquattingExamples = [];
+const nonTyposquattingExamples = [
+  { phishingDomain: "weather.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "spotify.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "wikipedia.org", legitimateDomain: "google.com" },
+  { phishingDomain: "github.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "reddit.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "adobe.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "linkedin.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "amazonshopping.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypalservices.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "googleworkspace.com", legitimateDomain: "google.com" },
+  { phishingDomain: "microsoftoffice.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "appleservices.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflixstreaming.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "facebookmarketplace.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "amazon-sunshine.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypal-gardening.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "google-mountain.com", legitimateDomain: "google.com" },
+  { phishingDomain: "microsoft-weather.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "apple-orchard.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflix-cooking.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "www.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "aws.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "mail.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "drive.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "support.apple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "developer.apple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "www.microsoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "www.netflix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "weather.co.uk", legitimateDomain: "amazon.co.uk" },
+  { phishingDomain: "spotify.com.br", legitimateDomain: "paypal.com.br" },
+  { phishingDomain: "wikipedia.co.uk", legitimateDomain: "google.co.uk" },
+  { phishingDomain: "github.com.br", legitimateDomain: "microsoft.com.br" },
+  { phishingDomain: "internationalweatherforecast.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "onlinegardeningstore.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "mountaintravelguide.com", legitimateDomain: "google.com" },
+  { phishingDomain: "digitalphotographytools.com", legitimateDomain: "apple.com" }
+];
 
 for (const { domain, trustedDomain } of nonTyposquattingExamples) {
   test(`${domain} is not classified as typosquatting against ${trustedDomain}`, async () => {
@@ -343,7 +380,33 @@ for (const { domain, trustedDomain } of nonTyposquattingExamples) {
 const homographsquattingExamples = [
   { phishingDomain: "аmazon.com", legitimateDomain: "amazon.com" }, // First letter is Cyrillic U+0430.
   { phishingDomain: "microsofŧ.com", legitimateDomain: "microsoft.com" },
-  { phishingDomain: "wnbá.com", legitimateDomain: "wnba.com" }
+  { phishingDomain: "wnbá.com", legitimateDomain: "wnba.com" },
+  { phishingDomain: "аmazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "раypal.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "gооgle.com", legitimateDomain: "google.com" },
+  { phishingDomain: "microsоft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "аpple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netfliх.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "facebоok.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "арple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "pαypal.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "gοogle.com", legitimateDomain: "google.com" },
+  { phishingDomain: "microsοft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "аmazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "netfliχ.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "аmаzon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "pаypаl.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "gооgle.com", legitimateDomain: "google.com" },
+  { phishingDomain: "micrоsоft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "fаcebook.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "аpple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "аmazon.example.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "раypal.example.net", legitimateDomain: "paypal.com" },
+  { phishingDomain: "gооgle.example.org", legitimateDomain: "google.com" },
+  { phishingDomain: "microsоft.example.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "аmazon.co.uk", legitimateDomain: "amazon.co.uk" },
+  { phishingDomain: "раypal.com.br", legitimateDomain: "paypal.com.br" },
+  { phishingDomain: "gооgle.co.uk", legitimateDomain: "google.co.uk" }
 ];
 
 for (const { phishingDomain, legitimateDomain } of homographsquattingExamples) {
@@ -361,7 +424,49 @@ for (const { phishingDomain, legitimateDomain } of homographsquattingExamples) {
   });
 }
 
-const nonHomographsquattingExamples = [];
+const nonHomographsquattingExamples = [
+  { phishingDomain: "weather.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "spotify.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "wikipedia.org", legitimateDomain: "google.com" },
+  { phishingDomain: "github.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "reddit.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "adobe.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "linkedin.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "amazonn.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypall.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "googlee.com", legitimateDomain: "google.com" },
+  { phishingDomain: "microsofts.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "applee.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflixx.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "amazn.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypl.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "gogle.com", legitimateDomain: "google.com" },
+  { phishingDomain: "microsft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "aple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "amzaon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "payapl.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "goolge.com", legitimateDomain: "google.com" },
+  { phishingDomain: "micorsoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "alppe.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "amazon-support.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypal-login.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "google-account.com", legitimateDomain: "google.com" },
+  { phishingDomain: "microsoft-security.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "apple-support.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflix-billing.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "www.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "aws.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "mail.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "drive.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "support.apple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "developer.apple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "www.microsoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "www.netflix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "amazon.co.uk", legitimateDomain: "amazon.co.uk" },
+  { phishingDomain: "paypal.com.br", legitimateDomain: "paypal.com.br" },
+  { phishingDomain: "google.co.uk", legitimateDomain: "google.co.uk" },
+  { phishingDomain: "microsoft.com.br", legitimateDomain: "microsoft.com.br" }
+];
 
 for (const { domain, trustedDomain } of nonHomographsquattingExamples) {
   test(`${domain} is not classified as homographsquatting against ${trustedDomain}`, async () => {
@@ -373,7 +478,43 @@ for (const { domain, trustedDomain } of nonHomographsquattingExamples) {
 const levelsquattingExamples = [
   { phishingDomain: "safety.microsoft.com.mdmfmztwjj.l6kan7uf04p102xmpq.bid", legitimateDomain: "safety.microsoft.com" },
   { phishingDomain: "wnba.com.jskldfj3290jfs.com", legitimateDomain: "wnba.com" },
-  { phishingDomain: "paypal.com.secure.login.example.net", legitimateDomain: "paypal.com" }
+  { phishingDomain: "paypal.com.secure.login.example.net", legitimateDomain: "paypal.com" },
+  { phishingDomain: "amazon.example.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypal.example.net", legitimateDomain: "paypal.com" },
+  { phishingDomain: "google.example.org", legitimateDomain: "google.com" },
+  { phishingDomain: "microsoft.example.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "apple.example.net", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflix.example.org", legitimateDomain: "netflix.com" },
+  { phishingDomain: "facebook.example.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "chase.example.net", legitimateDomain: "chase.com" },
+  { phishingDomain: "amazon-login.example.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypal-secure.example.net", legitimateDomain: "paypal.com" },
+  { phishingDomain: "google-account.example.org", legitimateDomain: "google.com" },
+  { phishingDomain: "microsoft-support.example.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "apple-security.example.net", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflix-billing.example.org", legitimateDomain: "netflix.com" },
+  { phishingDomain: "login.amazon.example.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "secure.paypal.example.net", legitimateDomain: "paypal.com" },
+  { phishingDomain: "account.google.example.org", legitimateDomain: "google.com" },
+  { phishingDomain: "support.microsoft.example.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "verify.apple.example.net", legitimateDomain: "apple.com" },
+  { phishingDomain: "billing.netflix.example.org", legitimateDomain: "netflix.com" },
+  { phishingDomain: "amazon.attacker.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypal.attacker.net", legitimateDomain: "paypal.com" },
+  { phishingDomain: "google.attacker.org", legitimateDomain: "google.com" },
+  { phishingDomain: "microsoft.attacker.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "apple.attacker.net", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflix.attacker.org", legitimateDomain: "netflix.com" },
+  { phishingDomain: "login.account.amazon.example.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "secure.payment.paypal.example.net", legitimateDomain: "paypal.com" },
+  { phishingDomain: "verify.account.google.example.org", legitimateDomain: "google.com" },
+  { phishingDomain: "support.login.microsoft.example.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "amazon.attacker.co.uk", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypal.attacker.co.uk", legitimateDomain: "paypal.com" },
+  { phishingDomain: "google.attacker.com.br", legitimateDomain: "google.com" },
+  { phishingDomain: "microsoft.attacker.com.br", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "apple.attacker.co.uk", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflix.attacker.com.br", legitimateDomain: "netflix.com" }
 ];
 
 for (const { phishingDomain, legitimateDomain } of levelsquattingExamples) {
@@ -391,7 +532,39 @@ for (const { phishingDomain, legitimateDomain } of levelsquattingExamples) {
   });
 }
 
-const nonLevelsquattingExamples = [];
+const nonLevelsquattingExamples = [
+  { phishingDomain: "www.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "aws.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "www.paypal.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "www.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "mail.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "drive.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "www.microsoft.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "support.apple.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "www.netflix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "www.facebook.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "amazon-support.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypal-login.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "google-account.com", legitimateDomain: "google.com" },
+  { phishingDomain: "microsoft-security.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "apple-support.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "netflix-billing.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "appletree.example.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "googleplex.example.net", legitimateDomain: "google.com" },
+  { phishingDomain: "notpaypal.example.org", legitimateDomain: "paypal.com" },
+  { phishingDomain: "netflixer.example.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "superamazon.example.net", legitimateDomain: "amazon.com" },
+  { phishingDomain: "microsofted.example.org", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "login.example.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "secure.example.net", legitimateDomain: "paypal.com" },
+  { phishingDomain: "account.example.org", legitimateDomain: "google.com" },
+  { phishingDomain: "support.example.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "verify.example.net", legitimateDomain: "apple.com" },
+  { phishingDomain: "example.amazon.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "example.paypal.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "example.google.com", legitimateDomain: "google.com" },
+  { phishingDomain: "example.microsoft.com", legitimateDomain: "microsoft.com" }
+];
 
 for (const { domain, trustedDomain } of nonLevelsquattingExamples) {
   test(`${domain} is not classified as levelsquatting against ${trustedDomain}`, async () => {
