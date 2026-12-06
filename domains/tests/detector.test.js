@@ -1,0 +1,269 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { detectSpoofing } from "../backend/detector.js";
+import { getSkeleton, normalizeHostname } from "../backend/domainNormalizer.js";
+import { KNOWN_PHISHING_DOMAINS } from "../data/known-phishing-domains.js";
+
+async function detect(hostname, trustedDomains, options = {}) {
+  return detectSpoofing(hostname, { ...options, trustedDomains });
+}
+
+test("real lookalike example: paypall.com is similar to paypal.com", async () => {
+  const result = await detect("paypall.com", ["paypal.com"]);
+  assert.equal(result.verdict, "possible-impersonation");
+  assert.deepEqual(result.fuzzyMatches, [
+    { domain: "paypal.com", similarityScore: 0.9167 }
+  ]);
+});
+
+test("compares full domains and subdomains against the trusted list", async () => {
+  const result = await detect("login.amazon.com", ["amazon.com", "login.amazon.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+
+  const lookalikeSubdomain = await detect("login.amaz0n.com", ["login.amazon.com"]);
+  assert.equal(lookalikeSubdomain.verdict, "possible-impersonation");
+  assert.equal(lookalikeSubdomain.fuzzyMatches[0].domain, "login.amazon.com");
+});
+
+test("supports multiple trusted domains belonging to one website", async () => {
+  const trustedDomains = ["wnba.com", "stats.wnba.com"];
+  const result = await detect("stats.wnba.com", trustedDomains);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("algorithmically generated domains can produce no close matches", async () => {
+  const result = await detect("c32DyQG9dyYtuB471Db.com", ["amazon.com", "wnba.com"]);
+  assert.equal(result.verdict, "no-match-found");
+  // The current detector calls this result list fuzzyMatches (md_closest in
+  // the checklist does not exist in the current implementation).
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("hostname case does not affect equality or matching", async () => {
+  assert.equal(normalizeHostname("amAzOn.com"), "amazon.com");
+  const trusted = await detect("amAzOn.com", ["amazon.com"]);
+  assert.equal(trusted.verdict, "trusted-domain");
+
+  const lookalike = await detect("AmAz0N.com", ["amazon.com"]);
+  assert.deepEqual(lookalike.fuzzyMatches.map((match) => match.domain), ["amazon.com"]);
+});
+
+test("Unicode with no letter-like resemblance does not match a trusted hostname", async () => {
+  const result = await detect("⭐.example", ["amazon.com"]);
+  assert.equal(result.verdict, "no-match-found");
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("Cyrillic a and Latin a have the same skeleton", async () => {
+  const spoof = "аmazon.com"; // The first character is Cyrillic U+0430.
+  assert.equal(getSkeleton(spoof), getSkeleton("amazon.com"));
+  const result = await detect(spoof, ["amazon.com"]);
+  assert.equal(result.verdict, "likely-impersonation");
+  assert.deepEqual(result.exactMatches, ["amazon.com"]);
+});
+
+test("the œ ligature skeleton matches the two letters oe", async () => {
+  assert.equal(getSkeleton("cœur.example"), getSkeleton("coeur.example"));
+  const result = await detect("cœur.example", ["coeur.example"]);
+  assert.equal(result.verdict, "likely-impersonation");
+  assert.deepEqual(result.exactMatches, ["coeur.example"]);
+});
+
+test("Unicode confusables and an additional spelling change report all evidence", async () => {
+  const trustedDomains = ["amazon.com", "amazen.co"];
+  const result = await detect("аmazen.com", trustedDomains);
+  assert.equal(result.verdict, "possible-impersonation");
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, [
+    { domain: "amazon.com", similarityScore: 0.9167 }
+  ]);
+});
+
+test("Unicode confusable combined with a digit substitution reports fuzzy evidence", async () => {
+  const result = await detect("аmaz0n.com", ["amazon.com"]); // One has Cyrillic a
+  assert.equal(result.verdict, "possible-impersonation");
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, [
+    { domain: "amazon.com", similarityScore: 0.9167 }
+  ]);
+});
+
+test("returns the complete accurate list of possible trusted impersonations", async () => {
+  const trustedDomains = ["amazon.co.uk", "amazo.co.uk", "amazom.co.us", "amazon.co.us"];
+  const result = await detect("amazom.co.uk", trustedDomains);
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, [
+    { domain: "amazo.co.uk", similarityScore: 0.9167 },
+    { domain: "amazom.co.us", similarityScore: 0.9167 },
+    { domain: "amazon.co.uk", similarityScore: 0.9167 }
+  ]);
+});
+
+test("reports an empty close-match list when no trusted hostname is similar", async () => {
+  const result = await detect("qzxv.example", ["amazon.com", "wnba.com"]);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("an exact skeleton match is reported as a homograph", async () => {
+  const result = await detect("аmazon.com", ["amazon.com"]);
+  assert.deepEqual(result.exactMatches, ["amazon.com"]);
+  assert.equal(result.verdict, "likely-impersonation");
+});
+
+test("google.com does not alert when similar domains are listed", async () => {
+  const result = await detect("google.com", ["google.com", "goog1e.com", "googel.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.equal(result.riskScore, 0);
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("att.com does not alert when similar domains are listed", async () => {
+  const result = await detect("att.com", ["att.com", "attx.com", "attt.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.equal(result.riskScore, 0);
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("paypal.com does not alert when similar domains are listed", async () => {
+  const result = await detect("paypal.com", ["paypal.com", "paypa1.com", "paypall.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.equal(result.riskScore, 0);
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("facebook.com does not alert when similar domains are listed", async () => {
+  const result = await detect("facebook.com", ["facebook.com", "facebo0k.com", "faceboook.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.equal(result.riskScore, 0);
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("irs.gov does not alert when similar domains are listed", async () => {
+  const result = await detect("irs.gov", ["irs.gov", "ir5.gov", "irss.gov"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.equal(result.riskScore, 0);
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("verizon.com does not alert when similar domains are listed", async () => {
+  const result = await detect("verizon.com", ["verizon.com", "veriz0n.com", "verizonn.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.equal(result.riskScore, 0);
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("jpmorgan.com does not alert when similar domains are listed", async () => {
+  const result = await detect("jpmorgan.com", ["jpmorgan.com", "jpmorgam.com", "jpmorgann.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.equal(result.riskScore, 0);
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("irs.com is reported as a possible spoof of irs.gov at a threshold that includes the TLD variation", async () => {
+  const result = await detect("irs.com", ["irs.gov"], { similarityThreshold: 0.7 });
+  assert.equal(result.verdict, "possible-impersonation");
+  assert.deepEqual(result.fuzzyMatches, [
+    { domain: "irs.gov", similarityScore: 0.7143 }
+  ]);
+});
+
+test("includes multiple fuzzy matches and an exact homograph match", async () => {
+  const result = await detect("аmazon.com", ["amazon.com", "amazom.com", "amazun.com"]);
+  assert.equal(result.verdict, "likely-impersonation");
+  assert.deepEqual(result.exactMatches, ["amazon.com"]);
+  assert.deepEqual(result.fuzzyMatches, [
+    { domain: "amazom.com", similarityScore: 0.9 },
+    { domain: "amazun.com", similarityScore: 0.9 }
+  ]);
+});
+
+test("trusted hostname wins over its own homograph and fuzzy candidates", async () => {
+  const result = await detect("amazon.com", ["amazon.com", "аmazon.com", "amazom.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+test("IP addresses are returned as not-a-domain", async () => {
+  const result = await detect("192.0.2.1", ["amazon.com"]);
+  assert.equal(result.verdict, "not-a-domain");
+  assert.equal(result.hostname, "192.0.2.1");
+  assert.deepEqual(result.exactMatches, []);
+  assert.deepEqual(result.fuzzyMatches, []);
+});
+
+const knownPhishingExamples = [
+  { phishingDomain: "att-rsshelp.com", legitimateDomain: "att.com" },
+  { phishingDomain: "paypal-opladen.be", legitimateDomain: "paypal.com" },
+  { phishingDomain: "login.microsoftonline.ccisystems.us", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "dhlinfos.link", legitimateDomain: "dhl.com" },
+  { phishingDomain: "facebookztv.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "irs-contact-payments.com", legitimateDomain: "irs.gov" },
+  { phishingDomain: "loginnnaolcccom.weebly.com", legitimateDomain: "verizon.com" },
+  { phishingDomain: "cufjaj.id", legitimateDomain: "nicos.co.jp" },
+  { phishingDomain: "adobe-pdf-sick-alley.surge.sh", legitimateDomain: "adobe.com" },
+  { phishingDomain: "login-amazon-account.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "apple-grx-support-online.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "connect-secure-wellsfargo-com.herokuapp.com", legitimateDomain: "wellsfargo.com" },
+  { phishingDomain: "www.ebay8.bar", legitimateDomain: "ebay.com" },
+  { phishingDomain: "uzzmuqwv.naveicoipa.tech", legitimateDomain: "naver.com" },
+  { phishingDomain: "instagram-com-p.proxy.webtoppings.bar", legitimateDomain: "instagram.com" },
+  { phishingDomain: "joingrub-whatsapp-pistol90.duckdns.org", legitimateDomain: "whatsapp.com" },
+  { phishingDomain: "rakutentk.com", legitimateDomain: "rakuten.co.jp" },
+  { phishingDomain: "www.jreast.co.jp.card.servicelist.bcens.net", legitimateDomain: "jreast.co.jp" },
+  { phishingDomain: "webcome-aexp.com", legitimateDomain: "americanexpress.com" },
+  { phishingDomain: "aupay.kddi-fshruyrt.com", legitimateDomain: "kddi.com" },
+  { phishingDomain: "office365loginonlinemicrosoft.weebly.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "safemailschaseonlineserviceupgrade09.weebly.com", legitimateDomain: "chase.com" },
+  { phishingDomain: "aeon-ver1fy.shop", legitimateDomain: "aeon.co.jp" },
+  { phishingDomain: "myoptus.mobi", legitimateDomain: "optus.com.au" },
+  { phishingDomain: "supp0rt-coinbase.com", legitimateDomain: "coinbase.com" },
+  { phishingDomain: "portalbradesco-acesso.com", legitimateDomain: "bradesco.com.br" },
+  { phishingDomain: "lnternetbanklng-caixa.com", legitimateDomain: "caixa.gov.br" },
+  { phishingDomain: "www.jcb-co-jp.ascaceeccea.ioukrg.top", legitimateDomain: "jcb.co.jp" },
+  { phishingDomain: "ing-ingdirect-movil.com", legitimateDomain: "ing.com" },
+  { phishingDomain: "hsbc-bm-online.com", legitimateDomain: "hsbc.com" },
+  { phishingDomain: "renew-netflix.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "smbc.co.jp.xazee.com", legitimateDomain: "smbc.co.jp" },
+  { phishingDomain: "nuvip2.ru", legitimateDomain: "nubank.com.br" },
+  { phishingDomain: "www.bankmillenium-pl.com", legitimateDomain: "bankmillennium.pl" },
+  { phishingDomain: "sun.pollice.xyz", legitimateDomain: "npa.go.jp" },
+  { phishingDomain: "powiadomienieallegro.net", legitimateDomain: "allegro.pl" },
+  { phishingDomain: "www.inpost-polska-lox.order9512951.info", legitimateDomain: "inpost.pl" },
+  { phishingDomain: "correosa.online", legitimateDomain: "correos.es" },
+  { phishingDomain: "fedexpress-couriers.com", legitimateDomain: "fedex.com" },
+  { phishingDomain: "linkkedin-2.weebly.com", legitimateDomain: "linkedin.com" },
+  { phishingDomain: "uspstrack-7518276417-addressredelivery-itemnumber.netlify.app", legitimateDomain: "usps.com" },
+  { phishingDomain: "www.googlecom.vn10000.cc", legitimateDomain: "google.com" },
+  { phishingDomain: "baanofamericase8.hostfree.pw", legitimateDomain: "bankofamerica.com" },
+  { phishingDomain: "dpd-info.net", legitimateDomain: "dpd.com" },
+  { phishingDomain: "silly-itauu.netlify.app", legitimateDomain: "itau.com.br" },
+  { phishingDomain: "gift-steam-discord.com", legitimateDomain: "steampowered.com" },
+  { phishingDomain: "swiss-comch.duckdns.org", legitimateDomain: "swisscom.ch" },
+  { phishingDomain: "mexce.live", legitimateDomain: "lexisnexis.com" },
+  { phishingDomain: "orange-france24.yolasite.com", legitimateDomain: "orange.com" },
+  { phishingDomain: "www.swiss-post-ch.com", legitimateDomain: "post.ch" }
+];
+
+for (const { phishingDomain, legitimateDomain } of knownPhishingExamples) {
+  test(`${phishingDomain} is flagged and lists ${legitimateDomain} as an impersonation target`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+    assert.equal(result.verdict, "known-phishing");
+    assert.deepEqual(result.impersonatedDomains, [legitimateDomain]);
+    assert.deepEqual(result.knownPhishingMatches, [{ phishingDomain, legitimateDomain }]);
+  });
+}
+
+test("known phishing list contains the supplied phishing examples", () => {
+  assert.deepEqual(KNOWN_PHISHING_DOMAINS, knownPhishingExamples);
+});

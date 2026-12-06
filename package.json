@@ -1,0 +1,6 @@
+{
+  "type": "module",
+  "scripts": {
+    "test:domains": "node --test domains/tests/*.test.js"
+  }
+}
