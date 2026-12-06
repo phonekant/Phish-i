@@ -35,7 +35,7 @@ const GMAIL_TAB = 3, NEWS_TAB = 7;
 mock.tabs.set(GMAIL_TAB, { id: GMAIL_TAB, url: "https://mail.google.com/mail/u/0/#inbox", active: false });
 mock.tabs.set(NEWS_TAB, { id: NEWS_TAB, url: "https://news.example.com/story", active: true });
 chrome.tabs.query = async (q = {}) => [...mock.tabs.values()].filter((t) => !q.active || t.active);
-chrome.webNavigation = { onCommitted: ev("webNavigation.onCommitted") };
+chrome.webNavigation = { onBeforeNavigate: ev("webNavigation.onBeforeNavigate"), onCommitted: ev("webNavigation.onCommitted") };
 chrome.webRequest = { onBeforeRequest: ev("webRequest.onBeforeRequest") };
 const rulesets = new Set(["tracker_ruleset"]);
 chrome.declarativeNetRequest = {
@@ -116,7 +116,7 @@ async function check(name, fn) {
 await check("no errors while loading the service worker", () => assert.deepEqual(errors, []));
 await check("listeners registered at load time (Gmail, domains, trackers)", () => {
   assert.equal(listeners["runtime.onMessage"]?.length, 3, "one onMessage listener per module");
-  for (const name of ["webNavigation.onCommitted", "tabs.onRemoved", "tabs.onUpdated", "webRequest.onBeforeRequest", "storage.onChanged"]) {
+  for (const name of ["webNavigation.onBeforeNavigate", "webNavigation.onCommitted", "tabs.onRemoved", "tabs.onUpdated", "webRequest.onBeforeRequest", "storage.onChanged"]) {
     assert.ok(listeners[name]?.length >= 1, `${name} registered`);
   }
 });
