@@ -108,8 +108,11 @@ function renderEmail(result) {
   root.querySelector("[data-headline]").textContent = look.headline;
   root.querySelector("[data-name]").textContent = result.from.name ? `“${result.from.name}”` : "";
   root.querySelector("[data-address]").textContent = result.from.address;
-  gauge(root.querySelector(".gauge"), score, level);
-  if (result.risk.source === "rules") {
+  if (result.risk.source === "model") gauge(root.querySelector(".gauge"), score, level);
+  else {
+    // The 30/65 gauge is for the model's score. A rules-only score is on a different scale, so
+    // the gauge and its marker are removed instead of placing that number on it.
+    root.querySelector(".gauge").remove();
     const note = root.querySelector("[data-note]");
     note.hidden = false;
     note.textContent = "The email model didn't run — this is a rules-only check.";
@@ -286,7 +289,12 @@ document.addEventListener("toggle", (event) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   const change = area === "session" && changes[EMAIL_BY_TAB_KEY];
   if (!change) return;
-  const entry = (value) => JSON.stringify(value?.[shownTabId] ?? null);
+  // Only what the popup shows counts (not the report counter), so an open "See why" isn't
+  // collapsed by a re-render that changes nothing.
+  const entry = (value) => {
+    const e = value?.[shownTabId];
+    return JSON.stringify(e ? [e.state, e.messageId, e.result?.analyzedAt ?? null] : null);
+  };
   if (entry(change.oldValue) !== entry(change.newValue)) render();
 });
 

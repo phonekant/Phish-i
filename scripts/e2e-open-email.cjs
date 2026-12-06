@@ -26,7 +26,7 @@ const tok = (n) => `FMfcgzQXJWDsKmVhtRxDqBzzNlbz${String(n).padStart(4, "0")}`;
 const id = (n) => `18c00000000${String(n).padStart(5, "0")}`;
 // conversation token -> message ids, oldest first
 const THREADS = { [tok(1)]: [id(1)], [tok(2)]: [id(2)], [tok(3)]: [id(3)], [tok(4)]: [id(4)], [tok(5)]: [id(5)], [tok(6)]: [id(6)], [tok(7)]: [id(71), id(72), id(73)], [tok(8)]: [id(8)], [tok(9)]: [id(9)] };
-for (let n = 10; n < 24; n++) THREADS[tok(n)] = [id(n)];
+for (let n = 10; n < 28; n++) THREADS[tok(n)] = [id(n)];
 
 // Mock Gmail: the hash changes first, the view is drawn RENDER_DELAY ms later (like Gmail).
 const GMAIL_HTML = `<!doctype html><html><head><title>Mock Gmail</title></head><body><div id="app"></div><script>
@@ -171,7 +171,8 @@ function installFakes() {
     const end = Date.now() + timeout;
     let v;
     // A scored state counts only once the popup and the badge show it too (they update just after).
-    const settled = (v) => !["result", "unavailable"].includes(v.state) || (v.score !== null && v.badge !== "");
+    const settled = (v) => v.state === "result" ? v.score !== null && v.badge !== ""
+      : v.state === "unavailable" ? v.note !== null && v.badge !== "" : true;
     while (Date.now() < end) { v = await view(); if (pred(v) && settled(v)) return v; await sleep(100); }
     throw new Error(`timed out waiting for ${label}: ${JSON.stringify(v)}`);
   };
@@ -523,6 +524,68 @@ function installFakes() {
       (w.signals.some((s) => s.next === banner.next) || w.items.includes(banner.next)),
       JSON.stringify({ banner, popup: w.signals.map((s) => [s.noticed, s.next]), items: w.items }));
   });
+
+  // ================= Gauge: only for model scores =================
+  await toInbox();
+  const gaugeOf = () => popup.evaluate(async () => {
+    // Measure where the marker ends up, after its sweep animation has finished.
+    await Promise.all(document.querySelectorAll("#view .marker").length ? document.querySelector("#view .marker").getAnimations().map((a) => a.finished) : []);
+    const gauge = document.querySelector("#view .gauge");
+    const tick = document.querySelector("#view .gauge .tick");
+    let zone = null;
+    if (tick) {
+      const r = tick.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      zone = [...document.querySelectorAll("#view .meter > i")].find((b) => { const q = b.getBoundingClientRect(); return x >= q.left - 1 && x <= q.right + 1; })?.className ?? "outside";
+    }
+    return { gauge: !!gauge, marker: !!document.querySelector("#view .marker"), zone, label: document.querySelector("#view .gauge-read span")?.textContent ?? null };
+  });
+  const badgeColor = () => sw.evaluate((tabId) => chrome.action.getBadgeBackgroundColor({ tabId }), tabId);
+  // Open "See why" once the popup has settled, then let the signs finish arriving.
+  const openWhy = async () => {
+    await sleep(800);
+    await popup.evaluate(() => { const d = document.querySelector("#view .why"); if (d) d.open = true; });
+    await sleep(300);
+    // The popup is a background tab, where Chrome can hold animations: wait for every finite one
+    // (the gauge sweep, the signs arriving) to end before measuring or taking a screenshot.
+    await popup.evaluate(() => Promise.all(document.getAnimations()
+      .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+      .map((a) => a.finished.catch(() => {}))));
+  };
+
+  await step("gauge rules-only", async () => {
+    await set((a) => { T.phishy[a] = true; T.classifier = "throw"; }, id(27));
+    await open(`#inbox/${tok(27)}`);
+    const v = await waitFor((v) => v.state === "unavailable" && v.stateId === id(27), "rules-only");
+    await openWhy();
+    const g = await gaugeOf();
+    const w = await why();
+    const visible = await popup.evaluate(() => [...document.querySelectorAll("#view .list li.signal")].every((li) =>
+      li.checkVisibility() && li.getBoundingClientRect().height > 0 && Number(getComputedStyle(li).opacity) > 0.99));
+    const color = await badgeColor();
+    await popup.screenshot({ path: path.join(OUT, "gauge-rules-only-98.png"), fullPage: true });
+    ok(`rules-only (rules score ${v.rulesScore}): no gauge or marker in the DOM; message, signs and next steps visible; wary fish; amber '!' badge; no banner`,
+      v.rulesScore === 98 && !g.gauge && !g.marker && w.note === "The email model didn't run — this is a rules-only check." &&
+      /didn't run, so this score comes only from the signs below/.test(w.model) && w.signals.length > 0 && w.signals.every((s) => s.noticed && s.why && s.next) && visible &&
+      v.fish === "wary" && v.mood === "wary" && v.badge === "!" && JSON.stringify(color) === JSON.stringify([248, 176, 38, 255]) && v.banner === null,
+      JSON.stringify({ rulesScore: v.rulesScore, gauge: g, note: w.note, signals: w.signals.length, visible, fish: v.fish, mood: v.mood, badge: v.badge, color, banner: v.banner }));
+    await set(() => { T.classifier = "model"; });
+  });
+  await toInbox();
+
+  for (const [n, score, zone, fish] of [[24, 15, "m-low", "happy"], [25, 45, "m-careful", "wary"], [26, 80, "m-danger", "alarmed"]]) {
+    await step(`gauge model ${score}`, async () => {
+      await set(([a, sc]) => { T.kind[a] = "clean"; T.scores[a] = sc; }, [id(n), score]);
+      await open(`#inbox/${tok(n)}`);
+      const v = await waitFor((v) => v.state === "result" && v.stateId === id(n), `model ${score}`);
+      await openWhy();
+      const g = await gaugeOf();
+      await popup.screenshot({ path: path.join(OUT, `gauge-model-${score}.png`), fullPage: true });
+      ok(`model ${score}: the gauge and marker render, marker in the ${zone.slice(2)} zone`,
+        g.gauge && g.marker && g.zone === zone && v.score === String(score) && v.fish === fish, JSON.stringify({ gauge: g, score: v.score, fish: v.fish }));
+    });
+    await toInbox();
+  }
 
   ok("no service-worker, Gmail page or popup errors", errors.length === 0, errors.join(" | "));
   await context.close();
