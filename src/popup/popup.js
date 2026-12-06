@@ -49,9 +49,11 @@ function signalItem(signal) {
 function modelLine(risk) {
   const p = document.createElement("p");
   p.className = "model-line";
-  p.textContent = risk.source === "model"
-    ? `Model score: ${risk.score} out of 100. The Phish-i model compares the whole email with phishing and normal emails it learned from.`
-    : "The email model didn't run, so this score comes only from the signs below.";
+  p.textContent = risk.source !== "model"
+    ? "The email model didn't run, so this score comes only from the signs below."
+    : risk.capped
+      ? `Model score: ${risk.modelScore} out of 100. Gmail confirmed that this email comes from ${risk.domain}, and Phish-i found no sign of a fake sender, link or attachment, so Phish-i shows a lower score of ${risk.score}.`
+      : `Model score: ${risk.score} out of 100. The Phish-i model compares the whole email with phishing and normal emails it learned from.`;
   return p;
 }
 

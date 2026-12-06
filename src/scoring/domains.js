@@ -3,19 +3,21 @@
 // Keep the same signature: lookalikeOf(domain) -> { brand, target } | null.
 
 export const BRANDS = {
-  paypal: ["paypal.com"],
-  apple: ["apple.com", "icloud.com"],
-  amazon: ["amazon.com", "amazon.co.uk"],
-  microsoft: ["microsoft.com", "outlook.com", "live.com", "office.com"],
+  paypal: ["paypal.com", "paypal.co.uk", "paypal.de", "paypal.fr", "paypal.it", "paypal.es", "paypal.com.au", "paypal.ca"],
+  apple: ["apple.com", "icloud.com", "itunes.com"],
+  amazon: ["amazon.com", "amazon.co.uk", "amazon.de", "amazon.fr", "amazon.it", "amazon.es", "amazon.ca",
+    "amazon.com.au", "amazon.co.jp", "amazon.in", "amazon.com.mx", "amazon.com.br", "amazon.nl", "amazon.se", "amazon.pl"],
+  microsoft: ["microsoft.com", "outlook.com", "live.com", "office.com", "microsoftonline.com", "office365.com", "xbox.com"],
   google: ["google.com", "gmail.com", "youtube.com"],
   netflix: ["netflix.com"],
+  spotify: ["spotify.com"],
   chase: ["chase.com"],
   "bank of america": ["bankofamerica.com", "bofa.com"],
   wells: ["wellsfargo.com"],
   usps: ["usps.com"],
   fedex: ["fedex.com"],
   ups: ["ups.com"],
-  dhl: ["dhl.com"],
+  dhl: ["dhl.com", "dhl.de"],
   irs: ["irs.gov"],
   docusign: ["docusign.com", "docusign.net"],
   dropbox: ["dropbox.com"],
@@ -26,6 +28,32 @@ export const BRANDS = {
   venmo: ["venmo.com"],
   zelle: ["zellepay.com"],
 };
+
+// Company domains that send account alerts, receipts and order updates. Used only to trust mail
+// that Gmail confirms comes from these domains (src/scoring/sender.js), not for the lookalike
+// check: many of these names are normal words ("booking", "target"), so a lookalike check
+// against them would flag real websites. No domain here gives free email addresses to the public.
+export const KNOWN_COMPANIES = new Set([
+  // Software and accounts
+  "github.com", "gitlab.com", "atlassian.com", "slack.com", "zoom.us", "notion.so", "adobe.com", "canva.com",
+  "figma.com", "dropbox.com", "okta.com", "openai.com", "anthropic.com", "grammarly.com", "duolingo.com",
+  "discord.com", "reddit.com", "x.com", "twitter.com", "tiktok.com", "snapchat.com", "pinterest.com",
+  "whatsapp.com", "twitch.tv", "steampowered.com", "epicgames.com", "playstation.com", "nintendo.com",
+  "samsung.com", "indeed.com", "joinhandshake.com",
+  // Streaming and news
+  "spotify.com", "netflix.com", "hulu.com", "disneyplus.com", "max.com", "peacocktv.com", "paramountplus.com",
+  "youtube.com", "nytimes.com", "wsj.com",
+  // Banks, payments and investing
+  "capitalone.com", "americanexpress.com", "aexp.com", "citi.com", "discover.com", "usbank.com", "pnc.com",
+  "schwab.com", "fidelity.com", "vanguard.com", "robinhood.com", "cash.app", "squareup.com", "stripe.com",
+  "intuit.com", "chime.com", "sofi.com", "wise.com", "revolut.com", "kraken.com", "binance.com",
+  // Shopping, food, travel and tickets
+  "walmart.com", "target.com", "bestbuy.com", "costco.com", "ebay.com", "etsy.com", "shopify.com",
+  "uber.com", "lyft.com", "doordash.com", "grubhub.com", "instacart.com", "airbnb.com", "booking.com",
+  "expedia.com", "delta.com", "united.com", "aa.com", "southwest.com", "ticketmaster.com", "eventbrite.com",
+  // Phone and internet
+  "verizon.com", "att.com", "t-mobile.com", "xfinity.com", "comcast.net",
+]);
 
 export const FREE_MAIL = new Set([
   "gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com", "live.com",
