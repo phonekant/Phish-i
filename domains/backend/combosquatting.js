@@ -45,6 +45,26 @@ function getBrandLabel(registrableDomain) {
     return registrableDomain.split(".")[0];
 }
 
+function splitIntoComboTerms(value) {
+    if (!value) return null;
+
+    const terms = [];
+    let remaining = value;
+
+    while (remaining.length > 0) {
+        const matchingTerm = [...COMBO_TERMS]
+            .filter((term) => remaining.startsWith(term))
+            .sort((a, b) => b.length - a.length)[0];
+
+        if (!matchingTerm) return null;
+
+        terms.push(matchingTerm);
+        remaining = remaining.slice(matchingTerm.length);
+    }
+
+    return terms.length > 0 ? terms : null;
+}
+
 function getAddedTerms(candidateLabel, brandLabel) {
     if (candidateLabel === brandLabel) return null;
 
@@ -68,14 +88,23 @@ function getAddedTerms(candidateLabel, brandLabel) {
         return tokens.slice(0, -1);
     }
 
-    // Recognize joined forms, such as "paypalLogin" (normalized to lowercase).
-    for (const term of COMBO_TERMS) {
-        if (
-            candidateLabel === `${brandLabel}${term}` ||
-            candidateLabel === `${term}${brandLabel}`
-        ) {
-            return [term];
-        }
+    // Joined forms: brand followed by one or more recognized terms.
+    if (candidateLabel.startsWith(brandLabel)) {
+        const remaining = candidateLabel.slice(brandLabel.length);
+        const terms = splitIntoComboTerms(remaining);
+
+        if (terms) return terms;
+    }
+
+    // Joined forms: one or more recognized terms followed by brand.
+    if (candidateLabel.endsWith(brandLabel)) {
+        const remaining = candidateLabel.slice(
+            0,
+            candidateLabel.length - brandLabel.length
+        );
+        const terms = splitIntoComboTerms(remaining);
+
+        if (terms) return terms;
     }
 
     return null;
