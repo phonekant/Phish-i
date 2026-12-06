@@ -266,3 +266,111 @@ for (const { phishingDomain, legitimateDomain } of knownPhishingExamples) {
 test("known phishing list contains the supplied phishing examples", () => {
   assert.deepEqual(KNOWN_PHISHING_DOMAINS, knownPhishingExamples);
 });
+
+const typosquattingExamples = [
+  { phishingDomain: "gooogle.com", legitimateDomain: "google.com" },
+  { phishingDomain: "faceb0ok.com", legitimateDomain: "facebook.com" },
+  { phishingDomain: "microisoft.com", legitimateDomain: "microsoft.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of typosquattingExamples) {
+  test(`${phishingDomain} alerts and lists ${legitimateDomain} as an impersonation target`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.verdict === "likely-impersonation" || result.verdict === "possible-impersonation",
+      `Expected an impersonation alert for ${phishingDomain}, got ${result.verdict}`
+    );
+    assert.ok(
+      result.impersonatedDomains.includes(legitimateDomain),
+      `Expected ${legitimateDomain} in the impersonated domains for ${phishingDomain}; got ${JSON.stringify(result.impersonatedDomains)}`
+    );
+  });
+}
+
+const homographsquattingExamples = [
+  { phishingDomain: "аmazon.com", legitimateDomain: "amazon.com" }, // First letter is Cyrillic U+0430.
+  { phishingDomain: "microsofŧ.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "wnbá.com", legitimateDomain: "wnba.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of homographsquattingExamples) {
+  test(`${phishingDomain} alerts and lists ${legitimateDomain} as an impersonation target`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.verdict === "likely-impersonation" || result.verdict === "possible-impersonation",
+      `Expected an impersonation alert for ${phishingDomain}, got ${result.verdict}`
+    );
+    assert.ok(
+      result.impersonatedDomains.includes(legitimateDomain),
+      `Expected ${legitimateDomain} in the impersonated domains for ${phishingDomain}; got ${JSON.stringify(result.impersonatedDomains)}`
+    );
+  });
+}
+
+const levelsquattingExamples = [
+  {
+    phishingDomain: "safety.microsoft.com.mdmfmztwjj.l6kan7uf04p102xmpq.bid",
+    legitimateDomain: "safety.microsoft.com"
+  },
+  { phishingDomain: "wnba.com.jskldfj3290jfs.com", legitimateDomain: "wnba.com" },
+  { phishingDomain: "paypal.com.secure.login.example.net", legitimateDomain: "paypal.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of levelsquattingExamples) {
+  test(`${phishingDomain} alerts and lists ${legitimateDomain} as an impersonation target`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.verdict === "likely-impersonation" || result.verdict === "possible-impersonation",
+      `Expected an impersonation alert for ${phishingDomain}, got ${result.verdict}`
+    );
+    assert.ok(
+      result.impersonatedDomains.includes(legitimateDomain),
+      `Expected ${legitimateDomain} in the impersonated domains for ${phishingDomain}; got ${JSON.stringify(result.impersonatedDomains)}`
+    );
+  });
+}
+
+const combosquattingExamples = [
+  { phishingDomain: "amazon-support.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "netflix-help.com", legitimateDomain: "netflix.com" },
+  { phishingDomain: "wnba-payments.com", legitimateDomain: "wnba.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of combosquattingExamples) {
+  test(`${phishingDomain} alerts and lists ${legitimateDomain} as an impersonation target`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.verdict === "likely-impersonation" || result.verdict === "possible-impersonation",
+      `Expected an impersonation alert for ${phishingDomain}, got ${result.verdict}`
+    );
+    assert.ok(
+      result.impersonatedDomains.includes(legitimateDomain),
+      `Expected ${legitimateDomain} in the impersonated domains for ${phishingDomain}; got ${JSON.stringify(result.impersonatedDomains)}`
+    );
+  });
+}
+
+const soundsquattingExamples = [
+  { phishingDomain: "4ever21.com", legitimateDomain: "forever21.com" },
+  { phishingDomain: "whetherchannel.com", legitimateDomain: "weatherchannel.com" },
+  { phishingDomain: "guarantybanking.com", legitimateDomain: "guaranteebanking.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of soundsquattingExamples) {
+  test(`${phishingDomain} alerts and lists ${legitimateDomain} as an impersonation target`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.verdict === "likely-impersonation" || result.verdict === "possible-impersonation",
+      `Expected an impersonation alert for ${phishingDomain}, got ${result.verdict}`
+    );
+    assert.ok(
+      result.impersonatedDomains.includes(legitimateDomain),
+      `Expected ${legitimateDomain} in the impersonated domains for ${phishingDomain}; got ${JSON.stringify(result.impersonatedDomains)}`
+    );
+  });
+}
