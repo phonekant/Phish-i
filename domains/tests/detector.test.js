@@ -586,7 +586,7 @@ const combosquattingExamples = [
   { phishingDomain: "netflix-help.com", legitimateDomain: "netflix.com" },
   { phishingDomain: "wnba-payments.com", legitimateDomain: "wnba.com" },
   { phishingDomain: "paypal-support-help-login.gov", legitimateDomain: "paypal.gov" },
-  { phishingDomain: "jpmorgan-help.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "jpmorgan-help.com", legitimateDomain: "jpmorgan.com" },
   { phishingDomain: "paypal-login.com", legitimateDomain: "paypal.com" },
   { phishingDomain: "microsoft-account.com", legitimateDomain: "microsoft.com" },
   { phishingDomain: "apple-security.com", legitimateDomain: "apple.com" },
