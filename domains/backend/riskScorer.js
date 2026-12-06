@@ -3,7 +3,7 @@
  * Scores are heuristic prioritization values, not calibrated probabilities.
  */
 
-export function scoreRisk({ exactMatches = [], fuzzyMatches = [] } = {}) {
+export function scoreRisk({ exactMatches = [], fuzzyMatches = [], combosquattingMatches = [] } = {}) {
     if (exactMatches.length > 0) {
         return {
             riskScore: 95,
@@ -22,6 +22,14 @@ export function scoreRisk({ exactMatches = [], fuzzyMatches = [] } = {}) {
         return {
             riskScore: score,
             riskLevel: score >= 75 ? "high" : "moderate",
+            verdict: "possible-impersonation"
+        };
+    }
+
+    if (combosquattingMatches.length > 0) {
+        return {
+            riskScore: 75,
+            riskLevel: "high",
             verdict: "possible-impersonation"
         };
     }

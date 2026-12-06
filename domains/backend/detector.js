@@ -3,6 +3,7 @@ import { generateSkeletonMap } from "./skeletonMap.js";
 import { buildSkeletonIndex, findHomographMatches } from "./homographsquatting.js";
 import { findTypoMatches } from "./typosquatting.js";
 import { scoreRisk } from "./riskScorer.js";
+import { findCombosquattingMatches } from "./combosquatting.js";
 import { KNOWN_PHISHING_DOMAINS } from "../data/known-phishing-domains.js";
 
 /*
@@ -47,6 +48,7 @@ export async function detectSpoofing(
             riskLevel: "unknown",
             exactMatches: [],
             fuzzyMatches: [],
+            combosquattingMatches: [],
             knownPhishingMatches: [],
             impersonatedDomains: [],
             detectedIssues: [],
@@ -71,6 +73,7 @@ export async function detectSpoofing(
             riskLevel: "very-high",
             exactMatches: [],
             fuzzyMatches: [],
+            combosquattingMatches: [],
             knownPhishingMatches: [knownPhishingMatch],
             impersonatedDomains: [knownPhishingEntry.legitimateDomain],
             detectedIssues: ["Known phishing domain"],
@@ -98,6 +101,7 @@ export async function detectSpoofing(
             riskLevel: "low",
             exactMatches: [],
             fuzzyMatches: [],
+            combosquattingMatches: [],
             knownPhishingMatches: [],
             impersonatedDomains: [],
             detectedIssues: [],
@@ -108,6 +112,11 @@ export async function detectSpoofing(
     const { visitedSkeleton, matches: exactMatches } =
         findHomographMatches(hostname, skeletonIndex);
 
+    const combosquattingMatches = findCombosquattingMatches(
+        hostname,
+        skeletonIndex
+    );
+
     const fuzzyMatches = findTypoMatches(
         visitedSkeleton,
         skeletonIndex,
@@ -115,7 +124,7 @@ export async function detectSpoofing(
         maxMatches
     ).filter((match) => !exactMatches.includes(match.domain));
 
-    const risk = scoreRisk({ exactMatches, fuzzyMatches });
+    const risk = scoreRisk({ exactMatches, fuzzyMatches, combosquattingMatches });
     const detectedIssues = [];
 
     if (exactMatches.length) {
@@ -123,6 +132,9 @@ export async function detectSpoofing(
     }
     if (fuzzyMatches.length) {
         detectedIssues.push("High domain-string similarity");
+    }
+    if (combosquattingMatches.length) {
+        detectedIssues.push("Brand name combined with extra domain terms");
     }
 
     let explanation;
@@ -132,6 +144,9 @@ export async function detectSpoofing(
     } else if (fuzzyMatches.length) {
         explanation =
             "The hostname is highly similar to one or more trusted hostnames. This may indicate a typo-based lookalike, but similarity alone does not establish malicious intent.";
+    } else if (combosquattingMatches.length) {
+        explanation =
+            "The registrable domain combines a trusted brand name with extra terms. This may indicate a combosquatting attempt, but automated matching is not proof of malicious intent.";
     } else {
         explanation =
             "No matching trusted hostname was found using the current UTS #39 and similarity checks. This does not establish that the website is safe.";
@@ -144,11 +159,13 @@ export async function detectSpoofing(
         riskLevel: risk.riskLevel,
         exactMatches,
         fuzzyMatches,
+        combosquattingMatches,
         knownPhishingMatches: [],
         impersonatedDomains: [
             ...new Set([
                 ...exactMatches,
-                ...fuzzyMatches.map((match) => match.domain)
+                ...fuzzyMatches.map((match) => match.domain),
+                ...combosquattingMatches.map((match) => match.domain)
             ])
         ],
         visitedSkeleton,
