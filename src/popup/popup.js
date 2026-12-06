@@ -1,6 +1,8 @@
 import { buildScene } from "./scene.js";
-import { LEVELS, levelOf } from "../scoring/levels.js";
+import { LEVELS } from "../scoring/levels.js";
+import { EMAIL_BY_TAB_KEY, GMAIL_ORIGIN, shownLevel } from "../gmail/badge.js";
 import { getSettings, setSettings } from "../settings.js";
+import { DOMAIN_DETECTION_READY } from "../config.js";
 
 // How each risk level looks. The fish mood and the hook repeat the level for people who do not read the number.
 const LOOK = {
@@ -9,14 +11,10 @@ const LOOK = {
   danger: { tone: "tone-danger", mood: "alarmed", bait: "low", icon: "#i-alert", headline: "This email looks like phishing", colour: "var(--level-red)" },
 };
 
-// Advice for the strongest reason. The first match wins, so the list is in order of importance.
-const ADVICE = [
-  [["doubleExtension", "dangerousAttachment", "macroAttachment", "htmlAttachment"], "Do not open the attachment."],
-  [["credentialRequest"], "Do not enter your password from a link in this email."],
-  [["moneyRequest"], "Before you pay, call or text the person on a number you already know."],
-  [["lookalikeLink", "linkTextMismatch", "lookalikeSender", "displayNameBrandSpoof"], "Do not click its links. Type the website address into the address bar yourself."],
-];
-const GENERAL_ADVICE = "Do not click its links or open attachments until you are sure who sent it.";
+// What each warning sign means and what to do: src/shared/advice.js, shared with the Gmail banner
+// and loaded by popup.html before this module.
+const Advice = globalThis.PhishiAdvice;
+const MAX_SIGNALS = 3;
 
 const send = (type) => chrome.runtime.sendMessage({ type });
 const view = document.getElementById("view");
@@ -31,6 +29,30 @@ function scene(root, { mood, bait, water = false }) {
   }
   element.classList.toggle("water", water);
   buildScene(element);
+}
+
+// One observed sign: what Phish-i noticed, the concrete evidence, why it matters, the next step.
+function signalItem(signal) {
+  const li = document.createElement("li");
+  li.className = "signal";
+  li.innerHTML = `<svg width="18" height="18"><use href="#b-careful"/></svg><span><b class="signal-noticed"></b><span class="signal-evidence"></span><span class="signal-why"></span><span class="signal-next"></span></span>`;
+  // Email fields (in the evidence) are untrusted, so never innerHTML.
+  li.querySelector(".signal-noticed").textContent = signal.noticed;
+  const evidence = li.querySelector(".signal-evidence");
+  if (signal.evidence) evidence.textContent = signal.evidence; else evidence.remove();
+  li.querySelector(".signal-why").textContent = signal.why;
+  li.querySelector(".signal-next").textContent = signal.next;
+  return li;
+}
+
+// The model's part of the verdict, kept apart from the signs Phish-i noticed.
+function modelLine(risk) {
+  const p = document.createElement("p");
+  p.className = "model-line";
+  p.textContent = risk.source === "model"
+    ? `Model score: ${risk.score} out of 100. The Phish-i model compares the whole email with phishing and normal emails it learned from.`
+    : "The email model didn't run, so this score comes only from the signs below.";
+  return p;
 }
 
 function item(icon, text, todo = false) {
@@ -75,8 +97,10 @@ function checks(result) {
 
 function renderEmail(result) {
   const { score } = result.risk;
-  const level = levelOf(score);
-  const look = LOOK[level.name];
+  const level = shownLevel(result.risk); // a rules-only result shows at most "careful"
+  const signals = Advice.signalsOf(result.reasons);
+  // "No warning signs found" only when nothing fired; a low score with a sign is not a phishing warning.
+  const look = level.name === "low" && signals.length ? { ...LOOK.low, headline: "No phishing warning" } : LOOK[level.name];
   const root = clone("email-verdict");
   root.classList.add(look.tone);
   scene(root, look);
@@ -84,30 +108,43 @@ function renderEmail(result) {
   root.querySelector("[data-headline]").textContent = look.headline;
   root.querySelector("[data-name]").textContent = result.from.name ? `“${result.from.name}”` : "";
   root.querySelector("[data-address]").textContent = result.from.address;
-  gauge(root.querySelector(".gauge"), score, level);
-  if (result.risk.source === "rules") {
+  if (result.risk.source === "model") gauge(root.querySelector(".gauge"), score, level);
+  else {
+    // The 30/65 gauge is for the model's score. A rules-only score is on a different scale, so
+    // the gauge and its marker are removed instead of placing that number on it.
+    root.querySelector(".gauge").remove();
     const note = root.querySelector("[data-note]");
     note.hidden = false;
-    note.textContent = "The Phish-i model did not run, so this score uses the email rules only.";
+    note.textContent = "The email model didn't run — this is a rules-only check.";
   }
 
   const list = root.querySelector(".list");
+  root.querySelector("[data-why-label]").textContent = level.name === "low" && !signals.length ? "See what Phish-i checked" : "See why";
+  list.before(modelLine(result.risk));
+  if (signals.length) {
+    const head = document.createElement("p");
+    head.className = "signals-head";
+    head.textContent = "What Phish-i noticed";
+    list.before(head);
+    const shown = signals.slice(0, MAX_SIGNALS);
+    for (const signal of shown) list.append(signalItem(signal));
+    // The banner's one next step (the most harmful action first); listed too if no shown sign has it.
+    const first = Advice.nextStep(signals);
+    if (!shown.some((signal) => signal.next === first)) list.append(item("#i-arrow", first, true));
+  } else {
+    if (level.name === "low") {
+      list.append(item("#i-check", "No warning signs found."));
+      for (const line of checks(result)) list.append(item("#i-check", line));
+    } else {
+      list.append(item("#b-careful", Advice.NO_SIGNALS));
+      list.append(item("#i-arrow", Advice.nextStep([]), true));
+    }
+  }
   if (level.name === "low") {
-    root.querySelector("[data-why-label]").textContent = "See what Phish-i checked";
-    for (const line of checks(result)) list.append(item("#i-check", line));
-    for (const reason of result.reasons) if (reason.category !== "model") list.append(item("#b-careful", reason.title));
     const note = document.createElement("p");
     note.className = "note";
     note.textContent = "Phish-i can miss some phishing. If the email asks for something unusual, check with the sender another way.";
     list.after(note);
-  } else {
-    root.querySelector("[data-why-label]").textContent = "See why";
-    const reasons = result.reasons.filter((r) => r.category !== "model").slice(0, 3);
-    if (!reasons.length) list.append(item("#b-danger", "The wording is like phishing emails that Phish-i has seen."));
-    for (const reason of reasons) list.append(item(reason.weight >= 0.3 ? "#b-danger" : "#b-careful", reason.title));
-    const ids = new Set(result.reasons.map((r) => r.id));
-    const advice = ADVICE.find(([match]) => match.some((id) => ids.has(id)))?.[1] ?? GENERAL_ADVICE;
-    list.append(item("#i-arrow", advice, true));
   }
   [...list.children].forEach((li, i) => li.style.setProperty("--i", i));
   view.replaceChildren(root);
@@ -143,13 +180,15 @@ async function signIn(button) {
   verdict.append(error);
 }
 
-// The email that was opened last in the current tab, from what background.js stored.
-// The popup can read the URL of a Gmail tab because the manifest has host access to mail.google.com.
+// The email open in the current tab, as the worker stored it (src/gmail/module.js). A tab that is
+// not Gmail never shows an email score.
+let shownTabId = null;
 async function currentEmail() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.url?.startsWith("https://mail.google.com/")) return { gmail: false };
-  const { phishiByTab = {}, phishiRecent = [] } = await chrome.storage.session.get(["phishiByTab", "phishiRecent"]);
-  return { gmail: true, result: phishiRecent.find((r) => r.messageId === phishiByTab[tab.id]) };
+  shownTabId = tab?.id ?? null;
+  if (!tab?.url?.startsWith(GMAIL_ORIGIN)) return { gmail: false, email: null };
+  const { [EMAIL_BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(EMAIL_BY_TAB_KEY);
+  return { gmail: true, email: byTab[tab.id] ?? null };
 }
 
 function renderSwitches(settings, signedIn) {
@@ -158,19 +197,35 @@ function renderSwitches(settings, signedIn) {
   for (const button of document.querySelectorAll("[data-setting]")) {
     const key = button.dataset.setting;
     const needsSignIn = key === "email" && !signedIn;
-    // The website and tracker modules are not in this extension yet, so their switches cannot do anything.
-    const soon = button.hasAttribute("data-soon");
+    // The fake website check stays "Coming soon" until Caroline's detector replaces its placeholder.
+    const soon = button.hasAttribute("data-soon") && !(key === "website" && DOMAIN_DETECTION_READY);
     button.setAttribute("aria-checked", String(settings[key] && !needsSignIn && !soon));
     button.disabled = soon || (key !== "enabled" && (!settings.enabled || needsSignIn));
   }
+  document.querySelector("[data-soon-hint]").hidden = DOMAIN_DETECTION_READY;
   document.querySelector("[data-email-hint]").hidden = signedIn;
   document.querySelector("[data-account]").hidden = !signedIn;
 }
 
+// David's tracker blocking (trackers/background.js) is on only while protection and "Block trackers"
+// are both on. TOGGLE_BLOCKING is idempotent, so the popup re-applies it every time it renders.
+async function syncTrackerBlocking(settings) {
+  const enabled = settings.enabled && settings.trackers;
+  const res = await chrome.runtime.sendMessage({ type: "TOGGLE_BLOCKING", enabled }).catch(() => null);
+  if (res?.enabled !== enabled) console.warn("[Phish-i] Tracker blocking did not change:", res);
+}
+
+// Renders can overlap (each storage change starts one); only the newest may draw, so a slower
+// earlier render never puts an old state back on screen.
+let renderGen = 0;
 async function render() {
+  const gen = ++renderGen;
   const [settings, status] = await Promise.all([getSettings(), send("phishi:status")]);
+  if (gen !== renderGen) return;
   const signedIn = !!status?.data?.signedIn;
   renderSwitches(settings, signedIn);
+  await syncTrackerBlocking(settings);
+  if (gen !== renderGen) return;
 
   if (!settings.enabled) {
     return renderMessage({
@@ -193,8 +248,19 @@ async function render() {
       text: "Turn on “Phishing email check” below to check the emails you open.",
     });
   }
-  const { gmail, result } = await currentEmail();
-  if (result) return renderEmail(result);
+  const { gmail, email } = await currentEmail();
+  if (gen !== renderGen) return;
+  if ((email?.state === "result" || email?.state === "unavailable") && email.result?.risk) return renderEmail(email.result);
+  if (email?.state === "pending") {
+    return renderMessage({ mood: "curious", water: true, headline: "Checking this email…", text: "Phish-i is reading the email you opened." });
+  }
+  if (email?.state === "error") {
+    return renderMessage({
+      tone: "tone-caution", mood: "curious", water: true, icon: "#i-caution",
+      headline: "Phish-i couldn't check this email",
+      text: "Something went wrong, so there is no score. Open the email again to retry.",
+    });
+  }
   renderMessage({
     mood: "happy", water: true, headline: gmail ? "Open an email to check it" : "Go to Gmail to check an email",
     text: "Phish-i checks each email when you open it in Gmail.",
@@ -219,9 +285,17 @@ document.addEventListener("toggle", (event) => {
   for (const li of event.target.querySelectorAll(".list li")) { li.style.animation = "none"; li.offsetWidth; li.style.animation = ""; }
 }, true);
 
-// A new result arrives while the popup is open when Gmail finishes scoring the email.
+// The open email changes, or its check finishes, while the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "session" && (changes.phishiByTab || changes.phishiRecent)) render();
+  const change = area === "session" && changes[EMAIL_BY_TAB_KEY];
+  if (!change) return;
+  // Only what the popup shows counts (not the report counter), so an open "See why" isn't
+  // collapsed by a re-render that changes nothing.
+  const entry = (value) => {
+    const e = value?.[shownTabId];
+    return JSON.stringify(e ? [e.state, e.messageId, e.result?.analyzedAt ?? null] : null);
+  };
+  if (entry(change.oldValue) !== entry(change.newValue)) render();
 });
 
 render();

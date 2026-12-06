@@ -1,0 +1,25 @@
+/* Phish-i: fits Maggie's banner (extension/ui/banner/banner.css, loaded first) above a Gmail
+   message instead of fixed at the top of the window, in Phish-i's danger colour (LEVELS). */
+:host { all: initial; display: block; margin: 8px 0 12px; }
+
+#safety-ext-banner {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: auto;
+  z-index: auto;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#safety-ext-banner.severity-high {
+  background-color: #a12521;
+  border-bottom-color: #6e1714;
+}
+
+.safety-ext-score { font-size: 14px; margin: 0 0 8px; opacity: 0.9; }
+.safety-ext-header { font-size: 18px; }
+.safety-ext-reasons { font-size: 14px; }
+.safety-ext-advice { font-size: 14px; }
+.safety-ext-actions { min-width: 0; }
+.safety-ext-btn-dismiss:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

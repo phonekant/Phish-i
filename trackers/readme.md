@@ -16,7 +16,7 @@ All communication between the popup/banners and the background worker uses `chro
 | **`TOGGLE_BLOCKING`** | UI $\rightarrow$ Background | Enable or disable tracker blocking globally | `{ type: "TOGGLE_BLOCKING", enabled: boolean }` | `{ enabled: boolean }` |
 | **`TOGGLE_SITE_PAUSE`** | UI $\rightarrow$ Background | Whitelist/pause blocking on a specific domain | `{ type: "TOGGLE_SITE_PAUSE", hostname: string, paused: boolean }` | `{ hostname: string, paused: boolean }` |
 | **`TRACKERS_UPDATED`** | Background $\rightarrow$ UI | Live broadcast whenever a new tracker is blocked on a tab | *Broadcast event (no request)* | `{ type: "TRACKERS_UPDATED", tabId: number, trackerCount: number }` |
-| **`tab_<tabId>`** | `chrome.storage.session` | Direct session storage key for per-tab tracker list | `chrome.storage.session.get("tab_12")` | `[{ domain, entity, category, explanation }, ...]` |
+| **`trackers_tab_<tabId>`** | `chrome.storage.session` | Direct session storage key for per-tab tracker list (renamed from `tab_<tabId>` in the combined Phish-i extension so it does not collide with the domain checker's `tab_<tabId>`) | `chrome.storage.session.get("trackers_tab_12")` | `[{ domain, entity, category, explanation }, ...]` |
 
 ---
 

@@ -1,62 +1,96 @@
-// Runs on mail.google.com. Watches for an opened email, asks the background worker to score it,
-// and hands the result to the banner UI.
+// Runs on mail.google.com after active-email.js and banner.js. Finds the message elements on
+// screen and tells active-email.js about them; it decides which email is open, asks the worker to
+// check it, and the state it reports is sent to the worker (which sets the toolbar badge and
+// serves the popup). A model score of 65 or more also shows the "Possible phishing" banner above
+// the open message.
 //
-// Interface for Maggie's banner: listen for the DOM event below.
-//   window.addEventListener("phishi:emailResult", (e) => renderBanner(e.detail.result, e.detail.anchor));
-//   e.detail.result = { messageId, score, level, label, reasons[], trust[], from, subject, version }
-//   e.detail.anchor = the Gmail message element to attach the banner to
-// Until the banner exists, results are logged to the console.
+// Nothing from the email (subject, body, links) is logged here.
 
 (() => {
-  const seen = new Set();
+  const { ActiveEmail, bannerFor } = globalThis.PhishiActiveEmail;
+  const { Banner } = globalThis.PhishiBanner;
 
   // Gmail tags each rendered message with its API message ID (hex) in data-legacy-message-id.
   // Fallback: data-message-id="#msg-f:<decimal>" -> same ID in hex.
   // Only message elements carry these attributes; inbox rows carry thread attributes instead.
   function messageIdOf(el) {
     const legacy = el.getAttribute("data-legacy-message-id");
-    if (legacy) return { id: legacy, source: "data-legacy-message-id" };
+    if (legacy) return legacy;
     const m = el.getAttribute("data-message-id")?.match(/msg-f:(\d+)/);
-    return m ? { id: BigInt(m[1]).toString(16), source: "data-message-id (msg-f -> hex)" } : null;
+    return m ? BigInt(m[1]).toString(16) : null;
   }
 
-  function scan() {
+  // Gmail keeps earlier views in the page, hidden, so only messages on screen count.
+  const isVisible = (el) => (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0);
+
+  let elements = new Map(); // message id -> its element on screen (from the last check)
+  function visibleIds() {
+    elements = new Map();
     for (const el of document.querySelectorAll("[data-legacy-message-id], [data-message-id]")) {
-      const found = messageIdOf(el);
-      if (!found || seen.has(found.id)) continue;
-      seen.add(found.id);
-      console.debug(`[Phish-i] detected message ${found.id} via ${found.source}`);
-      analyze(found.id, found.source, el);
+      const id = messageIdOf(el);
+      if (id && !elements.has(id) && isVisible(el)) elements.set(id, el);
     }
+    return [...elements.keys()]; // page order: the newest message of a conversation is last
   }
 
-  async function analyze(messageId, idSource, anchor) {
-    let res;
-    try {
-      res = await chrome.runtime.sendMessage({ type: "phishi:analyzeEmail", messageId, idSource });
-    } catch (err) {
-      seen.delete(messageId); // extension reloaded mid-session; allow retry
-      return;
-    }
-    if (!res?.ok) {
-      seen.delete(messageId);
-      window.dispatchEvent(new CustomEvent("phishi:emailError", {
-        detail: { messageId, error: res?.error, notSignedIn: res?.notSignedIn, anchor },
-      }));
-      if (res?.notSignedIn) console.info("[Phish-i] Sign in from the toolbar popup to scan emails.");
-      else console.warn("[Phish-i] Analysis failed:", res?.error);
-      return;
-    }
-    if (res.data.off) return; // protection is off; the email is checked again after Gmail reloads it
-    window.dispatchEvent(new CustomEvent("phishi:emailResult", { detail: { result: res.data, anchor } }));
-    console.info(`[Phish-i] ${res.data.risk.score}/100 (${res.data.risk.level}) — ${res.data.subject}`, res.data.reasons);
+  // ---------------- Banner ----------------
+  const banner = new Banner({
+    cssUrls: [chrome.runtime.getURL("extension/ui/banner/banner.css"), chrome.runtime.getURL("src/content/banner.css")],
+  });
+  const dismissed = new Set(); // message ids dismissed in this page session
+  let confirmed = null; // the state the worker stored for this tab, for the latest report only
+
+  function syncBanner() {
+    const show = bannerFor({ current: active.current, confirmed, dismissed });
+    const anchor = show && elements.get(show.messageId);
+    if (!anchor || !anchor.isConnected) return banner.remove();
+    banner.show(anchor, show, (messageId) => dismissed.add(messageId));
   }
 
-  // Gmail is a single-page app; watch for messages being rendered.
+  // ---------------- Open email ----------------
+  // One id per loaded page, so the worker can tell a reloaded Gmail from late reports.
+  const pageId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  let seq = 0;
+
+  const active = new ActiveEmail({
+    scan: (messageId) => chrome.runtime.sendMessage({ type: "phishi:analyzeEmail", messageId }),
+    report: ({ state, messageId, epoch }) => {
+      const mine = ++seq;
+      confirmed = null; // a new state: nothing is confirmed until the worker stores it
+      syncBanner(); // so switching emails, the inbox, sign-out and protection off remove it at once
+      chrome.runtime.sendMessage({ type: "phishi:activeEmail", pageId, seq: mine, state, messageId, epoch })
+        .then((res) => {
+          if (mine !== seq || !res?.ok || !res.data?.applied) return; // a newer report, or dropped
+          confirmed = { state: res.data.state, messageId: res.data.messageId };
+          syncBanner();
+        })
+        .catch(() => {}); // the extension was reloaded; this page is no longer connected
+    },
+  });
+
+  const check = () => {
+    active.update({ hash: location.hash, visibleIds: visibleIds() });
+    syncBanner(); // Gmail may have redrawn the message: put the banner back above it
+  };
+
+  // The URL changes first (check now, so the previous email's score clears at once), then Gmail
+  // draws the new view (the observer checks again, at most every 150 ms).
+  window.addEventListener("hashchange", check);
   let pending = null;
   new MutationObserver(() => {
-    clearTimeout(pending);
-    pending = setTimeout(scan, 300);
-  }).observe(document.body, { childList: true, subtree: true });
-  scan();
+    pending ??= setTimeout(() => { pending = null; check(); }, 150);
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+
+  // Protection, the email switch or sign-in changed: check the open email again. A scan that was
+  // already running is ignored, so an old result never comes back.
+  const emailOn = (s) => ({ enabled: true, email: true, ...s });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "local") return;
+    const settings = changes.phishiSettings;
+    const relevant = changes.phishiSignedIn || (settings &&
+      (emailOn(settings.oldValue).enabled !== emailOn(settings.newValue).enabled || emailOn(settings.oldValue).email !== emailOn(settings.newValue).email));
+    if (relevant) active.recheck();
+  });
+
+  check();
 })();

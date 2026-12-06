@@ -9,6 +9,7 @@ The zip is written to dist/phish-i-<version>.zip.
 """
 import fnmatch
 import json
+import re
 import subprocess
 import sys
 import zipfile
@@ -30,6 +31,13 @@ INCLUDE = [
     f"{RELEASE}/features.mjs",
     f"{RELEASE}/runtime.mjs",
     f"{RELEASE}/worker.mjs",
+    "domains/background.js",
+    "domains/backend/*",
+    "domains/data/*",
+    "trackers/background.js",
+    "trackers/rules/*",
+    "trackers/data/*",
+    "extension/ui/banner/banner.css",
 ]
 ## These must never be in the zip, even if a pattern above matches them by mistake.
 NEVER = ["*.pt", "*.py", "*/.DS_Store", ".DS_Store"]
@@ -47,7 +55,39 @@ def selected(path):
     return any(fnmatch.fnmatch(path, pattern) for pattern in INCLUDE)
 
 
+## The dev-only score override in src/config.js must never ship. Fail closed: package only when the
+## file has exactly one assignment to DEV_SCORE_OVERRIDE and it is exactly this line.
+DEV_OVERRIDE_LINE = "export const DEV_SCORE_OVERRIDE = null;"
+
+
+def check_dev_override():
+    config = ROOT / "src" / "config.js"
+    lines = config.read_text().splitlines() if config.exists() else []
+    assignments = [line.strip() for line in lines if re.search(r"\bDEV_SCORE_OVERRIDE\s*=", line)]
+    if assignments != [DEV_OVERRIDE_LINE]:
+        found = "; ".join(assignments) or "no DEV_SCORE_OVERRIDE line"
+        sys.exit(f"DEV_SCORE_OVERRIDE must be null before packaging. Expected exactly one line "
+                 f"'{DEV_OVERRIDE_LINE}' in src/config.js, found: {found}")
+
+
+## The website check is "Coming soon": DOMAIN_DETECTION_READY must stay false, which also keeps the
+## worker from making Tranco lookups. Fail closed, as above.
+DOMAIN_READY_LINE = "export const DOMAIN_DETECTION_READY = false;"
+
+
+def check_domain_ready():
+    config = ROOT / "src" / "config.js"
+    lines = config.read_text().splitlines() if config.exists() else []
+    assignments = [line.strip() for line in lines if re.search(r"\bDOMAIN_DETECTION_READY\s*=", line)]
+    if assignments != [DOMAIN_READY_LINE]:
+        found = "; ".join(assignments) or "no DOMAIN_DETECTION_READY line"
+        sys.exit(f"DOMAIN_DETECTION_READY must be false before packaging. Expected exactly one line "
+                 f"'{DOMAIN_READY_LINE}' in src/config.js, found: {found}")
+
+
 def main():
+    check_dev_override()
+    check_domain_ready()
     files = [path for path in tracked_files() if selected(path)]
     for required in ("manifest.json", f"{RELEASE}/assets/manifest.json", f"{RELEASE}/vendor/onnxruntime-web/ort-wasm-simd-threaded.wasm"):
         if required not in files:
