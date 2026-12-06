@@ -3,7 +3,8 @@
 // different advice. Rule-based: the text is fixed here, nothing is generated.
 //
 // A classic script (no import/export): the popup loads it with <script src>, the content scripts
-// list it in manifest.json, and Node tests require() it. It sets globalThis.PhishiAdvice.
+// list it in manifest.json, and Node tests run it the same way (tests/classic-script.mjs). It sets
+// globalThis.PhishiAdvice.
 // The signal ids are the reason ids from src/scoring/score.js. The model score is not a signal.
 
 (function (root) {
@@ -95,6 +96,5 @@
   }
 
   const api = { SIGNALS, GENERAL, NO_SIGNALS, explain, signalsOf, nextStep };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.PhishiAdvice = api;
+  root.PhishiAdvice = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -33,6 +33,7 @@ INCLUDE = [
     f"{RELEASE}/worker.mjs",
     "domains/background.js",
     "domains/backend/*",
+    "domains/data/*",
     "trackers/background.js",
     "trackers/rules/*",
     "trackers/data/*",

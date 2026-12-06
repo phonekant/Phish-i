@@ -3,6 +3,8 @@
 // mocked chrome API (tests/chrome-mock.mjs: storage.set fires onChanged like Chrome) and checks:
 //   - all three modules load and register their listeners
 //   - each message type has exactly one owner; unknown types and broadcasts are not claimed
+//   - Caroline's domain lookup with a Tranco fixture: an outage stores an error and leaves the Gmail
+//     check working; a successful lookup stores a result
 //   - storage keys: domain results (tab_<id>) and trackers (trackers_tab_<id>) don't collide
 //   - protection off: a tracker request and a navigation store nothing
 //   - email analysis end to end with a synthetic Gmail message (model available / unavailable)
@@ -60,10 +62,23 @@ const gmailMessage = (id) => ({
     body: { data: b64url("Dear customer, verify your account password immediately.") },
   },
 });
+// Tranco fixture (no network): the metadata API returns a download URL, the download a tiny list.
+const TRANCO_API = "https://tranco-list.eu/api/lists/date/latest?subdomains=true";
+const TRANCO_DOWNLOAD = "https://tranco-list.eu/download/FIXTURE/full";
+const TRANCO_LIST = ["1,google.com", "2,example.com", "3,news.example.com", "4,paypal.com"].join("\n");
+let trancoUp = true;
+const json = (data) => ({ ok: true, status: 200, json: async () => data, text: async () => JSON.stringify(data) });
+
 const fetched = [];
 globalThis.fetch = async (url) => {
   url = String(url);
   fetched.push(url);
+  if (url.startsWith("https://tranco-list.eu/")) {
+    if (!trancoUp) throw new TypeError("Failed to fetch"); // what Chrome reports when the host is unreachable
+    if (url === TRANCO_API) return json({ list_id: "FIXTURE", available: true, failed: false, download: TRANCO_DOWNLOAD });
+    if (url === TRANCO_DOWNLOAD) return { ok: true, status: 200, text: async () => TRANCO_LIST };
+    return { ok: false, status: 404, text: async () => "" };
+  }
   if (url.startsWith("https://gmail.googleapis.com/")) {
     const id = url.match(/\/messages\/([^?]+)/)?.[1];
     const data = id ? gmailMessage(decodeURIComponent(id)) : { messages: [] };
@@ -115,10 +130,42 @@ await sleep(100);
 await check("each request type has exactly one owner", () => { for (const t of OWNED) assert.equal(ownership[t], 1, t); });
 await check("broadcasts, offscreen requests and unknown types are not claimed", () => { for (const t of NOT_OWNED) assert.equal(ownership[t], 0, t); });
 
-// ---- Storage keys ----
 const session = chrome.storage.session.data;
 const settings = (s) => chrome.storage.local.set({ phishiSettings: { enabled: true, email: true, website: true, trackers: true, ...s } });
 const navigate = (tabId, url) => Promise.all(listeners["webNavigation.onCommitted"].map((fn) => fn({ frameId: 0, tabId, url })));
+
+// ---- Domain lookup: Tranco outage first (a successful list is kept in memory for 24 hours) ----
+const domainErrors = errors.length;
+trancoUp = false;
+await settings({});
+await navigate(NEWS_TAB, "https://news.example.com/");
+await check("Tranco unreachable: the domain lookup stores an error for the tab, nothing else breaks", () => {
+  assert.equal(session.get(`tab_${NEWS_TAB}`)?.status, "error");
+  assert.ok(fetched.includes(TRANCO_API), "the lookup tried the Tranco API");
+  assert.ok(errors.slice(domainErrors).every((e) => e.startsWith("Domain detection failed")), errors.slice(domainErrors).join(" | "));
+});
+{
+  const gmail = listeners["runtime.onMessage"].find((fn) => fn({ type: "phishi:status" }, { id: "test" }, () => {}) === true);
+  const reply = await new Promise((res) => gmail({ type: "phishi:analyzeEmail", messageId: "after-outage" }, { id: "test", tab: { id: GMAIL_TAB } }, res));
+  await check("...and Gmail still analyzes an email after the failed lookup", () => {
+    assert.equal(reply.ok, true, reply.error);
+    assert.equal(reply.data.risk.source, "model");
+  });
+}
+trancoUp = true;
+fetched.length = 0;
+await navigate(NEWS_TAB, "https://news.example.com/");
+await check("Tranco fixture: a successful lookup stores a complete result (news.example.com is in the list)", () => {
+  const result = session.get(`tab_${NEWS_TAB}`);
+  assert.equal(result?.status, "complete", JSON.stringify(result));
+  assert.deepEqual(fetched.filter((u) => u.startsWith("https://tranco-list.eu/")), [TRANCO_API, TRANCO_DOWNLOAD]);
+});
+await navigate(NEWS_TAB, "https://news.example.com/again");
+await check("Tranco fixture: the next lookup uses the list in memory (no second download)", () => {
+  assert.equal(fetched.filter((u) => u === TRANCO_DOWNLOAD).length, 1);
+});
+
+// ---- Storage keys ----
 const trackerRequest = (tabId, initiator) => listeners["webRequest.onBeforeRequest"][0]({
   tabId, url: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", initiator });
 

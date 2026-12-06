@@ -161,6 +161,5 @@
   }
 
   const api = { routeOf, routeKey, stateFromResponse, bannerFor, DANGER_FROM, ActiveEmail };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.PhishiActiveEmail = api;
+  root.PhishiActiveEmail = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -10,7 +10,7 @@
   "use strict";
 
   // The same advice as the popup (src/shared/advice.js, loaded before this file).
-  const Advice = root.PhishiAdvice || (typeof require === "function" ? require("../shared/advice.js") : null);
+  const Advice = root.PhishiAdvice;
   const adviceFor = (signals) => Advice.nextStep(signals);
 
   const el = (tag, className, text) => {
@@ -81,6 +81,5 @@
   }
 
   const api = { Banner, adviceFor };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.PhishiBanner = api;
+  root.PhishiBanner = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

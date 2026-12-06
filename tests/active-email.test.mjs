@@ -2,11 +2,12 @@
 // so each test decides exactly when every scan finishes.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
+import { loadClassicScript } from "./classic-script.mjs";
 
-const require = createRequire(import.meta.url);
-const { routeOf, ActiveEmail, bannerFor, DANGER_FROM, stateFromResponse } = require("../src/content/active-email.js");
-const { adviceFor } = require("../src/content/banner.js");
+// Same order as manifest.json's content scripts: banner.js reads globalThis.PhishiAdvice.
+loadClassicScript("src/shared/advice.js", "PhishiAdvice");
+const { routeOf, ActiveEmail, bannerFor, DANGER_FROM, stateFromResponse } = loadClassicScript("src/content/active-email.js", "PhishiActiveEmail");
+const { adviceFor } = loadClassicScript("src/content/banner.js", "PhishiBanner");
 const { LEVELS } = await import("../src/scoring/levels.js");
 
 const T1 = "FMfcgzQXJWDsKmVhtRxDqBzzNlbzVwWn";

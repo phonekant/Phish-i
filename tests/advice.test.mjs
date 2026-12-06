@@ -2,10 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { loadClassicScript } from "./classic-script.mjs";
 
-const require = createRequire(import.meta.url);
-const Advice = require("../src/shared/advice.js");
+const Advice = loadClassicScript("src/shared/advice.js", "PhishiAdvice"); // as popup.html loads it
 const { scoreEmail } = await import("../src/scoring/score.js");
 const { levelOf } = await import("../src/scoring/levels.js");
 
