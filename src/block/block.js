@@ -3,7 +3,8 @@ import { ALLOWED_KEY } from "./guard.js";
 import { getRegistrableDomain } from "../../domains/backend/publicSuffix.js";
 
 const $ = (selector) => document.querySelector(selector);
-const blockedURL = new URL(location.href).searchParams.get("url") ?? "";
+const params = new URL(location.href).searchParams;
+const blockedURL = params.get("url") ?? "";
 const scene = $(".scene");
 let hostname = "";
 try { hostname = new URL(blockedURL).hostname; } catch {}
@@ -37,7 +38,8 @@ async function render() {
   const key = `tab_${tab?.id}`;
   const { [key]: result } = await chrome.storage.session.get(key);
   const known = result?.url === blockedURL ? result : null;
-  const real = known?.impersonatedDomains?.[0];
+  // The guard gives the well-known website that this page copies; the result can also list others.
+  const real = params.get("real") || known?.impersonatedDomains?.[0];
 
   $("[data-go]").textContent = `Yes, continue to ${hostname || "this website"}`;
   if (real) {
