@@ -427,6 +427,62 @@ for (const { phishingDomain, legitimateDomain } of combosquattingExamples) {
   });
 }
 
+const nonCombosquattingExamples = [
+  { domain: "amazon.com", trustedDomain: "amazon.com" },
+  { domain: "amazonaws.com", trustedDomain: "amazon.com" },
+  { domain: "amazonsupporter.com", trustedDomain: "amazon.com" },
+  { domain: "amazon.co.uk", trustedDomain: "amazon.com" },
+  { domain: "support.com", trustedDomain: "amazon.com" },
+  { domain: "login.amazon.com", trustedDomain: "amazon.com" },
+  { domain: "support.paypal.com", trustedDomain: "paypal.com" },
+  { domain: "account.microsoft.com", trustedDomain: "microsoft.com" },
+  { domain: "support.apple.com", trustedDomain: "apple.com" },
+  { domain: "help.netflix.com", trustedDomain: "netflix.com" },
+  { domain: "mail.google.com", trustedDomain: "google.com" },
+  { domain: "secure.chase.com", trustedDomain: "chase.com" },
+  { domain: "business.facebook.com", trustedDomain: "facebook.com" },
+  { domain: "notpaypal.com", trustedDomain: "paypal.com" },
+  { domain: "superamazon.com", trustedDomain: "amazon.com" },
+  { domain: "microsofted.com", trustedDomain: "microsoft.com" },
+  { domain: "appletree.com", trustedDomain: "apple.com" },
+  { domain: "netflixer.com", trustedDomain: "netflix.com" },
+  { domain: "googleplex.com", trustedDomain: "google.com" },
+  { domain: "chaseable.com", trustedDomain: "chase.com" },
+  { domain: "facebooking.com", trustedDomain: "facebook.com" },
+  { domain: "www.google.com", trustedDomain: "google.com" },
+  { domain: "accounts.google.com", trustedDomain: "google.com" },
+  { domain: "mail.google.com", trustedDomain: "google.com" },
+  { domain: "drive.google.com", trustedDomain: "google.com" },
+  { domain: "docs.google.com", trustedDomain: "google.com" },
+  { domain: "www.youtube.com", trustedDomain: "youtube.com" },
+  { domain: "music.youtube.com", trustedDomain: "youtube.com" },
+  { domain: "www.facebook.com", trustedDomain: "facebook.com" },
+  { domain: "m.facebook.com", trustedDomain: "facebook.com" },
+  { domain: "business.facebook.com", trustedDomain: "facebook.com" },
+  { domain: "www.amazon.com", trustedDomain: "amazon.com" },
+  { domain: "aws.amazon.com", trustedDomain: "amazon.com" },
+  { domain: "www.microsoft.com", trustedDomain: "microsoft.com" },
+  { domain: "login.microsoftonline.com", trustedDomain: "microsoftonline.com" },
+  { domain: "outlook.office.com", trustedDomain: "office.com" },
+  { domain: "teams.microsoft.com", trustedDomain: "microsoft.com" },
+  { domain: "www.apple.com", trustedDomain: "apple.com" },
+  { domain: "support.apple.com", trustedDomain: "apple.com" },
+  { domain: "developer.apple.com", trustedDomain: "apple.com" },
+  { domain: "www.netflix.com", trustedDomain: "netflix.com" },
+  { domain: "www.linkedin.com", trustedDomain: "linkedin.com" },
+  { domain: "www.reddit.com", trustedDomain: "reddit.com" },
+  { domain: "old.reddit.com", trustedDomain: "reddit.com" },
+  { domain: "en.wikipedia.org", trustedDomain: "wikipedia.org" },
+  { domain: "www.wikipedia.org", trustedDomain: "wikipedia.org" }
+];
+
+for (const { domain, trustedDomain } of nonCombosquattingExamples) {
+  test(`${domain} is not classified as combosquatting against ${trustedDomain}`, async () => {
+    const result = await detect(domain, [trustedDomain]);
+    assert.deepEqual(result.combosquattingMatches, []);
+  });
+}
+
 const soundsquattingExamples = [
   { phishingDomain: "4ever21.com", legitimateDomain: "forever21.com" },
   { phishingDomain: "whetherchannel.com", legitimateDomain: "weatherchannel.com" },
