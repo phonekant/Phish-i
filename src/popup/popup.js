@@ -239,9 +239,10 @@ const showTrackerList = (trackers) => {
   drop.querySelector(".tracker-list").replaceChildren(...trackers.map((t) => {
     const li = document.createElement("li");
     li.className = "tracker-item";
-    li.innerHTML = `<span class="t-main"><b data-entity></b><small data-why></small></span><span class="cat"></span>`;
+    li.innerHTML = `<span class="t-main"><b data-entity></b><small data-why></small><code data-domain></code></span><span class="cat"></span>`;
     li.querySelector("[data-entity]").textContent = t.entity;
-    li.querySelector("[data-why]").textContent = `${t.explanation} (${t.domain})`;
+    li.querySelector("[data-why]").textContent = t.explanation;
+    li.querySelector("[data-domain]").textContent = t.domain;
     li.querySelector(".cat").textContent = t.category;
     return li;
   }));
