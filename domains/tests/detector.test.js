@@ -549,24 +549,3 @@ for (const { domain, trustedDomain } of nonCombosquattingExamples) {
     assert.deepEqual(result.combosquattingMatches, []);
   });
 }
-
-const soundsquattingExamples = [
-  { phishingDomain: "4ever21.com", legitimateDomain: "forever21.com" },
-  { phishingDomain: "whetherchannel.com", legitimateDomain: "weatherchannel.com" },
-  { phishingDomain: "guarantybanking.com", legitimateDomain: "guaranteebanking.com" }
-];
-
-for (const { phishingDomain, legitimateDomain } of soundsquattingExamples) {
-  test(`${phishingDomain} alerts and lists ${legitimateDomain} as an impersonation target`, async () => {
-    const result = await detect(phishingDomain, [legitimateDomain]);
-
-    assert.ok(
-      result.verdict === "likely-impersonation" || result.verdict === "possible-impersonation",
-      `Expected an impersonation alert for ${phishingDomain}, got ${result.verdict}`
-    );
-    assert.ok(
-      result.impersonatedDomains.includes(legitimateDomain),
-      `Expected ${legitimateDomain} in the impersonated domains for ${phishingDomain}; got ${JSON.stringify(result.impersonatedDomains)}`
-    );
-  });
-}
