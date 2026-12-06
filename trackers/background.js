@@ -1,8 +1,8 @@
 let entityMap = {};
- 
+
 // Dynamic rule ID offset for per-site allowlist rules (keeps clear of static rule IDs)
 const ALLOWLIST_RULE_OFFSET = 100000;
- 
+
 async function loadEntityMap() {
   try {
     // Phish-i integration: the combined extension loads from the repo root, where this file is
@@ -14,36 +14,46 @@ async function loadEntityMap() {
     console.error("Failed to load entity_map.json:", err);
   }
 }
- 
+
 loadEntityMap();
- 
+
 // Running total of trackers blocked: kept per tab in session storage as { [tabId]: count }. A tab's
 // count keeps growing as it moves between pages and is dropped when the tab closes, so the total
 // only covers tabs that are still open (and starts at 0 after Chrome restarts). The popup sums it.
-// Updates are chained so two trackers found at once are both counted.
+// Every read-modify-write of the tracker storage runs through one queue, so two trackers found at
+// the same moment can't overwrite each other (that made the total and the page list disagree).
 const TOTALS_KEY = "phishiTrackerTotals";
-let totalQueue = Promise.resolve();
-function updateTotals(change) {
-  totalQueue = totalQueue
-    .then(async () => {
-      const { [TOTALS_KEY]: totals = {} } = await chrome.storage.session.get(TOTALS_KEY);
-      const next = change({ ...totals });
-      if (next) await chrome.storage.session.set({ [TOTALS_KEY]: next });
-    })
-    .catch((err) => console.error("Failed to update tracker total:", err));
-  return totalQueue;
+let queue = Promise.resolve();
+function serial(task) {
+  const run = queue.then(task, task);
+  queue = run.catch((err) => console.error("Tracker storage update failed:", err));
+  return run;
 }
-const addToTotal = (tabId) => updateTotals((totals) => { totals[tabId] = (totals[tabId] ?? 0) + 1; return totals; });
-const dropFromTotal = (tabId) => updateTotals((totals) => {
-  if (!(tabId in totals)) return null;
+const dropFromTotal = (tabId) => serial(async () => {
+  const { [TOTALS_KEY]: totals = {} } = await chrome.storage.session.get(TOTALS_KEY);
+  if (!(tabId in totals)) return;
   delete totals[tabId];
-  return totals;
+  await chrome.storage.session.set({ [TOTALS_KEY]: totals });
 });
+
+// Records one tracker for a tab: the page's list and the running total change together.
+// Returns the page's new tracker count, or null when this tracker was already listed.
+function recordTracker(tabId, match) {
+  return serial(async () => {
+    const key = `trackers_tab_${tabId}`;
+    const { [key]: list = [], [TOTALS_KEY]: totals = {} } = await chrome.storage.session.get([key, TOTALS_KEY]);
+    if (list.some((item) => item.domain === match.domain)) return null;
+    list.push(match);
+    totals[tabId] = (totals[tabId] ?? 0) + 1;
+    await chrome.storage.session.set({ [key]: list, [TOTALS_KEY]: totals });
+    return list.length;
+  });
+}
 chrome.tabs.onRemoved.addListener((tabId) => {
   dropFromTotal(tabId);
-  chrome.storage.session.remove(`trackers_tab_${tabId}`);
+  serial(() => chrome.storage.session.remove(`trackers_tab_${tabId}`));
 });
- 
+
 function lookupTracker(hostname) {
   const parts = hostname.toLowerCase().split(".");
   for (let i = 0; i < parts.length - 1; i++) {
@@ -54,7 +64,7 @@ function lookupTracker(hostname) {
   }
   return null;
 }
- 
+
 function getBaseDomain(urlStr) {
   try {
     const hostname = new URL(urlStr).hostname;
@@ -64,20 +74,20 @@ function getBaseDomain(urlStr) {
     return "";
   }
 }
- 
+
 // Compute UI-ready severity badge ("low" | "medium" | "high") and plain-language summary
 function buildUiReport(tabId, trackers, globalEnabled, sitePaused, hostname) {
   const hasHighRisk = trackers.some(
     (t) => t.category === "Fingerprinting" || t.category === "Cryptomining"
   );
- 
+
   let severity = "low";
   if (hasHighRisk || trackers.length >= 6) {
     severity = "high";
   } else if (trackers.length >= 1) {
     severity = "medium";
   }
- 
+
   let summaryText = "No third-party trackers detected on this page.";
   if (!globalEnabled) {
     summaryText = "Tracker protection is currently turned off.";
@@ -91,7 +101,7 @@ function buildUiReport(tabId, trackers, globalEnabled, sitePaused, hostname) {
         ? `Blocked ${trackers.length} trackers, including ${topEntities} and ${remainder} more.`
         : `Blocked ${trackers.length} tracker${trackers.length > 1 ? "s" : ""} (${topEntities}).`;
   }
- 
+
   return {
     tabId,
     hostname,
@@ -103,7 +113,7 @@ function buildUiReport(tabId, trackers, globalEnabled, sitePaused, hostname) {
     trackers
   };
 }
- 
+
 // Deterministic rule ID from hostname for dynamic allowlisting
 function getRuleIdForHost(hostname) {
   let hash = 0;
@@ -112,14 +122,14 @@ function getRuleIdForHost(hostname) {
   }
   return ALLOWLIST_RULE_OFFSET + Math.abs(hash) + 1;
 }
- 
+
 async function isSitePaused(hostname) {
   if (!hostname) return false;
   const rules = await chrome.declarativeNetRequest.getDynamicRules();
   const targetId = getRuleIdForHost(hostname);
   return rules.some((r) => r.id === targetId);
 }
- 
+
 async function setSitePaused(hostname, pause) {
   const ruleId = getRuleIdForHost(hostname);
   if (pause) {
@@ -143,53 +153,46 @@ async function setSitePaused(hostname, pause) {
     });
   }
 }
- 
+
 // Observe outgoing requests and log third-party trackers per tab
 chrome.webRequest.onBeforeRequest.addListener(
   async (details) => {
     // Phish-i: do nothing while protection or "Block trackers" is off (settings set in the popup).
     const { phishiSettings: settings = {} } = await chrome.storage.local.get("phishiSettings");
     if (settings.enabled === false || settings.trackers === false) return;
- 
+
     if (details.tabId < 0) return;
- 
+
     const initiatorUrl = details.initiator || details.originUrl || details.documentUrl;
     if (!initiatorUrl) return;
- 
+
     const targetBase = getBaseDomain(details.url);
     const pageBase = getBaseDomain(initiatorUrl);
     if (!targetBase || !pageBase || targetBase === pageBase) return;
- 
+
     const targetHost = new URL(details.url).hostname;
     const match = lookupTracker(targetHost);
     if (!match) return;
- 
-    const key = `trackers_tab_${details.tabId}`;
-    const stored = await chrome.storage.session.get(key);
-    const currentList = stored[key] || [];
- 
-    if (!currentList.some((item) => item.domain === match.domain)) {
-      currentList.push(match);
-      await chrome.storage.session.set({ [key]: currentList });
-      addToTotal(details.tabId);
- 
+
+    const pageCount = await recordTracker(details.tabId, match);
+    if (pageCount !== null) {
       // Notify popup if it is currently open
       chrome.runtime.sendMessage({
         type: "TRACKERS_UPDATED",
         tabId: details.tabId,
-        trackerCount: currentList.length
+        trackerCount: pageCount
       }).catch(() => {}); // Ignore error if popup is closed
     }
   },
   { urls: ["<all_urls>"] }
 );
- 
+
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading" && changeInfo.url) {
-    chrome.storage.session.remove(`trackers_tab_${tabId}`);
+    serial(() => chrome.storage.session.remove(`trackers_tab_${tabId}`));
   }
 });
- 
+
 // Unified message API for Maggie's UI & Eddy's Privacy Scorer
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "GET_TAB_TRACKERS") {
@@ -201,25 +204,25 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         chrome.declarativeNetRequest.getEnabledRulesets(),
         isSitePaused(hostname)
       ]);
- 
+
       const trackers = stored[`trackers_tab_${message.tabId}`] || [];
       const globalEnabled = enabledRulesets.includes("tracker_ruleset");
       sendResponse(buildUiReport(message.tabId, trackers, globalEnabled, paused, hostname));
     })();
     return true;
   }
- 
+
   if (message.type === "TOGGLE_BLOCKING") {
     const update = message.enabled
       ? { enableRulesetIds: ["tracker_ruleset"] }
       : { disableRulesetIds: ["tracker_ruleset"] };
- 
+
     chrome.declarativeNetRequest.updateEnabledRulesets(update).then(() => {
       sendResponse({ enabled: message.enabled });
     });
     return true;
   }
- 
+
   if (message.type === "TOGGLE_SITE_PAUSE") {
     setSitePaused(message.hostname, message.paused).then(() => {
       sendResponse({ hostname: message.hostname, paused: message.paused });
