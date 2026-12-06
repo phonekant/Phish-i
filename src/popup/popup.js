@@ -217,17 +217,19 @@ async function syncTrackerBlocking(settings) {
   if (res?.enabled !== enabled) console.warn("[Phish-i] Tracker blocking did not change:", res);
 }
 
-// "Trackers blocked" is a running total across every page (trackers/background.js keeps it in
-// storage.local under TRACKER_TOTAL_KEY). It shows while protection and "Block trackers" are on.
+// "Trackers blocked" is a running total over the tabs that are still open (trackers/background.js
+// keeps { [tabId]: count } in session storage under TRACKER_TOTALS_KEY and drops a tab's count when
+// it closes). The section shows while protection and "Block trackers" are on and the total is above 0.
 // The dropdown under it lists the trackers found on the page open in this tab.
-const TRACKER_TOTAL_KEY = "phishiTrackerTotal";
+const TRACKER_TOTALS_KEY = "phishiTrackerTotals";
+const sumTotals = (totals) => Object.values(totals ?? {}).reduce((sum, n) => sum + n, 0);
 let trackerTabId = null;
 const showTrackerCount = (count) => {
   document.querySelector("[data-tracker-count]").textContent = count.toLocaleString();
 };
 async function readTrackerTotal() {
-  const { [TRACKER_TOTAL_KEY]: total = 0 } = await chrome.storage.local.get(TRACKER_TOTAL_KEY);
-  return total;
+  const { [TRACKER_TOTALS_KEY]: totals = {} } = await chrome.storage.session.get(TRACKER_TOTALS_KEY);
+  return sumTotals(totals);
 }
 
 // The dropdown under "Trackers blocked": which trackers were found on this page. Only the items are
@@ -250,10 +252,10 @@ const showTrackerList = (trackers) => {
 async function renderTrackers(settings) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   trackerTabId = tab?.id ?? null;
-  const on = settings.enabled && settings.trackers;
-  document.querySelector("[data-trackers]").hidden = !on;
-  if (!on) return;
-  showTrackerCount(await readTrackerTotal());
+  const total = settings.enabled && settings.trackers ? await readTrackerTotal() : 0;
+  document.querySelector("[data-trackers]").hidden = total === 0; // nothing blocked in any open tab
+  if (total === 0) return;
+  showTrackerCount(total);
   // The list is for the page in this tab; pages that are not websites (chrome://) have none.
   const website = /^https?:/.test(tab?.url ?? "");
   const report = website
@@ -262,16 +264,14 @@ async function renderTrackers(settings) {
   showTrackerList(report && !report.sitePaused ? report.trackers ?? [] : []);
 }
 
-// The total changes whenever the worker blocks a new tracker, even while the popup is open.
+// The total changes whenever the worker blocks a tracker or a tab with trackers closes, even while
+// the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes[TRACKER_TOTAL_KEY] && !document.querySelector("[data-trackers]").hidden) {
-    showTrackerCount(changes[TRACKER_TOTAL_KEY].newValue ?? 0);
-  }
+  if (area === "session" && changes[TRACKER_TOTALS_KEY]) getSettings().then(renderTrackers);
 });
 // David's module also sends TRACKERS_UPDATED for the tab's own list.
 chrome.runtime.onMessage.addListener((message) => {
-  if (message?.type === "TRACKERS_UPDATED" && message.tabId === trackerTabId &&
-      !document.querySelector("[data-trackers]").hidden) {
+  if (message?.type === "TRACKERS_UPDATED" && message.tabId === trackerTabId) {
     getSettings().then(renderTrackers); // refreshes the list under the total
   }
 });
