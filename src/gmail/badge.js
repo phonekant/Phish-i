@@ -1,5 +1,5 @@
 // The toolbar badge and fish for every tab. This is the only place that decides what they show,
-// so the Gmail email score and David's tracker count never fight over the icon.
+// so the Gmail email score and trackers never touch the icon.
 //
 // Priority for a tab:
 //   1. Protection off                        -> no badge, asleep fish
@@ -8,12 +8,9 @@
 //        rules-only (the model didn't run)   -> "!" (not a number, so it can't be mistaken for a
 //                                               model score), careful colour, at most the wary fish
 //        being checked, or the check failed  -> no badge, happy fish (never the previous email's score)
-//   3. Trackers recorded for this tab        -> David's count, in his colour, happy fish
-//   4. Nothing                               -> no badge, happy fish
+//   3. Nothing                               -> no badge, happy fish
 //
-// David's trackers/background.js still writes the badge itself when it records a tracker. The
-// Gmail module calls refreshBadge() again shortly after his write (see module.js), so the rule
-// above always wins without changing his file.
+// Trackers never put a number on the icon: the running total is shown in the popup only.
 
 import { LEVELS, levelOf } from "../scoring/levels.js";
 import { getSettings } from "../settings.js";
@@ -22,8 +19,6 @@ import { getSettings } from "../settings.js";
 // state: none | pending | result | unavailable | signedOut | off | error (see src/content/active-email.js)
 export const EMAIL_BY_TAB_KEY = "phishiEmailByTab";
 export const RECENT_KEY = "phishiRecent"; // recent email results (see module.js)
-export const TRACKER_BADGE_COLOR = "#D9534F"; // David's badge colour in trackers/background.js
-export const trackersKey = (tabId) => `trackers_tab_${tabId}`;
 export const GMAIL_ORIGIN = "https://mail.google.com/";
 export const RULES_ONLY_BADGE = "!";
 
@@ -65,9 +60,6 @@ export async function badgeFor(tabId) {
   // number that belongs to something else.
   if (email?.state === "pending" || email?.state === "error") return { text: "", color: null, mood: "happy" };
 
-  const key = trackersKey(tabId);
-  const { [key]: trackers = [] } = await chrome.storage.session.get(key);
-  if (settings.trackers && trackers.length) return { text: String(trackers.length), color: TRACKER_BADGE_COLOR, mood: "happy" };
   return { text: "", color: null, mood: "happy" };
 }
 
