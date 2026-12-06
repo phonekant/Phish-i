@@ -7,8 +7,9 @@ import { WEBSITE_BLOCK_READY } from "../config.js";
 // Sites that the user chose to open anyway. They are kept until the browser closes.
 export const ALLOWED_KEY = "phishiAllowedSites";
 
-// The same start as the "danger" level for emails. Known phishing sites score 100 and lookalike
-// letters 95. Similar spelling scores 50 to 89, and only the closest spellings reach 65.
+// The same start as the "danger" level for emails. Known phishing sites score 100, lookalike letters
+// 95, a real name at the start of a different website 80, and a brand name with added words 75.
+// Similar spelling scores 50 to 89, and only the closest spellings reach 65.
 export const BLOCK_FROM = 65;
 
 export function blockPageURL(url) {
@@ -24,8 +25,9 @@ export function initWebsiteGuard() {
       const { [ALLOWED_KEY]: allowed = [] } = await chrome.storage.session.get(ALLOWED_KEY);
       if (allowed.includes(result.hostname)) continue;
       // The check can take some time. Do not move the tab if the user already left that page.
+      // pendingUrl is the address while it still loads; the check starts before the page loads.
       const tab = await chrome.tabs.get(result.tabId).catch(() => null);
-      if (tab?.url !== result.url) continue;
+      if (tab?.url !== result.url && tab?.pendingUrl !== result.url) continue;
       await chrome.tabs.update(result.tabId, { url: blockPageURL(result.url) });
     }
   });
