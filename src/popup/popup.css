@@ -229,6 +229,22 @@ figure { margin: 0; }
 .why summary { display: inline-flex; align-items: center; gap: 0; transition: transform .15s var(--ease-out); min-height: 36px; padding: 6px 0; color: var(--accent); font-size: 14.5px; font-weight: 650; cursor: pointer; list-style: none; }
 .why summary::-webkit-details-marker { display: none; }
 .why summary:active { transform: scale(.95); }
+
+/* "Trackers on this page": same single chevron as "See why" (hide the browser's own triangle). */
+.tracker-details summary { display: inline-flex; align-items: center; gap: 0; min-height: 36px; padding: 6px 0; color: var(--accent); font-size: 14.5px; font-weight: 650; cursor: pointer; list-style: none; }
+.tracker-details summary::-webkit-details-marker { display: none; }
+.tracker-details summary svg { margin-left: -1px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.tracker-details[open] summary svg { transform: rotate(180deg); }
+.tracker-drop { list-style: none; padding: 0 12px; border-top: 1px solid var(--line); }
+.tracker-details summary { margin-left: 36px; } /* lines up with the row label above */
+.tracker-list { list-style: none; margin: 4px 0 12px; padding: 0; max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+.tracker-item { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); animation: arrive .35s var(--ease-out) both; }
+.tracker-item:first-child { border-top: 0; }
+.tracker-item .t-main { display: grid; gap: 2px; min-width: 0; }
+.tracker-item b { font-size: 14px; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+.tracker-item small { font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+.tracker-item code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+.tracker-item .cat { padding: 2px 8px; border-radius: 999px; background: var(--caution-bg); color: var(--caution-ink); font-size: 11.5px; font-weight: 650; white-space: nowrap; }
 /* The caret overshoots a little as it flips, and nudges toward where the list will open on hover */
 .why summary svg { margin-left: -1px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
 .why summary:hover svg { transform: translateY(2px); }
@@ -280,7 +296,7 @@ figure { margin: 0; }
   .fish-pos, .fish-move, .fish .tail, .fish .pec, .hook, .hook .bait-body, .scene .weed, .bubbles i, .marker { animation: none !important; }
   .bubbles { display: none; }
   .list li { animation-name: fade !important; }
-  .why summary, .why summary svg, .why::details-content { transition: none; }
+  .why summary, .why summary svg, .why::details-content, .tracker-details summary svg { transition: none; }
   @keyframes fade { from { opacity: 0; } }
 }
 

@@ -17,6 +17,20 @@ async function loadEntityMap() {
 
 loadEntityMap();
 
+// Running total of trackers blocked across every page (not reset on navigation). The popup reads
+// this key directly. Increments are chained so two trackers found at once are both counted.
+const TOTAL_KEY = "phishiTrackerTotal";
+let totalQueue = Promise.resolve();
+function addToTotal(n = 1) {
+  totalQueue = totalQueue
+    .then(async () => {
+      const { [TOTAL_KEY]: total = 0 } = await chrome.storage.local.get(TOTAL_KEY);
+      await chrome.storage.local.set({ [TOTAL_KEY]: total + n });
+    })
+    .catch((err) => console.error("Failed to update tracker total:", err));
+  return totalQueue;
+}
+
 function lookupTracker(hostname) {
   const parts = hostname.toLowerCase().split(".");
   for (let i = 0; i < parts.length - 1; i++) {
@@ -144,15 +158,7 @@ chrome.webRequest.onBeforeRequest.addListener(
     if (!currentList.some((item) => item.domain === match.domain)) {
       currentList.push(match);
       await chrome.storage.session.set({ [key]: currentList });
-
-      chrome.action.setBadgeText({
-        tabId: details.tabId,
-        text: String(currentList.length)
-      });
-      chrome.action.setBadgeBackgroundColor({
-        tabId: details.tabId,
-        color: "#D9534F"
-      });
+      addToTotal(1);
 
       // Notify popup if it is currently open
       chrome.runtime.sendMessage({
@@ -168,7 +174,6 @@ chrome.webRequest.onBeforeRequest.addListener(
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading" && changeInfo.url) {
     chrome.storage.session.remove(`trackers_tab_${tabId}`);
-    chrome.action.setBadgeText({ tabId, text: "" });
   }
 });
 
