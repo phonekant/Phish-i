@@ -1,0 +1,52 @@
+/* The block page uses the popup styles for colours, the fish scene, lists and buttons.
+   This file has only the full-page layout. */
+html, body { background: var(--bg); }
+body { width: auto; }
+.block { max-width: 1160px; margin: 0 auto; padding: 56px 40px 72px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 72px; align-items: center; min-height: 100vh; font-size: 15px; line-height: 1.45; }
+/* The popup scene is drawn at 336px wide; zoom scales the fish, hook and reef together */
+.stage { zoom: 1.6; justify-self: center; }
+.stage .scene { width: 336px; height: 214px; margin: 0; border-radius: 18px; }
+.stage [data-mood="alarmed"] { --x: 9%; --y: 104px; }
+.stage [data-mood="happy"] { --x: 18%; --y: 96px; }
+.stage .hook { top: -4px; right: 20%; }
+.stage.calm .scene { --tone: var(--water); --tone-bg: var(--water-bg); }
+.stage .hook.leaving { animation: reel .7s cubic-bezier(.5, 0, .75, 0) both; }
+@keyframes reel { to { transform: translateY(-190px); } }
+
+.block h1 { margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.lede { margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
+
+.compare { margin-top: 26px; padding: 6px 20px 14px; border-radius: 14px; background: var(--raised); }
+.addr-row { display: grid; grid-template-columns: 110px 1fr 22px; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.addr-row .tag { font-size: 14px; color: var(--ink-3); font-weight: 600; }
+.domain { font: 600 20px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.domain mark { border-radius: 5px; padding: 0 3px; margin: 0 1px; }
+.addr-row.real mark { background: var(--safe-soft); color: var(--ink); }
+.addr-row.real > svg { color: var(--safe-ink); }
+.addr-row.fake mark { background: var(--danger-soft); color: var(--ink); animation: flag 1.6s ease-in-out .9s 2; }
+.addr-row.fake > svg { color: var(--danger-ink); }
+@keyframes flag { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 45%, transparent); } }
+.hint { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); }
+.hint b { color: var(--ink); font: 700 16px ui-monospace, "SF Mono", Menlo, monospace; }
+
+.block .actions { margin-top: 26px; gap: 12px; }
+.btn-lg { min-height: 54px; padding: 12px 22px; font-size: 16.5px; border-radius: 12px; }
+.link-btn { margin-top: 18px; padding: 6px 0; border: 0; background: none; color: var(--ink-3); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover { color: var(--ink); }
+.confirm { margin-top: 16px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--danger-soft); background: var(--danger-bg); animation: arrive .35s var(--ease-out) both; }
+.confirm p { margin: 0; font-size: 15.5px; }
+.confirm .actions { margin-top: 14px; }
+.btn-danger { background: transparent; border-color: var(--danger); color: var(--danger-ink); }
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+
+.block .why { margin-top: 18px; }
+.block .why summary { font-size: 16px; }
+.block .list li { font-size: 15.5px; }
+
+@media (max-width: 900px) {
+  .block { grid-template-columns: 1fr; gap: 36px; padding-top: 32px; }
+  .stage { zoom: 1.05; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage .hook.leaving, .addr-row.fake mark { animation: none !important; }
+}
