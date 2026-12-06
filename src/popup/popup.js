@@ -193,13 +193,67 @@ async function currentEmail() {
   return { gmail: true, email: byTab[tab.id] ?? null };
 }
 
+// Caroline's website check (domains/background.js) for the page open in the current tab, through
+// her GET_ACTIVE_TAB_RESULT request. null when it doesn't apply: Gmail (the email view comes first),
+// pages that aren't websites, the check is off, or no lookup ran for this page.
+async function currentWebsite(settings) {
+  if (!DOMAIN_DETECTION_READY || !settings.website) return null;
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  shownTabId = tab?.id ?? null;
+  if (!/^https?:/.test(tab?.url ?? "") || tab.url.startsWith(GMAIL_ORIGIN)) return null;
+  const res = await chrome.runtime.sendMessage({ type: "GET_ACTIVE_TAB_RESULT" }).catch(() => null);
+  const result = res?.success && res.tabId === tab.id ? res.result : null;
+  return result && result.verdict !== "not-a-domain" ? result : null;
+}
+
+// The website result as a message card. Every value goes in with textContent (renderMessage).
+function renderWebsite(site) {
+  const host = site.hostname;
+  if (site.status === "analyzing") {
+    return renderMessage({ mood: "curious", water: true, headline: "Checking this website…", text: `Phish-i is comparing ${host} with well-known websites.` });
+  }
+  if (site.status !== "complete") {
+    return renderMessage({
+      tone: "tone-caution", mood: "curious", water: true, icon: "#i-caution",
+      headline: "Phish-i couldn't check this website",
+      text: `Something went wrong, so there is no result for ${host}. Reload the page to try again.`,
+    });
+  }
+  const like = (site.impersonatedDomains ?? []).slice(0, 2).join(" or ") || "a well-known website";
+  const score = `Website risk score: ${site.riskScore} out of 100.`;
+  if (site.verdict === "known-phishing") {
+    return renderMessage({
+      tone: "tone-danger", mood: "alarmed", icon: "#i-alert", headline: "This is a known phishing website",
+      text: `${host} is on Phish-i's list of phishing sites that imitate ${like}. ${score} Do not enter passwords or payment details here.`,
+    });
+  }
+  if (site.verdict === "likely-impersonation" || site.verdict === "possible-impersonation") {
+    const danger = site.riskScore >= 75;
+    return renderMessage({
+      tone: danger ? "tone-danger" : "tone-caution", mood: danger ? "alarmed" : "wary", icon: danger ? "#i-alert" : "#i-caution",
+      headline: danger ? "This website may be fake" : "Be careful with this website",
+      text: `${host} looks like ${like}, but it is a different website. ${score} Type the address of the site you meant yourself.`,
+    });
+  }
+  if (site.verdict === "trusted-domain") {
+    return renderMessage({
+      tone: "tone-safe", mood: "happy", water: true, icon: "#i-ok", headline: "No fake-website signs found",
+      text: `${host} is a well-known website. ${score}`,
+    });
+  }
+  return renderMessage({ // no-match-found
+    mood: "happy", water: true, headline: "No lookalike found",
+    text: `${host} does not look like a well-known website. That alone does not make it safe.`,
+  });
+}
+
 function renderSwitches(settings, signedIn) {
   document.querySelector(".popup").classList.toggle("off", !settings.enabled);
   document.querySelector("[data-master-label]").textContent = settings.enabled ? "Protection is on" : "Protection is off";
   for (const button of document.querySelectorAll("[data-setting]")) {
     const key = button.dataset.setting;
     const needsSignIn = key === "email" && !signedIn;
-    // The fake website check stays "Coming soon" until Caroline's detector replaces its placeholder.
+    // The fake website check shows "Coming soon" while DOMAIN_DETECTION_READY is false.
     const soon = button.hasAttribute("data-soon") && !(key === "website" && DOMAIN_DETECTION_READY);
     button.setAttribute("aria-checked", String(settings[key] && !needsSignIn && !soon));
     button.disabled = soon || (key !== "enabled" && (!settings.enabled || needsSignIn));
@@ -298,6 +352,10 @@ async function render() {
       action: "Wake up Phish-i", onAction: () => setSettings({ enabled: true }).then(render),
     });
   }
+  // A website tab shows its website check (it doesn't need Gmail sign-in).
+  const site = await currentWebsite(settings);
+  if (gen !== renderGen) return;
+  if (site) return renderWebsite(site);
   if (!signedIn) {
     return renderMessage({
       mood: "curious", headline: "Sign in to check your Gmail",
@@ -347,6 +405,11 @@ document.addEventListener("toggle", (event) => {
   if (!event.target.matches?.(".why") || !event.target.open) return;
   for (const li of event.target.querySelectorAll(".list li")) { li.style.animation = "none"; li.offsetWidth; li.style.animation = ""; }
 }, true);
+
+// The website check for this tab finishes (or starts again) while the popup is open.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "session" && shownTabId !== null && changes[`tab_${shownTabId}`]) render();
+});
 
 // The open email changes, or its check finishes, while the popup is open.
 chrome.storage.onChanged.addListener((changes, area) => {
