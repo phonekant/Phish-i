@@ -201,6 +201,19 @@ test("IP addresses are returned as not-a-domain", async () => {
   assert.deepEqual(result.typosquattingMatches, []);
 });
 
+test("a trusted brand label alone in a subdomain is a lower-confidence spoofing signal", async () => {
+  const result = await detect("netflix.attacker.com.br", ["netflix.com"]);
+  assert.equal(result.verdict, "possible-impersonation");
+  assert.equal(result.riskLevel, "moderate");
+  assert.deepEqual(result.levelsquattingMatches, [
+    {
+      domain: "netflix.com",
+      matchType: "levelsquatting: website/brand name in subdomain",
+      registrableDomain: "attacker.com.br"
+    }
+  ]);
+});
+
 const knownPhishingExamples = [
   { phishingDomain: "att-rsshelp.com", legitimateDomain: "att.com" },
   { phishingDomain: "paypal-opladen.be", legitimateDomain: "paypal.com" },
@@ -498,7 +511,6 @@ const levelsquattingExamples = [
   { phishingDomain: "google-account.example.org", legitimateDomain: "google.com" },
   { phishingDomain: "microsoft-support.example.com", legitimateDomain: "microsoft.com" },
   { phishingDomain: "apple-security.example.net", legitimateDomain: "apple.com" },
-  { phishingDomain: "netflix-billing.example.org", legitimateDomain: "netflix.com" },
   { phishingDomain: "login.amazon.example.com", legitimateDomain: "amazon.com" },
   { phishingDomain: "secure.paypal.example.net", legitimateDomain: "paypal.com" },
   { phishingDomain: "account.google.example.org", legitimateDomain: "google.com" },
@@ -537,19 +549,6 @@ for (const { phishingDomain, legitimateDomain } of levelsquattingExamples) {
     );
   });
 }
-
-test("a trusted brand label alone in a subdomain is a lower-confidence spoofing signal", async () => {
-  const result = await detect("netflix.attacker.com.br", ["netflix.com"]);
-  assert.equal(result.verdict, "possible-impersonation");
-  assert.equal(result.riskLevel, "moderate");
-  assert.deepEqual(result.levelsquattingMatches, [
-    {
-      domain: "netflix.com",
-      matchType: "levelsquatting: website/brand name in subdomain",
-      registrableDomain: "attacker.com.br"
-    }
-  ]);
-});
 
 const nonLevelsquattingExamples = [
   { phishingDomain: "login.paypal.com", legitimateDomain: "paypal.com" },
@@ -602,6 +601,7 @@ const combosquattingExamples = [
   { phishingDomain: "jpmorgan-help.com", legitimateDomain: "jpmorgan.com" },
   { phishingDomain: "paypal-login.com", legitimateDomain: "paypal.com" },
   { phishingDomain: "microsoft-account.com", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "netflix-billing.example.org", legitimateDomain: "netflix.com" },
   { phishingDomain: "apple-security.com", legitimateDomain: "apple.com" },
   { phishingDomain: "netflix-billing.com", legitimateDomain: "netflix.com" },
   { phishingDomain: "google-verify.com", legitimateDomain: "google.com" },
@@ -617,6 +617,7 @@ const combosquattingExamples = [
   { phishingDomain: "login-facebook.com", legitimateDomain: "facebook.com" },
   { phishingDomain: "amazonsupport.com", legitimateDomain: "amazon.com" },
   { phishingDomain: "paypallogin.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "helppaypallogin.google.com", legitimateDomain: "paypal.com" },
   { phishingDomain: "microsoftaccount.com", legitimateDomain: "microsoft.com" },
   { phishingDomain: "applesecurity.com", legitimateDomain: "apple.com" },
   { phishingDomain: "netflixbilling.com", legitimateDomain: "netflix.com" },
@@ -635,6 +636,7 @@ const combosquattingExamples = [
   { phishingDomain: "paypal-login.co.uk", legitimateDomain: "paypal.co.uk" },
   { phishingDomain: "microsoft-account.com.br", legitimateDomain: "microsoft.com.br" },
   { phishingDomain: "apple-security.com.br", legitimateDomain: "apple.com.br" },
+  { phishingDomain: "services-jpmorganverify.hihi.com", legitimateDomain: "jpmorgan.com" },
   { phishingDomain: "netflix-billing.co.uk", legitimateDomain: "netflix.co.uk" },
   { phishingDomain: "google-verify.com.br", legitimateDomain: "google.com.br" },
   { phishingDomain: "chase-online.co.uk", legitimateDomain: "chase.co.uk" },
@@ -646,6 +648,14 @@ const combosquattingExamples = [
   { phishingDomain: "netflixpaymentupdate.com", legitimateDomain: "netflix.com" },
   { phishingDomain: "googleaccountrecovery.com", legitimateDomain: "google.com" },
   { phishingDomain: "chaseonlinebanking.com", legitimateDomain: "chase.com" },
+  { phishingDomain: "paypal-security.example.org", legitimateDomain: "paypal.com" },
+  { phishingDomain: "amazon-verification.example.org", legitimateDomain: "amazon.com" },
+  { phishingDomain: "apple-support.example.org", legitimateDomain: "apple.com" },
+  { phishingDomain: "microsoft-login.example.org", legitimateDomain: "microsoft.com" },
+  { phishingDomain: "chase-alerts.example.org", legitimateDomain: "chase.com" },
+  { phishingDomain: "dhl-tracking.example.org", legitimateDomain: "dhl.com" },
+  { phishingDomain: "netflix-payments.example.org", legitimateDomain: "netflix.com" },
+  { phishingDomain: "google-recovery.example.org", legitimateDomain: "google.com" },
   { phishingDomain: "facebookaccountsecurity.com", legitimateDomain: "facebook.com" },
   { phishingDomain: "supportloginpaypal.com", legitimateDomain: "paypal.com" },
   { phishingDomain: "accountverificationamazon.com", legitimateDomain: "amazon.com" },
