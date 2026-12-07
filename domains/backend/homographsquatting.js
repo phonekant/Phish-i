@@ -117,7 +117,7 @@ export function findHomographMatches(hostname, skeletonIndex) {
         (skeletonIndex.get(visitedSkeleton) || [])
             .filter((domain) => domain !== normalizedHostname)
     );
-    const visualLookalikeMatches = new Set();
+    const homographsquattingVisualLookalikeMatches = new Set();
 
     // Apply the custom 0/o equivalence to full hostnames too, without
     // changing visitedSkeleton, which the typo matcher uses.
@@ -126,7 +126,7 @@ export function findHomographMatches(hostname, skeletonIndex) {
         getTrustedLookalikeSkeletonIndex(skeletonIndex).get(lookalikeSkeleton) || []) {
         if (trustedDomain !== normalizedHostname &&
             getSkeleton(trustedDomain) !== visitedSkeleton) {
-            visualLookalikeMatches.add(trustedDomain);
+            homographsquattingVisualLookalikeMatches.add(trustedDomain);
         }
     }
 
@@ -172,7 +172,7 @@ export function findHomographMatches(hostname, skeletonIndex) {
                 if (unicodeLabel !== brandLabel &&
                     trustedDomain !== registrableDomain &&
                     getSkeleton(candidateLabel) !== getSkeleton(brandLabel)) {
-                    visualLookalikeMatches.add(trustedDomain);
+                    homographsquattingVisualLookalikeMatches.add(trustedDomain);
                 }
             }
         }
@@ -181,6 +181,6 @@ export function findHomographMatches(hostname, skeletonIndex) {
     return {
         visitedSkeleton,
         matches: [...matches],
-        visualLookalikeMatches: [...visualLookalikeMatches]
+        homographsquattingVisualLookalikeMatches: [...homographsquattingVisualLookalikeMatches]
     };
 }
