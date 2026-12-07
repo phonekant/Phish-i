@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { installChromeMock } from "./chrome-mock.mjs";
 
 const mock = installChromeMock();
-const { refreshBadge, TRACKER_BADGE_COLOR, EMAIL_BY_TAB_KEY } = await import("../src/gmail/badge.js");
+const { refreshBadge, EMAIL_BY_TAB_KEY } = await import("../src/gmail/badge.js");
 const { LEVELS } = await import("../src/scoring/levels.js");
 
 const GMAIL = 1, NEWS = 2;
@@ -74,13 +74,13 @@ test("email being checked or failed: no number at all (no old score, no tracker 
   }
 });
 
-test("inbox (no open email) on Gmail: tracker count with the happy fish, or nothing", async () => {
+test("inbox (no open email) on Gmail: no badge and the happy fish, also with trackers", async () => {
   await open(GMAIL, "none");
   await refreshBadge(GMAIL);
   assert.equal(mock.badge[GMAIL].text, "");
   await trackers(GMAIL, 2);
   await refreshBadge(GMAIL);
-  assert.equal(mock.badge[GMAIL].text, "2");
+  assert.equal(mock.badge[GMAIL].text, "");
   assert.equal(mock.mood(GMAIL), "happy");
 });
 
@@ -91,11 +91,11 @@ test("a tab that is not Gmail never shows an email score", async () => {
   assert.equal(mock.mood(NEWS), "happy");
 });
 
-test("no open email: David's tracker count with the happy fish", async () => {
+// Trackers never put a number on the icon. The popup shows the total.
+test("no open email: no tracker count on the icon, happy fish", async () => {
   await trackers(NEWS, 3);
   await refreshBadge(NEWS);
-  assert.equal(mock.badge[NEWS].text, "3");
-  assert.equal(mock.badge[NEWS].color, TRACKER_BADGE_COLOR);
+  assert.equal(mock.badge[NEWS].text, "");
   assert.equal(mock.mood(NEWS), "happy");
 });
 
@@ -114,12 +114,12 @@ test("protection off: badge cleared and the fish asleep, even with an email and 
   assert.equal(mock.mood(GMAIL), "asleep");
 });
 
-test("email check off: no email score; tracker count still shows", async () => {
+test("email check off: no email score and no tracker count", async () => {
   await open(GMAIL, "result", 80);
   await trackers(GMAIL, 1);
   await settings({ email: false });
   await refreshBadge(GMAIL);
-  assert.equal(mock.badge[GMAIL].text, "1");
+  assert.equal(mock.badge[GMAIL].text, "");
   assert.equal(mock.mood(GMAIL), "happy");
 });
 
