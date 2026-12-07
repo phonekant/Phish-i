@@ -214,6 +214,20 @@ test("a trusted brand label alone in a subdomain is a lower-confidence spoofing 
   ]);
 });
 
+for (const { domain, label } of [
+  { domain: "google-recovery.example.org", label: "google-recovery" },
+  { domain: "googlerecovery.example.org", label: "googlerecovery" }
+]) {
+  test(`${domain} detects a combo term in its subdomain label`, async () => {
+    const result = await detect(domain, ["google.com"]);
+    assert.ok(result.combosquattingMatches.some((match) =>
+      match.domain === "google.com" &&
+      match.matchedLabel === label &&
+      match.location === "subdomain"
+    ));
+  });
+}
+
 const knownPhishingExamples = [
   { phishingDomain: "att-rsshelp.com", legitimateDomain: "att.com" },
   { phishingDomain: "paypal-opladen.be", legitimateDomain: "paypal.com" },
@@ -656,6 +670,7 @@ const combosquattingExamples = [
   { phishingDomain: "dhl-tracking.example.org", legitimateDomain: "dhl.com" },
   { phishingDomain: "netflix-payments.example.org", legitimateDomain: "netflix.com" },
   { phishingDomain: "google-recovery.example.org", legitimateDomain: "google.com" },
+  { phishingDomain: "googlerecovery.example.org", legitimateDomain: "google.com" },
   { phishingDomain: "facebookaccountsecurity.com", legitimateDomain: "facebook.com" },
   { phishingDomain: "supportloginpaypal.com", legitimateDomain: "paypal.com" },
   { phishingDomain: "accountverificationamazon.com", legitimateDomain: "amazon.com" },
@@ -718,6 +733,7 @@ const nonCombosquattingExamples = [
   { phishingDomain: "appletree.com", legitimateDomain: "apple.com" },
   { phishingDomain: "netflixer.com", legitimateDomain: "netflix.com" },
   { phishingDomain: "googleplex.com", legitimateDomain: "google.com" },
+  { phishingDomain: "google-recoveryish.example.org", legitimateDomain: "google.com" },
   { phishingDomain: "chaseable.com", legitimateDomain: "chase.com" },
   { phishingDomain: "facebooking.com", legitimateDomain: "facebook.com" },
   { phishingDomain: "www.google.com", legitimateDomain: "google.com" },

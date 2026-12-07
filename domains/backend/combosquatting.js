@@ -133,9 +133,9 @@ function getBrandIndex(trustedDomainSource) {
 }
 
 /*
- * Find a trusted brand label combined with extra terms in the visited
- * hostname's registrable label, e.g. amazon-support.com. Brand names appearing
- * only in subdomains are deliberately left to level-squatting detection.
+ * Find a trusted brand label combined with extra terms in either the
+ * registrable label or a subdomain label, e.g. amazon-support.com or
+ * google-recovery.example.org.
  */
 export function findCombosquattingMatches(hostname, trustedDomainSource) {
     const normalizedHostname = normalizeHostname(hostname);
@@ -143,28 +143,40 @@ export function findCombosquattingMatches(hostname, trustedDomainSource) {
     const candidateDomain = getRegistrableDomain(normalizedHostname);
     if (!candidateDomain) return [];
     const candidateLabel = getBrandLabel(candidateDomain);
+    const registrableLabelCount = candidateDomain.split(".").length;
+    const subdomainLabels = normalizedHostname
+        .split(".")
+        .slice(0, -registrableLabelCount);
+    const candidateLabels = [
+        ...subdomainLabels.map((label) => ({ label, location: "subdomain" })),
+        { label: candidateLabel, location: "registrable-domain" }
+    ];
     const matches = [];
     const seen = new Set();
 
-    for (const brandLabel of brandIndex.keys()) {
-        const addedTerms = getAddedTerms(candidateLabel, brandLabel);
-        const legitimateDomains = brandIndex.get(brandLabel);
-        if (!legitimateDomains || !addedTerms?.length) {
-            continue;
-        }
+    for (const { label, location } of candidateLabels) {
+        for (const brandLabel of brandIndex.keys()) {
+            const addedTerms = getAddedTerms(label, brandLabel);
+            const legitimateDomains = brandIndex.get(brandLabel);
+            if (!legitimateDomains || !addedTerms?.length) {
+                continue;
+            }
 
-        for (const legitimateDomain of legitimateDomains) {
-            if (legitimateDomain === candidateDomain) continue;
+            for (const legitimateDomain of legitimateDomains) {
+                if (legitimateDomain === candidateDomain) continue;
 
-            const key = `${legitimateDomain}\u0000${addedTerms.join("-")}`;
-            if (seen.has(key)) continue;
-            seen.add(key);
+                const key = `${legitimateDomain}\u0000${label}\u0000${location}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
 
-            matches.push({
-                domain: legitimateDomain,
-                matchType: "combosquatting",
-                addedTerms
-            });
+                matches.push({
+                    domain: legitimateDomain,
+                    matchType: "combosquatting",
+                    addedTerms,
+                    matchedLabel: label,
+                    location
+                });
+            }
         }
     }
 
