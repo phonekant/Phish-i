@@ -62,10 +62,13 @@ async function render() {
 
   const issues = known?.detectedIssues ?? [];
   if (issues.includes("Known phishing domain")) reason("This address is on a list of known phishing websites.");
-  if (issues.includes("UTS #39 confusable hostname")) reason(`Some letters in the address look the same as in ${real}, but they are different characters.`);
-  if (issues.includes("High domain-string similarity")) reason(`The address is almost the same as ${real}.`);
-  if (issues.includes("Trusted domain embedded in subdomain")) reason(`The address starts with ${real}, but the website that owns it is ${getRegistrableDomain(hostname)}.`);
-  if (issues.includes("Brand name combined with extra domain terms")) reason(`The address adds words to the name ${real}. A different person can own an address like this.`);
+  // Caroline's detector names each issue "<kind>: <detail>" (domains/backend/detector.js).
+  const has = (kind) => issues.some((issue) => issue.startsWith(kind));
+  if (has("Homographsquatting")) reason(`Some letters in the address look the same as in ${real}, but they are different characters.`);
+  if (has("Custom visual lookalike")) reason(`The address uses the number 0 in place of the letter o, so it looks like ${real}.`);
+  if (has("Typosquatting")) reason(`The address is almost the same as ${real}.`);
+  if (has("Levelsquatting")) reason(`The address starts with ${real}, but the website that owns it is ${getRegistrableDomain(hostname)}.`);
+  if (has("Combosquatting")) reason(`The address adds words to the name ${real}. A different person can own an address like this.`);
   if (!issues.length) reason("The Phish-i website check found that this address may be fake.");
   if (real) reason(`To visit ${real}, type it into the address bar yourself.`, "i-arrow", true);
 }
