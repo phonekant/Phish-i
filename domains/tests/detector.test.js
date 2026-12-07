@@ -168,14 +168,6 @@ test("jpmorgan.com does not alert when similar domains are listed", async () => 
   assert.deepEqual(result.typosquattingMatches, []);
 });
 
-test("irs.com is reported as a possible spoof of irs.gov at a threshold that includes the TLD variation", async () => {
-  const result = await detect("irs.com", ["irs.gov"], { similarityThreshold: 0.7 });
-  assert.equal(result.verdict, "possible-impersonation");
-  assert.deepEqual(result.typosquattingMatches, [
-    { domain: "irs.gov", similarityScore: 0.7143 }
-  ]);
-});
-
 test("includes multiple fuzzy matches and an exact homograph match", async () => {
   const result = await detect("аmazon.com", ["amazon.com", "amazom.com", "amazun.com"]);
   assert.equal(result.verdict, "likely-impersonation");

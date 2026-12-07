@@ -69,36 +69,38 @@ export function findHomographMatches(hostname, skeletonIndex) {
             .filter((domain) => domain !== normalizedHostname)
     );
 
-    // Also compare each subdomain label with trusted brand labels. This catches
-    // cases such as раypal.example.net, where the confusable label is only one
-    // part of the full hostname and therefore cannot have the trusted domain's
-    // complete skeleton.
+    // Compare each subdomain label and the registrable-domain label with
+    // trusted brand labels. This catches both раypal.example.net and
+    // раypal.co, where the confusable brand portion does not make the entire
+    // hostname share the trusted domain's complete skeleton.
     const registrableDomain = getRegistrableDomain(normalizedHostname);
     if (registrableDomain) {
         const registrableLabelCount = registrableDomain.split(".").length;
         const subdomainLabels = normalizedHostname
             .split(".")
             .slice(0, -registrableLabelCount);
+        const candidateLabels = [
+            ...subdomainLabels,
+            registrableDomain.split(".")[0]
+        ];
 
-        if (subdomainLabels.length) {
-            const brandSkeletonIndex = getTrustedBrandSkeletonIndex(skeletonIndex);
-            for (const subdomainLabel of subdomainLabels) {
-                let candidateSkeleton;
-                let unicodeLabel;
-                try {
-                    candidateSkeleton = getSkeleton(subdomainLabel);
-                    unicodeLabel = toUnicodeHostname(subdomainLabel).toLowerCase();
-                } catch {
-                    continue;
-                }
+        const brandSkeletonIndex = getTrustedBrandSkeletonIndex(skeletonIndex);
+        for (const candidateLabel of candidateLabels) {
+            let candidateSkeleton;
+            let unicodeLabel;
+            try {
+                candidateSkeleton = getSkeleton(candidateLabel);
+                unicodeLabel = toUnicodeHostname(candidateLabel).toLowerCase();
+            } catch {
+                continue;
+            }
 
-                for (const { registrableDomain: trustedDomain, brandLabel } of
-                    brandSkeletonIndex.get(candidateSkeleton) || []) {
-                    // A literal brand label is handled by levelsquatting, not
-                    // homographsquatting. This category requires confusable text.
-                    if (unicodeLabel !== brandLabel && trustedDomain !== registrableDomain) {
-                        matches.add(trustedDomain);
-                    }
+            for (const { registrableDomain: trustedDomain, brandLabel } of
+                brandSkeletonIndex.get(candidateSkeleton) || []) {
+                // A literal brand label is handled by levelsquatting or TLD
+                // variation, not homographsquatting. This requires confusable text.
+                if (unicodeLabel !== brandLabel && trustedDomain !== registrableDomain) {
+                    matches.add(trustedDomain);
                 }
             }
         }
