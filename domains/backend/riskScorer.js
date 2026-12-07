@@ -4,12 +4,12 @@
  */
 
 export function scoreRisk({
-    exactMatches = [],
-    fuzzyMatches = [],
+    homographsquattingMatches = [],
+    typosquattingMatches = [],
     combosquattingMatches = [],
     levelsquattingMatches = []
 } = {}) {
-    if (exactMatches.length > 0) {
+    if (homographsquattingMatches.length > 0) {
         return {
             riskScore: 95,
             riskLevel: "very-high",
@@ -33,8 +33,8 @@ export function scoreRisk({
         };
     }
 
-    if (fuzzyMatches.length > 0) {
-        const bestSimilarity = fuzzyMatches[0].similarityScore;
+    if (typosquattingMatches.length > 0) {
+        const bestSimilarity = typosquattingMatches[0].similarityScore;
         const score = Math.max(
             50,
             Math.min(89, Math.round(50 + ((bestSimilarity - 0.85) / 0.15) * 39))

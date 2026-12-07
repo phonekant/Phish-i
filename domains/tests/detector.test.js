@@ -11,7 +11,7 @@ async function detect(hostname, trustedDomains, options = {}) {
 test("real lookalike example: paypall.com is similar to paypal.com", async () => {
   const result = await detect("paypall.com", ["paypal.com"]);
   assert.equal(result.verdict, "possible-impersonation");
-  assert.deepEqual(result.fuzzyMatches, [
+  assert.deepEqual(result.typosquattingMatches, [
     { domain: "paypal.com", similarityScore: 0.9167 }
   ]);
 });
@@ -22,21 +22,21 @@ test("compares full domains and subdomains against the trusted list", async () =
 
   const lookalikeSubdomain = await detect("login.amaz0n.com", ["login.amazon.com"]);
   assert.equal(lookalikeSubdomain.verdict, "possible-impersonation");
-  assert.equal(lookalikeSubdomain.fuzzyMatches[0].domain, "login.amazon.com");
+  assert.equal(lookalikeSubdomain.typosquattingMatches[0].domain, "login.amazon.com");
 });
 
 test("supports multiple trusted domains belonging to one website", async () => {
   const trustedDomains = ["wnba.com", "stats.wnba.com"];
   const result = await detect("stats.wnba.com", trustedDomains);
   assert.equal(result.verdict, "trusted-domain");
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("algorithmically generated domains can produce no close matches", async () => {
   const result = await detect("c32DyQG9dyYtuB471Db.com", ["amazon.com", "wnba.com"]);
   assert.equal(result.verdict, "no-match-found");
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("hostname case does not affect equality or matching", async () => {
@@ -45,14 +45,14 @@ test("hostname case does not affect equality or matching", async () => {
   assert.equal(trusted.verdict, "trusted-domain");
 
   const lookalike = await detect("AmAz0N.com", ["amazon.com"]);
-  assert.deepEqual(lookalike.fuzzyMatches.map((match) => match.domain), ["amazon.com"]);
+  assert.deepEqual(lookalike.typosquattingMatches.map((match) => match.domain), ["amazon.com"]);
 });
 
 test("Unicode with no letter-like resemblance does not match a trusted hostname", async () => {
   const result = await detect("⭐.example", ["amazon.com"]);
   assert.equal(result.verdict, "no-match-found");
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("Cyrillic a and Latin a have the same skeleton", async () => {
@@ -60,22 +60,22 @@ test("Cyrillic a and Latin a have the same skeleton", async () => {
   assert.equal(getSkeleton(spoof), getSkeleton("amazon.com"));
   const result = await detect(spoof, ["amazon.com"]);
   assert.equal(result.verdict, "likely-impersonation");
-  assert.deepEqual(result.exactMatches, ["amazon.com"]);
+  assert.deepEqual(result.homographsquattingMatches, ["amazon.com"]);
 });
 
 test("the œ ligature skeleton matches the two letters oe", async () => {
   assert.equal(getSkeleton("cœur.example"), getSkeleton("coeur.example"));
   const result = await detect("cœur.example", ["coeur.example"]);
   assert.equal(result.verdict, "likely-impersonation");
-  assert.deepEqual(result.exactMatches, ["coeur.example"]);
+  assert.deepEqual(result.homographsquattingMatches, ["coeur.example"]);
 });
 
 test("Unicode confusables and an additional spelling change report all evidence", async () => {
   const trustedDomains = ["amazon.com", "amazen.co"];
   const result = await detect("аmazen.com", trustedDomains);
   assert.equal(result.verdict, "possible-impersonation");
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, [
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, [
     { domain: "amazon.com", similarityScore: 0.9167 }
   ]);
 });
@@ -83,8 +83,8 @@ test("Unicode confusables and an additional spelling change report all evidence"
 test("Unicode confusable combined with a digit substitution reports fuzzy evidence", async () => {
   const result = await detect("аmaz0n.com", ["amazon.com"]); // One has Cyrillic a
   assert.equal(result.verdict, "possible-impersonation");
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, [
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, [
     { domain: "amazon.com", similarityScore: 0.9167 }
   ]);
 });
@@ -92,8 +92,8 @@ test("Unicode confusable combined with a digit substitution reports fuzzy eviden
 test("returns the complete accurate list of possible trusted impersonations", async () => {
   const trustedDomains = ["amazon.co.uk", "amazo.co.uk", "amazom.co.us", "amazon.co.us"];
   const result = await detect("amazom.co.uk", trustedDomains);
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, [
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, [
     { domain: "amazom.co.us", similarityScore: 0.9286 },
     { domain: "amazon.co.uk", similarityScore: 0.9286 },
     { domain: "amazo.co.uk", similarityScore: 0.8571 },
@@ -103,12 +103,12 @@ test("returns the complete accurate list of possible trusted impersonations", as
 
 test("reports an empty close-match list when no trusted hostname is similar", async () => {
   const result = await detect("qzxv.example", ["amazon.com", "wnba.com"]);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("an exact skeleton match is reported as a homograph", async () => {
   const result = await detect("аmazon.com", ["amazon.com"]);
-  assert.deepEqual(result.exactMatches, ["amazon.com"]);
+  assert.deepEqual(result.homographsquattingMatches, ["amazon.com"]);
   assert.equal(result.verdict, "likely-impersonation");
 });
 
@@ -116,62 +116,62 @@ test("google.com does not alert when similar domains are listed", async () => {
   const result = await detect("google.com", ["google.com", "goog1e.com", "googel.com"]);
   assert.equal(result.verdict, "trusted-domain");
   assert.equal(result.riskScore, 0);
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("att.com does not alert when similar domains are listed", async () => {
   const result = await detect("att.com", ["att.com", "attx.com", "attt.com"]);
   assert.equal(result.verdict, "trusted-domain");
   assert.equal(result.riskScore, 0);
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("paypal.com does not alert when similar domains are listed", async () => {
   const result = await detect("paypal.com", ["paypal.com", "paypa1.com", "paypall.com"]);
   assert.equal(result.verdict, "trusted-domain");
   assert.equal(result.riskScore, 0);
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("facebook.com does not alert when similar domains are listed", async () => {
   const result = await detect("facebook.com", ["facebook.com", "facebo0k.com", "faceboook.com"]);
   assert.equal(result.verdict, "trusted-domain");
   assert.equal(result.riskScore, 0);
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("irs.gov does not alert when similar domains are listed", async () => {
   const result = await detect("irs.gov", ["irs.gov", "ir5.gov", "irss.gov"]);
   assert.equal(result.verdict, "trusted-domain");
   assert.equal(result.riskScore, 0);
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("verizon.com does not alert when similar domains are listed", async () => {
   const result = await detect("verizon.com", ["verizon.com", "veriz0n.com", "verizonn.com"]);
   assert.equal(result.verdict, "trusted-domain");
   assert.equal(result.riskScore, 0);
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("jpmorgan.com does not alert when similar domains are listed", async () => {
   const result = await detect("jpmorgan.com", ["jpmorgan.com", "jpmorgam.com", "jpmorgann.com"]);
   assert.equal(result.verdict, "trusted-domain");
   assert.equal(result.riskScore, 0);
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("irs.com is reported as a possible spoof of irs.gov at a threshold that includes the TLD variation", async () => {
   const result = await detect("irs.com", ["irs.gov"], { similarityThreshold: 0.7 });
   assert.equal(result.verdict, "possible-impersonation");
-  assert.deepEqual(result.fuzzyMatches, [
+  assert.deepEqual(result.typosquattingMatches, [
     { domain: "irs.gov", similarityScore: 0.7143 }
   ]);
 });
@@ -179,8 +179,8 @@ test("irs.com is reported as a possible spoof of irs.gov at a threshold that inc
 test("includes multiple fuzzy matches and an exact homograph match", async () => {
   const result = await detect("аmazon.com", ["amazon.com", "amazom.com", "amazun.com"]);
   assert.equal(result.verdict, "likely-impersonation");
-  assert.deepEqual(result.exactMatches, ["amazon.com"]);
-  assert.deepEqual(result.fuzzyMatches, [
+  assert.deepEqual(result.homographsquattingMatches, ["amazon.com"]);
+  assert.deepEqual(result.typosquattingMatches, [
     { domain: "amazom.com", similarityScore: 0.9231 },
     { domain: "amazun.com", similarityScore: 0.9167 }
   ]);
@@ -189,16 +189,16 @@ test("includes multiple fuzzy matches and an exact homograph match", async () =>
 test("trusted hostname wins over its own homograph and fuzzy candidates", async () => {
   const result = await detect("amazon.com", ["amazon.com", "аmazon.com", "amazom.com"]);
   assert.equal(result.verdict, "trusted-domain");
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("IP addresses are returned as not-a-domain", async () => {
   const result = await detect("192.0.2.1", ["amazon.com"]);
   assert.equal(result.verdict, "not-a-domain");
   assert.equal(result.hostname, "192.0.2.1");
-  assert.deepEqual(result.exactMatches, []);
-  assert.deepEqual(result.fuzzyMatches, []);
+  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 const knownPhishingExamples = [
@@ -373,7 +373,7 @@ const nonTyposquattingExamples = [
 for (const { phishingDomain, legitimateDomain } of nonTyposquattingExamples) {
   test(`${phishingDomain} is not classified as typosquatting against ${legitimateDomain}`, async () => {
     const result = await detect(phishingDomain, [legitimateDomain]);
-    assert.deepEqual(result.fuzzyMatches, []);
+    assert.deepEqual(result.typosquattingMatches, []);
   });
 }
 
@@ -471,7 +471,7 @@ const nonHomographsquattingExamples = [
 for (const { phishingDomain, legitimateDomain } of nonHomographsquattingExamples) {
   test(`${phishingDomain} is not classified as homographsquatting against ${legitimateDomain}`, async () => {
     const result = await detect(phishingDomain, [legitimateDomain]);
-    assert.deepEqual(result.exactMatches, []);
+    assert.deepEqual(result.homographsquattingMatches, []);
   });
 }
 
