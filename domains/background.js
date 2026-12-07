@@ -15,6 +15,24 @@
 import { detectSpoofing } from "./backend/detector.js";
 // Phish-i: the website check stays off until src/config.js says it is ready.
 import { DOMAIN_DETECTION_READY } from "../src/config.js";
+// Phish-i: reported phishing websites that the lookalike check cannot find.
+import { isListedPhishing, listedResult } from "../src/block/phishing-list.js";
+import { getTrustedDomains } from "./backend/trustedDomains.js";
+import { BLOCK_TOP } from "../src/block/guard.js";
+
+// Phish-i: compare the address only with the most visited websites. With the full list of 1,000,000
+// websites, Chrome restarts the worker after 30 seconds without use, and then the first check took
+// 12 to 14 seconds to build its indexes. In that time the fake page was open. With the top 10,000
+// a check takes about 0.1 seconds. The guard blocks only copies of these websites. An address that
+// is on the full list is a real website, so the detector gets only that address as its trusted list.
+let lists = null;
+async function trustedListFor(hostname) {
+    const { domains, listId } = await getTrustedDomains();
+    if (lists?.listId !== listId || lists.size !== domains.length) {
+        lists = { listId, size: domains.length, all: new Set(domains), top: domains.slice(0, BLOCK_TOP) };
+    }
+    return lists.all.has(hostname) ? [hostname] : lists.top;
+}
 
 
 // 1. CONFIGURATION
@@ -114,7 +132,10 @@ async function checkNavigation(details) {
     try {
 
         // Call the main backend detection function
-        const detectionResult = await detectSpoofing(hostname);
+        // Phish-i: the list is checked first. It is fast, and most phishing pages are not lookalikes.
+        const detectionResult = await isListedPhishing(hostname).catch(() => false)
+            ? listedResult(hostname)
+            : await detectSpoofing(hostname, { trustedDomains: await trustedListFor(hostname) });
 
         // Check that this is still the latest analysis
         const stored = await chrome.storage.session.get(storageKey);
