@@ -24,7 +24,7 @@ const COMBO_TERMS = new Set([
     "waybill", "bonus", "claim", "claims", "coupon", "coupons", "discount", "discounts", "giveaway", 
     "offer", "offers", "prize", "prizes", "reward", "rewards", "redeem", "redemption", "voucher", 
     "vouchers", "official", "website", "homepage", "access", "connect", "connection", "dashboard", 
-    "myaccount", "webmail", "onlinebanking", "alerts", "docs"
+    "myaccount", "webmail", "onlinebanking", "alerts", "docs", "code", "codes", "ads"
 ]);
 
 const ORDERED_TERMS = [...COMBO_TERMS].sort((a, b) => b.length - a.length);
