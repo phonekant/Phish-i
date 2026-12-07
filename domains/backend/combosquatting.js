@@ -1,5 +1,6 @@
-import { normalizeHostname } from "./domainNormalizer.js";
+import { getSkeleton, normalizeHostname, toUnicodeHostname } from "./domainNormalizer.js";
 import { getRegistrableDomain } from "./publicSuffix.js";
+import { damerauLevenshteinDistance } from "./similarity.js";
 
 // Common terms used to make a brand plus extra word when there is no separator.
 const COMBO_TERMS = new Set([
@@ -60,31 +61,69 @@ function splitIntoComboTerms(value) {
     return parseFrom(0);
 }
 
-function getAddedTerms(candidateLabel, brandLabel) {
-    if (candidateLabel === brandLabel) return null;
+function parseTermSide(side) {
+    if (!side) return [];
+    const parts = side.split("-").filter(Boolean);
+    const parsed = parts.map(splitIntoComboTerms);
+    if (parsed.some((terms) => terms === null)) return null;
+    return parsed.flat();
+}
 
-    const parseTermSide = (side) => {
-        if (!side) return [];
-        const parts = side.split("-").filter(Boolean);
-        const parsed = parts.map(splitIntoComboTerms);
-        if (parsed.some((terms) => terms === null)) return null;
-        return parsed.flat();
-    };
+function getBrandAndTermsMatch(candidateLabel, brandLabel) {
+    let unicodeLabel;
+    let trustedSkeleton;
+    try {
+        unicodeLabel = toUnicodeHostname(candidateLabel).toLowerCase();
+        trustedSkeleton = getSkeleton(brandLabel);
+    } catch {
+        return null;
+    }
 
-    // Find the trusted brand anywhere in the label. Every character outside
-    // the brand must be accounted for by one or more recognized combo terms.
-    // This allows forms such as accountsecurityfacebook and
-    // facebookaccountsecurity, as well as terms on both sides of the brand.
-    let position = candidateLabel.indexOf(brandLabel);
-    while (position !== -1) {
-        const before = parseTermSide(candidateLabel.slice(0, position));
-        const after = parseTermSide(candidateLabel.slice(position + brandLabel.length));
+    const labelCharacters = Array.from(unicodeLabel);
+    const trustedLength = Array.from(brandLabel).length;
+    const minCandidateLength = Math.max(1, trustedLength - 1);
+    const maxCandidateLength = trustedLength + 1;
 
-        if (before !== null && after !== null && before.length + after.length > 0) {
-            return [...before, ...after];
+    // Try a brand-sized segment of the label. Everything before and after it
+    // must be composed entirely of recognized combo terms.
+    for (let start = 0; start < labelCharacters.length; start++) {
+        for (let length = minCandidateLength;
+            length <= maxCandidateLength && start + length <= labelCharacters.length;
+            length++) {
+            const candidateBrand = labelCharacters.slice(start, start + length).join("");
+            const termsBefore = parseTermSide(labelCharacters.slice(0, start).join(""));
+            const termsAfter = parseTermSide(labelCharacters.slice(start + length).join(""));
+
+            if (termsBefore === null || termsAfter === null ||
+                termsBefore.length + termsAfter.length === 0) {
+                continue;
+            }
+
+            let candidateSkeleton;
+            try {
+                candidateSkeleton = getSkeleton(candidateBrand);
+            } catch {
+                continue;
+            }
+
+            if (candidateSkeleton === trustedSkeleton) {
+                return {
+                    addedTerms: [...termsBefore, ...termsAfter],
+                    brandMatchType: candidateBrand === brandLabel ? "exact" : "homograph"
+                };
+            }
+
+            // Keep typo-tolerant combo matching conservative. A single edit
+            // is accepted only for longer brands; short brands rely on exact
+            // text or an exact UTS #39 skeleton match.
+            if (trustedLength >= 6 && length >= 6 &&
+                damerauLevenshteinDistance(candidateSkeleton, trustedSkeleton) === 1) {
+                return {
+                    addedTerms: [...termsBefore, ...termsAfter],
+                    brandMatchType: "typo"
+                };
+            }
         }
-
-        position = candidateLabel.indexOf(brandLabel, position + 1);
     }
 
     return null;
@@ -156,11 +195,13 @@ export function findCombosquattingMatches(hostname, trustedDomainSource) {
 
     for (const { label, location } of candidateLabels) {
         for (const brandLabel of brandIndex.keys()) {
-            const addedTerms = getAddedTerms(label, brandLabel);
+            const brandAndTermsMatch = getBrandAndTermsMatch(label, brandLabel);
             const legitimateDomains = brandIndex.get(brandLabel);
-            if (!legitimateDomains || !addedTerms?.length) {
+            if (!legitimateDomains || !brandAndTermsMatch) {
                 continue;
             }
+
+            const { addedTerms, brandMatchType } = brandAndTermsMatch;
 
             for (const legitimateDomain of legitimateDomains) {
                 if (legitimateDomain === candidateDomain) continue;
@@ -173,6 +214,7 @@ export function findCombosquattingMatches(hostname, trustedDomainSource) {
                     domain: legitimateDomain,
                     matchType: "combosquatting",
                     addedTerms,
+                    brandMatchType,
                     matchedLabel: label,
                     location
                 });
