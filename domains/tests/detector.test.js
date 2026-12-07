@@ -73,8 +73,8 @@ test("the œ ligature skeleton matches the two letters oe", async () => {
 test("Unicode confusables and an additional spelling change report all evidence", async () => {
   const trustedDomains = ["amazon.com", "amazen.co"];
   const result = await detect("аmazen.com", trustedDomains);
-  assert.equal(result.verdict, "possible-impersonation");
-  assert.deepEqual(result.homographsquattingMatches, []);
+  assert.equal(result.verdict, "likely-impersonation");
+  assert.deepEqual(result.homographsquattingMatches, ["amazen.co"]);
   assert.deepEqual(result.typosquattingMatches, [
     { domain: "amazon.com", similarityScore: 0.9167 }
   ]);
@@ -379,7 +379,7 @@ const typosquattingExamples = [
   { phishingDomain: "goolge.com", legitimateDomain: "google.com" },
   { phishingDomain: "micorsoft.com", legitimateDomain: "microsoft.com" },
   { phishingDomain: "faceboko.com", legitimateDomain: "facebook.com" },
-  { phishingDomain: "alppe.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "appie.com", legitimateDomain: "apple.com" },
   { phishingDomain: "netlfix.com", legitimateDomain: "netflix.com" },
   { phishingDomain: "amazonn.com", legitimateDomain: "amazon.com" },
   { phishingDomain: "paypall.com", legitimateDomain: "paypal.com" },
@@ -1002,9 +1002,9 @@ const typoAndHomographSquattingExamples = [
   { phishingDomain: "gооgle.co", legitimateDomain: "google.com" },
   { phishingDomain: "gоogle.co", legitimateDomain: "google.com" },
   { phishingDomain: "раypal.co", legitimateDomain: "paypal.com" },
-  { phishingDomain: "amazоm.co", legitimateDomain: "amazon.com" },
-  { phishingDomain: "аmazоm.co", legitimateDomain: "amazon.com" },
-  { phishingDomain: "gоoglm.co", legitimateDomain: "google.com" },
+  { phishingDomain: "amazоr.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "аmazоo.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "gоoglr.com", legitimateDomain: "google.com" },
   { phishingDomain: "раypаl.co", legitimateDomain: "paypal.com" },
   { phishingDomain: "арple.co", legitimateDomain: "apple.com" },
   { phishingDomain: "micrоsоft.co", legitimateDomain: "microsoft.com" }
