@@ -131,6 +131,8 @@ export async function detectSpoofing(
         hostname,
         skeletonIndex
     );
+    const onlySkeletonComboTermMatches = combosquattingMatches.length > 0 &&
+        combosquattingMatches.some((match) => match.termMatchType === "skeleton");
 
     const typosquattingMatches = findTypoMatches(
         visitedSkeleton,
@@ -158,7 +160,9 @@ export async function detectSpoofing(
         detectedIssues.push("Typosquatting: High domain-string similarity");
     }
     if (combosquattingMatches.length) {
-        detectedIssues.push("Combosquatting: Website/brand name combined with extra domain terms");
+        detectedIssues.push(onlySkeletonComboTermMatches
+            ? "Combosquatting: Brand name combined with visually confusable extra domain terms (matching UTS #39 skeletons)"
+            : "Combosquatting: Website/brand name combined with extra domain terms");
     }
     if (levelsquattingMatches.length) {
         detectedIssues.push("Levelsquatting: Trusted domain or website/brand embedded in subdomain");
@@ -176,8 +180,9 @@ export async function detectSpoofing(
         explanation =
             "The hostname is highly similar to one or more trusted hostnames. This may indicate typosquatting, but similarity alone does not establish malicious intent.";
     } else if (combosquattingMatches.length) {
-        explanation =
-            "The registrable domain combines a trusted brand name with extra terms. This may indicate a combosquatting attempt, but automated matching is not proof of malicious intent.";
+        explanation = onlySkeletonComboTermMatches
+            ? "The domain combines a trusted brand name with a term whose UTS #39 skeleton matches a recognized combo term. This is a weaker impersonation signal, yet it still may indicate combosquatting. However, automated matching is not proof of malicious intent."
+            : "The domain combines a trusted brand name with extra terms. This may indicate combosquatting, but automated matching is not proof of malicious intent.";
     } else if (homographsquattingVisualLookalikeMatches.length) {
         explanation =
             "A custom visual-lookalike rule matched ASCII zero to the letter o. This is a strong homographsquatting signal, but is a lower-confidence signal than a UTS #39 skeleton match and is not proof of malicious intent.";

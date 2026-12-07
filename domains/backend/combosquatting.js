@@ -28,6 +28,17 @@ const COMBO_TERMS = new Set([
 ]);
 
 const ORDERED_TERMS = [...COMBO_TERMS].sort((a, b) => b.length - a.length);
+const ORDERED_LITERAL_TERMS = ORDERED_TERMS.map((term) => ({ value: term, term }));
+
+function getComboTermSkeleton(value) {
+    // DNS names are case-insensitive. The bundled UTS #39 table maps ASCII
+    // zero to uppercase O, so fold that skeleton output to lowercase o too.
+    return getSkeleton(value).replaceAll("O", "o");
+}
+
+const ORDERED_SKELETON_TERMS = [...COMBO_TERMS]
+    .map((term) => ({ value: getComboTermSkeleton(term), term }))
+    .sort((a, b) => b.value.length - a.value.length || a.term.localeCompare(b.term));
 
 const brandIndexCache = new WeakMap();
 const brandSkeletonCache = new WeakMap();
@@ -36,19 +47,17 @@ function getBrandLabel(registrableDomain) {
     return registrableDomain.split(".")[0];
 }
 
-function splitIntoComboTerms(value) {
-    if (!value) return null;
-
+function parseWithTerms(value, terms) {
     const memo = new Map();
 
     function parseFrom(offset) {
         if (offset === value.length) return [];
         if (memo.has(offset)) return memo.get(offset);
 
-        for (const term of ORDERED_TERMS) {
-            if (!value.startsWith(term, offset)) continue;
+        for (const { value: termValue, term } of terms) {
+            if (!value.startsWith(termValue, offset)) continue;
 
-            const remainingTerms = parseFrom(offset + term.length);
+            const remainingTerms = parseFrom(offset + termValue.length);
             if (remainingTerms !== null) {
                 const result = [term, ...remainingTerms];
                 memo.set(offset, result);
@@ -63,12 +72,41 @@ function splitIntoComboTerms(value) {
     return parseFrom(0);
 }
 
+function splitIntoComboTerms(value) {
+    if (!value) return null;
+
+    const literalTerms = parseWithTerms(
+        value,
+        ORDERED_LITERAL_TERMS
+    );
+    if (literalTerms !== null) {
+        return { terms: literalTerms, matchType: "literal" };
+    }
+
+    let candidateSkeleton;
+    try {
+        candidateSkeleton = getComboTermSkeleton(value);
+    } catch {
+        return null;
+    }
+
+    const skeletonTerms = parseWithTerms(candidateSkeleton, ORDERED_SKELETON_TERMS);
+    return skeletonTerms === null
+        ? null
+        : { terms: skeletonTerms, matchType: "skeleton" };
+}
+
 function parseTermSide(side) {
-    if (!side) return [];
+    if (!side) return { terms: [], matchType: "literal" };
     const parts = side.split("-").filter(Boolean);
     const parsed = parts.map(splitIntoComboTerms);
     if (parsed.some((terms) => terms === null)) return null;
-    return parsed.flat();
+    return {
+        terms: parsed.flatMap((entry) => entry.terms),
+        matchType: parsed.some((entry) => entry.matchType === "skeleton")
+            ? "skeleton"
+            : "literal"
+    };
 }
 
 /*
@@ -90,7 +128,7 @@ function getLabelSegments(candidateLabel) {
             const termsBefore = parseTermSide(labelCharacters.slice(0, start).join(""));
             const termsAfter = parseTermSide(labelCharacters.slice(start + length).join(""));
             if (termsBefore === null || termsAfter === null ||
-                termsBefore.length + termsAfter.length === 0) {
+                termsBefore.terms.length + termsAfter.terms.length === 0) {
                 continue;
             }
 
@@ -100,7 +138,10 @@ function getLabelSegments(candidateLabel) {
                     candidateBrand,
                     length,
                     skeleton: getSkeleton(candidateBrand),
-                    addedTerms: [...termsBefore, ...termsAfter]
+                    addedTerms: [...termsBefore.terms, ...termsAfter.terms],
+                    termMatchType: termsBefore.matchType === "skeleton" || termsAfter.matchType === "skeleton"
+                        ? "skeleton"
+                        : "literal"
                 });
             } catch {
                 continue;
@@ -117,11 +158,15 @@ function getLabelSegments(candidateLabel) {
  */
 function getBrandAndTermsMatch(segments, brandLabel, trustedSkeleton) {
     const trustedLength = Array.from(brandLabel).length;
-    for (const { candidateBrand, length, skeleton, addedTerms } of segments) {
+    for (const { candidateBrand, length, skeleton, addedTerms, termMatchType } of segments) {
         if (length < Math.max(1, trustedLength - 1) || length > trustedLength + 1) continue;
 
         if (skeleton === trustedSkeleton) {
-            return { addedTerms, brandMatchType: candidateBrand === brandLabel ? "exact" : "homograph" };
+            return {
+                addedTerms,
+                brandMatchType: candidateBrand === brandLabel ? "exact" : "homograph",
+                termMatchType
+            };
         }
 
         // Keep typo-tolerant combo matching conservative. A single edit
@@ -129,7 +174,7 @@ function getBrandAndTermsMatch(segments, brandLabel, trustedSkeleton) {
         // text or an exact UTS #39 skeleton match.
         if (trustedLength >= 6 && length >= 6 &&
             damerauLevenshteinDistance(skeleton, trustedSkeleton) === 1) {
-            return { addedTerms, brandMatchType: "typo" };
+            return { addedTerms, brandMatchType: "typo", termMatchType };
         }
     }
     return null;
@@ -275,7 +320,7 @@ export function findCombosquattingMatches(hostname, trustedDomainSource) {
                 continue;
             }
 
-            const { addedTerms, brandMatchType } = brandAndTermsMatch;
+            const { addedTerms, brandMatchType, termMatchType } = brandAndTermsMatch;
 
             for (const legitimateDomain of legitimateDomains) {
                 if (legitimateDomain === candidateDomain) continue;
@@ -288,6 +333,7 @@ export function findCombosquattingMatches(hostname, trustedDomainSource) {
                     domain: legitimateDomain,
                     matchType: "combosquatting",
                     addedTerms,
+                    termMatchType,
                     brandMatchType,
                     matchedLabel: label,
                     location

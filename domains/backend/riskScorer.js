@@ -49,9 +49,12 @@ export function scoreRisk({
     }
 
     if (combosquattingMatches.length > 0) {
+        const onlySkeletonTermMatches = combosquattingMatches.some(
+            (match) => match.termMatchType === "skeleton"
+        );
         return {
-            riskScore: 75,
-            riskLevel: "high",
+            riskScore: onlySkeletonTermMatches ? 65 : 75,
+            riskLevel: onlySkeletonTermMatches ? "moderate" : "high",
             verdict: "possible-impersonation"
         };
     }
