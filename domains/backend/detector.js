@@ -141,16 +141,16 @@ export async function detectSpoofing(
     const detectedIssues = [];
 
     if (homographsquattingMatches.length) {
-        detectedIssues.push("UTS #39 confusable hostname");
+        detectedIssues.push("Homographsquatting: UTS #39 confusable hostname");
     }
     if (typosquattingMatches.length) {
-        detectedIssues.push("High domain-string similarity");
+        detectedIssues.push("Typosquatting: High domain-string similarity");
     }
     if (combosquattingMatches.length) {
-        detectedIssues.push("Brand name combined with extra domain terms");
+        detectedIssues.push("Combosquatting: Website/brand name combined with extra domain terms");
     }
     if (levelsquattingMatches.length) {
-        detectedIssues.push("Trusted domain embedded in subdomain");
+        detectedIssues.push("Levelsquatting: Trusted domain or website/brand embedded in subdomain");
     }
 
     let explanation;

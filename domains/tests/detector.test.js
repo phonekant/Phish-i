@@ -478,6 +478,7 @@ for (const { phishingDomain, legitimateDomain } of nonHomographsquattingExamples
 const levelsquattingExamples = [
   { phishingDomain: "safety.microsoft.com.mdmfmztwjj.l6kan7uf04p102xmpq.bid", legitimateDomain: "safety.microsoft.com" },
   { phishingDomain: "wnba.com.jskldfj3290jfs.com", legitimateDomain: "wnba.com" },
+  { phishingDomain: "paypal.evil.net", legitimateDomain: "paypal.com" },
   { phishingDomain: "paypal.com.secure.login.example.net", legitimateDomain: "paypal.com" },
   { phishingDomain: "paypal.com.attacker.net", legitimateDomain: "paypal.com" },
   { phishingDomain: "login.paypal.com.evil.org", legitimateDomain: "paypal.com" },
@@ -544,7 +545,7 @@ test("a trusted brand label alone in a subdomain is a lower-confidence spoofing 
   assert.deepEqual(result.levelsquattingMatches, [
     {
       domain: "netflix.com",
-      matchType: "brand-label-subdomain",
+      matchType: "levelsquatting: website/brand name in subdomain",
       registrableDomain: "attacker.com.br"
     }
   ]);
@@ -553,7 +554,6 @@ test("a trusted brand label alone in a subdomain is a lower-confidence spoofing 
 const nonLevelsquattingExamples = [
   { phishingDomain: "login.paypal.com", legitimateDomain: "paypal.com" },
   { phishingDomain: "www.amazon.com", legitimateDomain: "amazon.com" },
-  { phishingDomain: "paypal.evil.net", legitimateDomain: "paypal.com" },
   { phishingDomain: "pay-pal.com.evil.net", legitimateDomain: "paypal.com" },
   { phishingDomain: "aws.amazon.com", legitimateDomain: "amazon.com" },
   { phishingDomain: "www.paypal.com", legitimateDomain: "paypal.com" },
