@@ -981,3 +981,32 @@ test("раypa1.attacker.com is detected as homograph, typo, and level squatting 
     `Expected levelsquatting match for paypal.com; got ${JSON.stringify(result.levelsquattingMatches)}`
   );
 });
+
+const comboTypoLevelAndHomographSquattingExamples = [
+  { phishingDomain: "арnazon-support.attacker.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "раypa1-login.attacker.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "gооgle-recovery.attacker.com", legitimateDomain: "google.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of comboTypoLevelAndHomographSquattingExamples) {
+  test(`${phishingDomain} is detected as combo, typo, level, and homograph squatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.combosquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected combosquatting match for ${legitimateDomain}; got ${JSON.stringify(result.combosquattingMatches)}`
+    );
+    assert.ok(
+      result.typosquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected typosquatting match for ${legitimateDomain}; got ${JSON.stringify(result.typosquattingMatches)}`
+    );
+    assert.ok(
+      result.levelsquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected levelsquatting match for ${legitimateDomain}; got ${JSON.stringify(result.levelsquattingMatches)}`
+    );
+    assert.ok(
+      result.homographsquattingMatches.includes(legitimateDomain),
+      `Expected homographsquatting match for ${legitimateDomain}; got ${JSON.stringify(result.homographsquattingMatches)}`
+    );
+  });
+}
