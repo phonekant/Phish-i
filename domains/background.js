@@ -50,7 +50,10 @@ function extractHostname(url) {
 // 2. MONITOR WEBSITE NAVIGATION
 // This detects when a user visits a new website.
 
-chrome.webNavigation.onCommitted.addListener(async (details) => {
+// Phish-i: the check starts before the page loads (onBeforeNavigate), so the block page can stop a
+// fake website early. onCommitted runs it again for the final address after a server redirect, for
+// example from a short link. While a check of the same address in the same tab runs, it is not started again.
+async function checkNavigation(details) {
 
     // Phish-i: do nothing while the website check is "Coming soon" (no lookup, no Tranco request,
     // nothing stored), or while protection or "Fake website check" is off (set in the popup).
@@ -78,10 +81,14 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
     // Extract the website's hostname
     const hostname = extractHostname(url);
 
+    const storageKey = getStorageKey(tabId);
+    const { [storageKey]: previous } = await chrome.storage.session.get(storageKey);
+    if (previous?.url === url && previous.status === "analyzing" && Date.now() - previous.updatedAt < 10000) {
+        return;
+    }
+
     // Generate an ID to distinguish overlapping analyses
     const requestId = crypto.randomUUID();
-
-    const storageKey = getStorageKey(tabId);
 
     console.log("Analyzing website:", hostname);
 
@@ -161,7 +168,10 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
             }
         });
     }
-});
+}
+
+chrome.webNavigation.onBeforeNavigate.addListener(checkNavigation);
+chrome.webNavigation.onCommitted.addListener(checkNavigation);
 
 
 // 6. HANDLE FRONTEND REQUESTS

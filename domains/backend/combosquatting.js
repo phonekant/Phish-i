@@ -27,7 +27,10 @@ const COMBO_TERMS = new Set([
     "myaccount", "webmail", "onlinebanking", "alerts"
 ]);
 
+const ORDERED_TERMS = [...COMBO_TERMS].sort((a, b) => b.length - a.length);
+
 const brandIndexCache = new WeakMap();
+const brandSkeletonCache = new WeakMap();
 
 function getBrandLabel(registrableDomain) {
     return registrableDomain.split(".")[0];
@@ -36,14 +39,13 @@ function getBrandLabel(registrableDomain) {
 function splitIntoComboTerms(value) {
     if (!value) return null;
 
-    const orderedTerms = [...COMBO_TERMS].sort((a, b) => b.length - a.length);
     const memo = new Map();
 
     function parseFrom(offset) {
         if (offset === value.length) return [];
         if (memo.has(offset)) return memo.get(offset);
 
-        for (const term of orderedTerms) {
+        for (const term of ORDERED_TERMS) {
             if (!value.startsWith(term, offset)) continue;
 
             const remainingTerms = parseFrom(offset + term.length);
@@ -69,64 +71,132 @@ function parseTermSide(side) {
     return parsed.flat();
 }
 
-function getBrandAndTermsMatch(candidateLabel, brandLabel) {
-    let unicodeLabel;
-    let trustedSkeleton;
+/*
+ * The brand-sized segments of a label: each part of the label where everything
+ * before and after it is made of recognized combo terms (at least one term).
+ * In the order that the matcher tries them: by start, then by length.
+ */
+function getLabelSegments(candidateLabel) {
+    let labelCharacters;
     try {
-        unicodeLabel = toUnicodeHostname(candidateLabel).toLowerCase();
-        trustedSkeleton = getSkeleton(brandLabel);
+        labelCharacters = Array.from(toUnicodeHostname(candidateLabel).toLowerCase());
     } catch {
-        return null;
+        return [];
     }
 
-    const labelCharacters = Array.from(unicodeLabel);
-    const trustedLength = Array.from(brandLabel).length;
-    const minCandidateLength = Math.max(1, trustedLength - 1);
-    const maxCandidateLength = trustedLength + 1;
-
-    // Try a brand-sized segment of the label. Everything before and after it
-    // must be composed entirely of recognized combo terms.
+    const segments = [];
     for (let start = 0; start < labelCharacters.length; start++) {
-        for (let length = minCandidateLength;
-            length <= maxCandidateLength && start + length <= labelCharacters.length;
-            length++) {
-            const candidateBrand = labelCharacters.slice(start, start + length).join("");
+        for (let length = 1; start + length <= labelCharacters.length; length++) {
             const termsBefore = parseTermSide(labelCharacters.slice(0, start).join(""));
             const termsAfter = parseTermSide(labelCharacters.slice(start + length).join(""));
-
             if (termsBefore === null || termsAfter === null ||
                 termsBefore.length + termsAfter.length === 0) {
                 continue;
             }
 
-            let candidateSkeleton;
+            const candidateBrand = labelCharacters.slice(start, start + length).join("");
             try {
-                candidateSkeleton = getSkeleton(candidateBrand);
+                segments.push({
+                    candidateBrand,
+                    length,
+                    skeleton: getSkeleton(candidateBrand),
+                    addedTerms: [...termsBefore, ...termsAfter]
+                });
             } catch {
                 continue;
             }
-
-            if (candidateSkeleton === trustedSkeleton) {
-                return {
-                    addedTerms: [...termsBefore, ...termsAfter],
-                    brandMatchType: candidateBrand === brandLabel ? "exact" : "homograph"
-                };
-            }
-
-            // Keep typo-tolerant combo matching conservative. A single edit
-            // is accepted only for longer brands; short brands rely on exact
-            // text or an exact UTS #39 skeleton match.
-            if (trustedLength >= 6 && length >= 6 &&
-                damerauLevenshteinDistance(candidateSkeleton, trustedSkeleton) === 1) {
-                return {
-                    addedTerms: [...termsBefore, ...termsAfter],
-                    brandMatchType: "typo"
-                };
-            }
         }
     }
+    return segments;
+}
 
+/*
+ * The first segment that matches the brand: the same skeleton, or (for brands
+ * of 6 or more characters) a skeleton one edit away. The segment length must be
+ * within one character of the brand length.
+ */
+function getBrandAndTermsMatch(segments, brandLabel, trustedSkeleton) {
+    const trustedLength = Array.from(brandLabel).length;
+    for (const { candidateBrand, length, skeleton, addedTerms } of segments) {
+        if (length < Math.max(1, trustedLength - 1) || length > trustedLength + 1) continue;
+
+        if (skeleton === trustedSkeleton) {
+            return { addedTerms, brandMatchType: candidateBrand === brandLabel ? "exact" : "homograph" };
+        }
+
+        // Keep typo-tolerant combo matching conservative. A single edit
+        // is accepted only for longer brands; short brands rely on exact
+        // text or an exact UTS #39 skeleton match.
+        if (trustedLength >= 6 && length >= 6 &&
+            damerauLevenshteinDistance(skeleton, trustedSkeleton) === 1) {
+            return { addedTerms, brandMatchType: "typo" };
+        }
+    }
     return null;
+}
+
+/*
+ * Brand labels by skeleton, so a segment finds its brands with a lookup and
+ * not with a loop over all brands. The alphabet is for the one-edit search.
+ */
+function getBrandSkeletonIndex(brandIndex) {
+    let data = brandSkeletonCache.get(brandIndex);
+    if (data) return data;
+
+    const bySkeleton = new Map();
+    const skeletonOf = new Map();
+    const alphabet = new Set();
+    for (const brandLabel of brandIndex.keys()) {
+        let trustedSkeleton;
+        try {
+            trustedSkeleton = getSkeleton(brandLabel);
+        } catch {
+            continue;
+        }
+        skeletonOf.set(brandLabel, trustedSkeleton);
+        const brands = bySkeleton.get(trustedSkeleton) || [];
+        brands.push(brandLabel);
+        bySkeleton.set(trustedSkeleton, brands);
+        for (const character of trustedSkeleton) alphabet.add(character);
+    }
+
+    data = { bySkeleton, skeletonOf, alphabet: [...alphabet] };
+    brandSkeletonCache.set(brandIndex, data);
+    return data;
+}
+
+// Each string one edit (Damerau-Levenshtein) away from the skeleton.
+function oneEditAway(skeleton, alphabet) {
+    const characters = Array.from(skeleton);
+    const out = new Set();
+    for (let i = 0; i <= characters.length; i++) {
+        const before = characters.slice(0, i).join("");
+        const after = characters.slice(i).join("");
+        const rest = characters.slice(i + 1).join("");
+        for (const character of alphabet) out.add(before + character + after);
+        if (i < characters.length) {
+            out.add(before + rest);
+            for (const character of alphabet) out.add(before + character + rest);
+        }
+        if (i + 1 < characters.length) {
+            out.add(before + characters[i + 1] + characters[i] + characters.slice(i + 2).join(""));
+        }
+    }
+    return out;
+}
+
+// The brands that a segment can match: the same skeleton or one edit away.
+function getCandidateBrands(segments, skeletonData) {
+    const { bySkeleton, alphabet } = skeletonData;
+    const brands = new Set();
+    for (const { skeleton, length } of segments) {
+        for (const brandLabel of bySkeleton.get(skeleton) || []) brands.add(brandLabel);
+        if (length < 6) continue;
+        for (const nearSkeleton of oneEditAway(skeleton, alphabet)) {
+            for (const brandLabel of bySkeleton.get(nearSkeleton) || []) brands.add(brandLabel);
+        }
+    }
+    return brands;
 }
 
 function buildBrandIndex(trustedDomains) {
@@ -194,8 +264,12 @@ export function findCombosquattingMatches(hostname, trustedDomainSource) {
     const seen = new Set();
 
     for (const { label, location } of candidateLabels) {
-        for (const brandLabel of brandIndex.keys()) {
-            const brandAndTermsMatch = getBrandAndTermsMatch(label, brandLabel);
+        const segments = getLabelSegments(label);
+        const skeletonData = getBrandSkeletonIndex(brandIndex);
+        for (const brandLabel of getCandidateBrands(segments, skeletonData)) {
+            const brandAndTermsMatch = getBrandAndTermsMatch(
+                segments, brandLabel, skeletonData.skeletonOf.get(brandLabel)
+            );
             const legitimateDomains = brandIndex.get(brandLabel);
             if (!legitimateDomains || !brandAndTermsMatch) {
                 continue;
