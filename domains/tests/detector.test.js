@@ -228,6 +228,69 @@ for (const { domain, label } of [
   });
 }
 
+// Black-box behavior checks: these assert externally visible outcomes without
+// depending on the detector's internal matching implementation.
+test("black-box: normalizes a URL, hostname case, and trailing root dot", async () => {
+  const result = await detect("HTTPS://AMAZON.COM./account", ["amazon.com"]);
+  assert.equal(result.verdict, "trusted-domain");
+  assert.deepEqual(result.impersonatedDomains, []);
+});
+
+test("black-box: an exact known phishing hostname reports its legitimate target", async () => {
+  const result = await detect("ATT-RSSHELP.COM.", ["att.com"]);
+  assert.equal(result.verdict, "known-phishing");
+  assert.deepEqual(result.impersonatedDomains, ["att.com"]);
+});
+
+test("black-box: a domain embedded before an unrelated registrable domain is flagged", async () => {
+  const result = await detect("paypal.com.attacker.net", ["paypal.com"]);
+  assert.ok(result.impersonatedDomains.includes("paypal.com"));
+  assert.notEqual(result.verdict, "no-match-found");
+});
+
+test("black-box: a brand plus a support term is flagged as an impersonation", async () => {
+  const result = await detect("amazon-support.com", ["amazon.com"]);
+  assert.ok(result.impersonatedDomains.includes("amazon.com"));
+  assert.notEqual(result.verdict, "no-match-found");
+});
+
+test("black-box: a Unicode confusable is reported against its Latin hostname", async () => {
+  const result = await detect("аmazon.com", ["amazon.com"]); // First letter is Cyrillic U+0430.
+  assert.ok(result.impersonatedDomains.includes("amazon.com"));
+  assert.ok(["likely-impersonation", "possible-impersonation"].includes(result.verdict));
+});
+
+test("black-box: a typo lookalike is reported against its legitimate hostname", async () => {
+  const result = await detect("paypall.com", ["paypal.com"]);
+  assert.ok(result.impersonatedDomains.includes("paypal.com"));
+  assert.equal(result.verdict, "possible-impersonation");
+});
+
+test("black-box: a normal subdomain of a trusted site is not treated as levelsquatting", async () => {
+  const result = await detect("login.paypal.com", ["paypal.com"]);
+  assert.deepEqual(result.levelsquattingMatches, []);
+  assert.deepEqual(result.impersonatedDomains, []);
+});
+
+test("black-box: an unrelated domain produces no impersonation match", async () => {
+  const result = await detect("qzxv-example.invalid", ["amazon.com", "paypal.com"]);
+  assert.equal(result.verdict, "no-match-found");
+  assert.deepEqual(result.impersonatedDomains, []);
+});
+
+test("black-box: IPv4 addresses are not evaluated as domains", async () => {
+  const result = await detect("192.0.2.10", ["amazon.com"]);
+  assert.equal(result.verdict, "not-a-domain");
+  assert.deepEqual(result.impersonatedDomains, []);
+});
+
+test("black-box: invalid similarity thresholds are rejected", async () => {
+  await assert.rejects(
+    detect("amazon.com", ["amazon.com"], { similarityThreshold: 1.01 }),
+    RangeError
+  );
+});
+
 const knownPhishingExamples = [
   { phishingDomain: "att-rsshelp.com", legitimateDomain: "att.com" },
   { phishingDomain: "paypal-opladen.be", legitimateDomain: "paypal.com" },
@@ -770,65 +833,151 @@ for (const { phishingDomain, legitimateDomain } of nonCombosquattingExamples) {
   });
 }
 
-// Black-box behavior checks: these assert externally visible outcomes without
-// depending on the detector's internal matching implementation.
-test("black-box: normalizes a URL, hostname case, and trailing root dot", async () => {
-  const result = await detect("HTTPS://AMAZON.COM./account", ["amazon.com"]);
-  assert.equal(result.verdict, "trusted-domain");
-  assert.deepEqual(result.impersonatedDomains, []);
+const comboAndLevelSquattingExamples = [
+  { phishingDomain: "amazon-support.login.attacker.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "paypal-secure.account.attacker.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "google-recovery.verify.attacker.com", legitimateDomain: "google.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of comboAndLevelSquattingExamples) {
+  test(`${phishingDomain} is detected as both combosquatting and levelsquatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.combosquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected a combosquatting match for ${legitimateDomain}; got ${JSON.stringify(result.combosquattingMatches)}`
+    );
+    assert.ok(
+      result.levelsquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected a levelsquatting match for ${legitimateDomain}; got ${JSON.stringify(result.levelsquattingMatches)}`
+    );
+  });
+}
+
+const comboAndTypoSquattingExamples = [
+  { phishingDomain: "paypa1-login.com", legitimateDomain: "paypal.com" },
+  { phishingDomain: "amazom-support.com", legitimateDomain: "amazon.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of comboAndTypoSquattingExamples) {
+  test(`${phishingDomain} is detected as both combosquatting and typosquatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.combosquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected a combosquatting match for ${legitimateDomain}; got ${JSON.stringify(result.combosquattingMatches)}`
+    );
+    assert.ok(
+      result.typosquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected a typosquatting match for ${legitimateDomain}; got ${JSON.stringify(result.typosquattingMatches)}`
+    );
+  });
+}
+
+const comboAndHomographSquattingExamples = [
+  { phishingDomain: "аррle-support.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "раypal-login.com", legitimateDomain: "paypal.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of comboAndHomographSquattingExamples) {
+  test(`${phishingDomain} is detected as both combosquatting and homographsquatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.combosquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected a combosquatting match for ${legitimateDomain}; got ${JSON.stringify(result.combosquattingMatches)}`
+    );
+    assert.ok(
+      result.homographsquattingMatches.includes(legitimateDomain),
+      `Expected a homographsquatting match for ${legitimateDomain}; got ${JSON.stringify(result.homographsquattingMatches)}`
+    );
+  });
+}
+
+const levelAndHomographSquattingExamples = [
+  { phishingDomain: "аррle.attacker.com", legitimateDomain: "apple.com" },
+  { phishingDomain: "раypal.attacker.com", legitimateDomain: "paypal.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of levelAndHomographSquattingExamples) {
+  test(`${phishingDomain} is detected as both levelsquatting and homographsquatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.levelsquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected a levelsquatting match for ${legitimateDomain}; got ${JSON.stringify(result.levelsquattingMatches)}`
+    );
+    assert.ok(
+      result.homographsquattingMatches.includes(legitimateDomain),
+      `Expected a homographsquatting match for ${legitimateDomain}; got ${JSON.stringify(result.homographsquattingMatches)}`
+    );
+  });
+}
+
+test("аррle-support.attacker.com is detected as combo, level, and homograph squatting against apple.com", async () => {
+  const result = await detect("аррle-support.attacker.com", ["apple.com"]);
+
+  assert.ok(
+    result.combosquattingMatches.some((match) => match.domain === "apple.com"),
+    `Expected combosquatting match for apple.com; got ${JSON.stringify(result.combosquattingMatches)}`
+  );
+  assert.ok(
+    result.levelsquattingMatches.some((match) => match.domain === "apple.com"),
+    `Expected levelsquatting match for apple.com; got ${JSON.stringify(result.levelsquattingMatches)}`
+  );
+  assert.ok(
+    result.homographsquattingMatches.includes("apple.com"),
+    `Expected homographsquatting match for apple.com; got ${JSON.stringify(result.homographsquattingMatches)}`
+  );
 });
 
-test("black-box: an exact known phishing hostname reports its legitimate target", async () => {
-  const result = await detect("ATT-RSSHELP.COM.", ["att.com"]);
-  assert.equal(result.verdict, "known-phishing");
-  assert.deepEqual(result.impersonatedDomains, ["att.com"]);
+test("арnazon-support.com is detected as combo, typo, and homograph squatting against amazon.com", async () => {
+  const result = await detect("арnazon-support.com", ["amazon.com"]);
+
+  assert.ok(
+    result.combosquattingMatches.some((match) => match.domain === "amazon.com"),
+    `Expected combosquatting match for amazon.com; got ${JSON.stringify(result.combosquattingMatches)}`
+  );
+  assert.ok(
+    result.typosquattingMatches.some((match) => match.domain === "amazon.com"),
+    `Expected typosquatting match for amazon.com; got ${JSON.stringify(result.typosquattingMatches)}`
+  );
+  assert.ok(
+    result.homographsquattingMatches.includes("amazon.com"),
+    `Expected homographsquatting match for amazon.com; got ${JSON.stringify(result.homographsquattingMatches)}`
+  );
 });
 
-test("black-box: a domain embedded before an unrelated registrable domain is flagged", async () => {
-  const result = await detect("paypal.com.attacker.net", ["paypal.com"]);
-  assert.ok(result.impersonatedDomains.includes("paypal.com"));
-  assert.notEqual(result.verdict, "no-match-found");
+test("amazom-support.attacker.com is detected as combo, typo, and level squatting against amazon.com", async () => {
+  const result = await detect("amazom-support.attacker.com", ["amazon.com"]);
+
+  assert.ok(
+    result.combosquattingMatches.some((match) => match.domain === "amazon.com"),
+    `Expected combosquatting match for amazon.com; got ${JSON.stringify(result.combosquattingMatches)}`
+  );
+  assert.ok(
+    result.typosquattingMatches.some((match) => match.domain === "amazon.com"),
+    `Expected typosquatting match for amazon.com; got ${JSON.stringify(result.typosquattingMatches)}`
+  );
+  assert.ok(
+    result.levelsquattingMatches.some((match) => match.domain === "amazon.com"),
+    `Expected levelsquatting match for amazon.com; got ${JSON.stringify(result.levelsquattingMatches)}`
+  );
 });
 
-test("black-box: a brand plus a support term is flagged as an impersonation", async () => {
-  const result = await detect("amazon-support.com", ["amazon.com"]);
-  assert.ok(result.impersonatedDomains.includes("amazon.com"));
-  assert.notEqual(result.verdict, "no-match-found");
-});
+test("раypa1.attacker.com is detected as homograph, typo, and level squatting against paypal.com", async () => {
+  const result = await detect("раypa1.attacker.com", ["paypal.com"]);
 
-test("black-box: a Unicode confusable is reported against its Latin hostname", async () => {
-  const result = await detect("аmazon.com", ["amazon.com"]); // First letter is Cyrillic U+0430.
-  assert.ok(result.impersonatedDomains.includes("amazon.com"));
-  assert.ok(["likely-impersonation", "possible-impersonation"].includes(result.verdict));
-});
-
-test("black-box: a typo lookalike is reported against its legitimate hostname", async () => {
-  const result = await detect("paypall.com", ["paypal.com"]);
-  assert.ok(result.impersonatedDomains.includes("paypal.com"));
-  assert.equal(result.verdict, "possible-impersonation");
-});
-
-test("black-box: a normal subdomain of a trusted site is not treated as levelsquatting", async () => {
-  const result = await detect("login.paypal.com", ["paypal.com"]);
-  assert.deepEqual(result.levelsquattingMatches, []);
-  assert.deepEqual(result.impersonatedDomains, []);
-});
-
-test("black-box: an unrelated domain produces no impersonation match", async () => {
-  const result = await detect("qzxv-example.invalid", ["amazon.com", "paypal.com"]);
-  assert.equal(result.verdict, "no-match-found");
-  assert.deepEqual(result.impersonatedDomains, []);
-});
-
-test("black-box: IPv4 addresses are not evaluated as domains", async () => {
-  const result = await detect("192.0.2.10", ["amazon.com"]);
-  assert.equal(result.verdict, "not-a-domain");
-  assert.deepEqual(result.impersonatedDomains, []);
-});
-
-test("black-box: invalid similarity thresholds are rejected", async () => {
-  await assert.rejects(
-    detect("amazon.com", ["amazon.com"], { similarityThreshold: 1.01 }),
-    RangeError
+  assert.ok(
+    result.homographsquattingMatches.includes("paypal.com"),
+    `Expected homographsquatting match for paypal.com; got ${JSON.stringify(result.homographsquattingMatches)}`
+  );
+  assert.ok(
+    result.typosquattingMatches.some((match) => match.domain === "paypal.com"),
+    `Expected typosquatting match for paypal.com; got ${JSON.stringify(result.typosquattingMatches)}`
+  );
+  assert.ok(
+    result.levelsquattingMatches.some((match) => match.domain === "paypal.com"),
+    `Expected levelsquatting match for paypal.com; got ${JSON.stringify(result.levelsquattingMatches)}`
   );
 });

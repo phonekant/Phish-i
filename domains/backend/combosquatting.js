@@ -23,7 +23,7 @@ const COMBO_TERMS = new Set([
     "waybill", "bonus", "claim", "claims", "coupon", "coupons", "discount", "discounts", "giveaway", 
     "offer", "offers", "prize", "prizes", "reward", "rewards", "redeem", "redemption", "voucher", 
     "vouchers", "official", "website", "homepage", "access", "connect", "connection", "dashboard", 
-    "myaccount", "webmail", "onlinebanking"
+    "myaccount", "webmail", "onlinebanking", "alerts"
 ]);
 
 const brandIndexCache = new WeakMap();
