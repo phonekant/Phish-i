@@ -1010,3 +1010,34 @@ for (const { phishingDomain, legitimateDomain } of comboTypoLevelAndHomographSqu
     );
   });
 }
+
+const typoAndHomographSquattingExamples = [
+  { phishingDomain: "amazоm.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "amazоn.co", legitimateDomain: "amazon.com" },
+  { phishingDomain: "аmazom.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "аmazоm.com", legitimateDomain: "amazon.com" },
+  { phishingDomain: "gооgle.co", legitimateDomain: "google.com" },
+  { phishingDomain: "gоogle.co", legitimateDomain: "google.com" },
+  { phishingDomain: "раypal.co", legitimateDomain: "paypal.com" },
+  { phishingDomain: "amazоm.co", legitimateDomain: "amazon.com" },
+  { phishingDomain: "аmazоm.co", legitimateDomain: "amazon.com" },
+  { phishingDomain: "gоoglm.co", legitimateDomain: "google.com" },
+  { phishingDomain: "раypаl.co", legitimateDomain: "paypal.com" },
+  { phishingDomain: "арple.co", legitimateDomain: "apple.com" },
+  { phishingDomain: "micrоsоft.co", legitimateDomain: "microsoft.com" }
+];
+
+for (const { phishingDomain, legitimateDomain } of typoAndHomographSquattingExamples) {
+  test(`${phishingDomain} is detected as both homographsquatting and typosquatting against ${legitimateDomain}`, async () => {
+    const result = await detect(phishingDomain, [legitimateDomain]);
+
+    assert.ok(
+      result.homographsquattingMatches.includes(legitimateDomain),
+      `Expected homographsquatting match for ${legitimateDomain}; got ${JSON.stringify(result.homographsquattingMatches)}`
+    );
+    assert.ok(
+      result.typosquattingMatches.some((match) => match.domain === legitimateDomain),
+      `Expected typosquatting match for ${legitimateDomain}; got ${JSON.stringify(result.typosquattingMatches)}`
+    );
+  });
+}
