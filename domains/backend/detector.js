@@ -47,8 +47,9 @@ export async function detectSpoofing(
             verdict: "not-a-domain",
             riskScore: 0,
             riskLevel: "unknown",
-            exactMatches: [],
-            fuzzyMatches: [],
+            homographsquattingMatches: [],
+            homographsquattingVisualLookalikeMatches: [],
+            typosquattingMatches: [],
             combosquattingMatches: [],
             levelsquattingMatches: [],
             knownPhishingMatches: [],
@@ -73,8 +74,9 @@ export async function detectSpoofing(
             verdict: "known-phishing",
             riskScore: 100,
             riskLevel: "very-high",
-            exactMatches: [],
-            fuzzyMatches: [],
+            homographsquattingMatches: [],
+            homographsquattingVisualLookalikeMatches: [],
+            typosquattingMatches: [],
             combosquattingMatches: [],
             levelsquattingMatches: [],
             knownPhishingMatches: [knownPhishingMatch],
@@ -102,8 +104,9 @@ export async function detectSpoofing(
             verdict: "trusted-domain",
             riskScore: 0,
             riskLevel: "low",
-            exactMatches: [],
-            fuzzyMatches: [],
+            homographsquattingMatches: [],
+            homographsquattingVisualLookalikeMatches: [],
+            typosquattingMatches: [],
             combosquattingMatches: [],
             levelsquattingMatches: [],
             knownPhishingMatches: [],
@@ -113,7 +116,11 @@ export async function detectSpoofing(
         };
     }
 
-    const { visitedSkeleton, matches: exactMatches } =
+    const {
+        visitedSkeleton,
+        matches: homographsquattingMatches,
+        homographsquattingVisualLookalikeMatches
+    } =
         findHomographMatches(hostname, skeletonIndex);
 
     const combosquattingMatches = findCombosquattingMatches(
@@ -125,47 +132,55 @@ export async function detectSpoofing(
         skeletonIndex
     );
 
-    const fuzzyMatches = findTypoMatches(
+    const typosquattingMatches = findTypoMatches(
         visitedSkeleton,
         skeletonIndex,
         similarityThreshold,
         maxMatches
-    ).filter((match) => !exactMatches.includes(match.domain));
+    ).filter((match) => !homographsquattingMatches.includes(match.domain));
 
     const risk = scoreRisk({
-        exactMatches,
-        fuzzyMatches,
+        homographsquattingMatches,
+        homographsquattingVisualLookalikeMatches,
+        typosquattingMatches,
         combosquattingMatches,
         levelsquattingMatches
     });
     const detectedIssues = [];
 
-    if (exactMatches.length) {
-        detectedIssues.push("UTS #39 confusable hostname");
+    if (homographsquattingMatches.length) {
+        detectedIssues.push("Homographsquatting: UTS #39 confusable hostname");
     }
-    if (fuzzyMatches.length) {
-        detectedIssues.push("High domain-string similarity");
+    if (homographsquattingVisualLookalikeMatches.length) {
+        detectedIssues.push("Custom visual lookalike: ASCII zero resembles the letter o");
+    }
+    if (typosquattingMatches.length) {
+        detectedIssues.push("Typosquatting: High domain-string similarity");
     }
     if (combosquattingMatches.length) {
-        detectedIssues.push("Brand name combined with extra domain terms");
+        detectedIssues.push("Combosquatting: Website/brand name combined with extra domain terms");
     }
     if (levelsquattingMatches.length) {
-        detectedIssues.push("Trusted domain embedded in subdomain");
+        detectedIssues.push("Levelsquatting: Trusted domain or website/brand embedded in subdomain");
     }
 
     let explanation;
-    if (exactMatches.length) {
+    if (homographsquattingMatches.length) {
         explanation =
-            "The hostname has the same UTS #39 skeleton as one or more trusted hostnames. This is a strong homograph-spoofing signal, but automated matching is not proof of malicious intent.";
+            "The hostname or one of its subdomain labels has the same UTS #39 skeleton as a trusted hostname or brand label. This is a strong homographsquatting signal, but automated matching is not proof of malicious intent.";
     } else if (levelsquattingMatches.length) {
+        explanation = levelsquattingMatches.some((match) => match.matchType === "levelsquatting: full hostname in domain")
+            ? "A trusted hostname appears in the subdomain portion of a different registrable domain. This may indicate levelsquatting, but automated matching is not proof of malicious intent."
+            : "A trusted website/brand label appears as a subdomain of a different registrable domain. This is a weaker impersonation signal, yet it still may indicate levelsquatting. However, automated matching is not proof of malicious intent.";
+    } else if (typosquattingMatches.length) {
         explanation =
-            "A trusted hostname appears in the subdomain portion of a different registrable domain. This may indicate levelsquatting, but automated matching is not proof of malicious intent.";
-    } else if (fuzzyMatches.length) {
-        explanation =
-            "The hostname is highly similar to one or more trusted hostnames. This may indicate a typo-based lookalike, but similarity alone does not establish malicious intent.";
+            "The hostname is highly similar to one or more trusted hostnames. This may indicate typosquatting, but similarity alone does not establish malicious intent.";
     } else if (combosquattingMatches.length) {
         explanation =
             "The registrable domain combines a trusted brand name with extra terms. This may indicate a combosquatting attempt, but automated matching is not proof of malicious intent.";
+    } else if (homographsquattingVisualLookalikeMatches.length) {
+        explanation =
+            "A custom visual-lookalike rule matched ASCII zero to the letter o. This is a strong homographsquatting signal, but is a lower-confidence signal than a UTS #39 skeleton match and is not proof of malicious intent.";
     } else {
         explanation =
             "No matching trusted hostname was found using the current UTS #39 and similarity checks. This does not establish that the website is safe.";
@@ -176,15 +191,17 @@ export async function detectSpoofing(
         verdict: risk.verdict,
         riskScore: risk.riskScore,
         riskLevel: risk.riskLevel,
-        exactMatches,
-        fuzzyMatches,
+        homographsquattingMatches,
+        homographsquattingVisualLookalikeMatches,
+        typosquattingMatches,
         combosquattingMatches,
         levelsquattingMatches,
         knownPhishingMatches: [],
         impersonatedDomains: [
             ...new Set([
-                ...exactMatches,
-                ...fuzzyMatches.map((match) => match.domain),
+                ...homographsquattingMatches,
+                ...homographsquattingVisualLookalikeMatches,
+                ...typosquattingMatches.map((match) => match.domain),
                 ...combosquattingMatches.map((match) => match.domain),
                 ...levelsquattingMatches.map((match) => match.domain)
             ])
