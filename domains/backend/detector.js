@@ -156,7 +156,7 @@ export async function detectSpoofing(
     let explanation;
     if (homographsquattingMatches.length) {
         explanation =
-            "The hostname has the same UTS #39 skeleton as one or more trusted hostnames. This is a strong homographsquatting signal, but automated matching is not proof of malicious intent.";
+            "The hostname or one of its subdomain labels has the same UTS #39 skeleton as a trusted hostname or brand label. This is a strong homographsquatting signal, but automated matching is not proof of malicious intent.";
     } else if (levelsquattingMatches.length) {
         explanation = levelsquattingMatches.some((match) => match.matchType === "levelsquatting: full hostname in domain")
             ? "A trusted hostname appears in the subdomain portion of a different registrable domain. This may indicate levelsquatting, but automated matching is not proof of malicious intent."
