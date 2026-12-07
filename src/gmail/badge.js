@@ -63,16 +63,27 @@ export async function badgeFor(tabId) {
   return { text: "", color: null, mood: "happy" };
 }
 
+// A tab can close while its toolbar update runs. Chrome then answers "No tab with id", which is
+// normal cleanup; any other failure is still logged.
+const closedTab = (error) => /^No tab with id/.test(error?.message ?? "");
+function reportUnlessClosed(error) {
+  if (error && !closedTab(error)) console.error("[Phish-i] Toolbar update failed:", error);
+}
+
+// setIcon with icon paths must take a callback that reads chrome.runtime.lastError: its promise
+// form still makes Chrome log "Unchecked runtime.lastError: No tab with id" for a closed tab.
+const setTabIcon = (tabId, path) =>
+  new Promise((resolve) => chrome.action.setIcon({ tabId, path }, () => { reportUnlessClosed(chrome.runtime.lastError); resolve(); }));
+
 export async function refreshBadge(tabId) {
   if (typeof tabId !== "number" || tabId < 0) return;
   const { text, color, mood } = await badgeFor(tabId);
-  // A tab can close while this runs; Chrome then rejects these calls, which is fine.
   const calls = [
-    chrome.action.setBadgeText({ tabId, text }),
-    chrome.action.setIcon({ tabId, path: fishIcon(mood) }),
+    chrome.action.setBadgeText({ tabId, text }).catch(reportUnlessClosed),
+    setTabIcon(tabId, fishIcon(mood)),
   ];
-  if (color) calls.push(chrome.action.setBadgeBackgroundColor({ tabId, color }));
-  await Promise.all(calls.map((p) => Promise.resolve(p).catch(() => {})));
+  if (color) calls.push(chrome.action.setBadgeBackgroundColor({ tabId, color }).catch(reportUnlessClosed));
+  await Promise.all(calls);
 }
 
 export async function refreshAllBadges() {

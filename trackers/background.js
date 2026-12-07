@@ -38,8 +38,12 @@ const dropFromTotal = (tabId) => serial(async () => {
 
 // Records one tracker for a tab: the page's list and the running total change together.
 // Returns the page's new tracker count, or null when this tracker was already listed.
+// Phish-i: tabs closed since the worker started. A tracker request that finishes after its tab
+// closed must not put back the list and count that onRemoved dropped.
+const closedTabs = new Set();
 function recordTracker(tabId, match) {
   return serial(async () => {
+    if (closedTabs.has(tabId)) return null;
     const key = `trackers_tab_${tabId}`;
     const { [key]: list = [], [TOTALS_KEY]: totals = {} } = await chrome.storage.session.get([key, TOTALS_KEY]);
     if (list.some((item) => item.domain === match.domain)) return null;
@@ -50,6 +54,7 @@ function recordTracker(tabId, match) {
   });
 }
 chrome.tabs.onRemoved.addListener((tabId) => {
+  closedTabs.add(tabId);
   dropFromTotal(tabId);
   serial(() => chrome.storage.session.remove(`trackers_tab_${tabId}`));
 });
@@ -197,7 +202,12 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "GET_TAB_TRACKERS") {
     (async () => {
-      const tab = await chrome.tabs.get(message.tabId);
+      // Phish-i: the tab can close before this runs. That is normal: answer with an empty list
+      // so the popup's request finishes. Other failures are logged and answered with an error.
+      const tab = await chrome.tabs.get(message.tabId).catch((error) => {
+        if (/^No tab with id/.test(error?.message ?? "")) return null;
+        throw error;
+      });
       const hostname = tab?.url ? new URL(tab.url).hostname : "";
       const [stored, enabledRulesets, paused] = await Promise.all([
         chrome.storage.session.get(`trackers_tab_${message.tabId}`),
@@ -205,10 +215,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         isSitePaused(hostname)
       ]);
 
-      const trackers = stored[`trackers_tab_${message.tabId}`] || [];
+      const trackers = tab ? stored[`trackers_tab_${message.tabId}`] || [] : [];
       const globalEnabled = enabledRulesets.includes("tracker_ruleset");
       sendResponse(buildUiReport(message.tabId, trackers, globalEnabled, paused, hostname));
-    })();
+    })().catch((error) => {
+      console.error("GET_TAB_TRACKERS failed:", error);
+      sendResponse({ error: String(error?.message ?? error) });
+    });
     return true;
   }
 

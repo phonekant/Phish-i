@@ -129,3 +129,34 @@ test("Block trackers off: no tracker count", async () => {
   await refreshBadge(NEWS);
   assert.equal(mock.badge[NEWS].text, "");
 });
+
+// Regression: closing a tab while its toolbar update runs logged "Unchecked runtime.lastError:
+// No tab with id" in Chrome (setIcon with icon paths). A closed tab is normal cleanup; any other
+// failure must still be logged.
+test("a tab that closed during the update: refreshBadge finishes quietly", async (t) => {
+  const logged = t.mock.method(console, "error", () => {});
+  mock.closed.add(NEWS);
+  try {
+    await trackers(NEWS, 2);
+    await refreshBadge(NEWS);
+    assert.equal(mock.badge[NEWS], undefined); // nothing set on the closed tab
+    assert.equal(logged.mock.callCount(), 0);
+  } finally {
+    mock.closed.delete(NEWS);
+  }
+  await refreshBadge(NEWS); // an open tab is still updated
+  assert.equal(typeof mock.badge[NEWS]?.text, "string");
+  assert.equal(mock.mood(NEWS), "happy");
+});
+
+test("any other toolbar failure is still logged", async (t) => {
+  const logged = t.mock.method(console, "error", () => {});
+  mock.fail("Could not load the icon.");
+  try {
+    await refreshBadge(NEWS);
+  } finally {
+    mock.fail(null);
+  }
+  assert.ok(logged.mock.callCount() >= 1);
+  assert.match(String(logged.mock.calls[0].arguments[1]?.message ?? logged.mock.calls[0].arguments[1]), /Could not load the icon/);
+});

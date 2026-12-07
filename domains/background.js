@@ -83,6 +83,11 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
 
     const storageKey = getStorageKey(tabId);
 
+    // Phish-i: the tab may have closed while the settings were read. Don't store anything for it.
+    if (closedTabs.has(tabId)) {
+        return;
+    }
+
     console.log("Analyzing website:", hostname);
 
 
@@ -116,6 +121,11 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
             return;
         }
 
+        // Phish-i: the tab closed while this ran (its record may have been removed after the read above).
+        if (closedTabs.has(tabId)) {
+            return;
+        }
+
         // Combine the algorithm's results with website information
         const finalResult = {
             ...detectionResult,
@@ -146,6 +156,11 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
         const stored = await chrome.storage.session.get(storageKey);
 
         if (stored[storageKey]?.requestId !== requestId) {
+            return;
+        }
+
+        // Phish-i: the tab closed while this ran (its record may have been removed after the read above).
+        if (closedTabs.has(tabId)) {
             return;
         }
 
@@ -222,7 +237,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // 7. CLEAN UP WHEN A TAB IS CLOSED
 // This deletes stored results when a tab closes.
 
+// Phish-i: tabs closed since the worker started, so late work can't store results for them.
+const closedTabs = new Set();
+
 chrome.tabs.onRemoved.addListener(async (tabId) => {
+
+    closedTabs.add(tabId);
 
     const storageKey = getStorageKey(tabId);
 

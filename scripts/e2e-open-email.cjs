@@ -29,7 +29,7 @@ const tok = (n) => `FMfcgzQXJWDsKmVhtRxDqBzzNlbz${String(n).padStart(4, "0")}`;
 const id = (n) => `18c00000000${String(n).padStart(5, "0")}`;
 // conversation token -> message ids, oldest first
 const THREADS = { [tok(1)]: [id(1)], [tok(2)]: [id(2)], [tok(3)]: [id(3)], [tok(4)]: [id(4)], [tok(5)]: [id(5)], [tok(6)]: [id(6)], [tok(7)]: [id(71), id(72), id(73)], [tok(8)]: [id(8)], [tok(9)]: [id(9)] };
-for (let n = 10; n < 28; n++) THREADS[tok(n)] = [id(n)];
+for (let n = 10; n < 32; n++) THREADS[tok(n)] = [id(n)];
 
 // Mock Gmail: the hash changes first, the view is drawn RENDER_DELAY ms later (like Gmail).
 const GMAIL_HTML = `<!doctype html><html><head><title>Mock Gmail</title></head><body><div id="app"></div><script>
@@ -123,7 +123,7 @@ function installFakes() {
     return { ok: true, data: { score, threshold: 65, warning: score >= 65, probability: score / 100, modelId: "fake" } };
   };
   const realIcon = chrome.action.setIcon.bind(chrome.action);
-  chrome.action.setIcon = (details) => { T.icons[details.tabId ?? "default"] = details.path?.[16]; return realIcon(details); };
+  chrome.action.setIcon = (details, ...callback) => { T.icons[details.tabId ?? "default"] = details.path?.[16]; return realIcon(details, ...callback); };
   chrome.runtime.onMessage.addListener((msg) => { if (msg?.type === "phishi:analyzeEmail") T.analyze.push(msg.messageId); return false; });
 }
 
@@ -137,6 +137,14 @@ function installFakes() {
   let [sw] = context.serviceWorkers();
   if (!sw) sw = await context.waitForEvent("serviceworker", { timeout: 15000 });
   const extId = new URL(sw.url()).host;
+  // Chrome's own error list for the extension (what chrome://extensions shows, including
+  // "Unchecked runtime.lastError" entries that never reach the worker's console).
+  const devPage = await context.newPage();
+  await devPage.goto("chrome://extensions");
+  await devPage.evaluate(() => new Promise((r) => chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true }, r)));
+  await devPage.evaluate((id) => new Promise((r) => chrome.developerPrivate.updateExtensionConfiguration({ extensionId: id, errorCollection: true }, r)), extId);
+  const chromeErrors = () => devPage.evaluate((id) => new Promise((r) => chrome.developerPrivate.getExtensionInfo(id, (info) =>
+    r((info.runtimeErrors ?? []).map((e) => `${e.message} [${e.contextUrl || "Unknown"}]`)))), extId);
   const errors = [];
   sw.on("console", (m) => m.type() === "error" && errors.push("sw: " + m.text()));
   await sw.evaluate(installFakes);
@@ -672,6 +680,97 @@ function installFakes() {
     const v = await waitFor((v) => v.headline === "Open an email to check it", "gmail tab again");
     ok("back on Gmail: the popup shows the email view, not a website result", v.headline === "Open an email to check it", JSON.stringify(v));
   });
+
+  // ---- Closing a tab while work for it is pending (regression: "No tab with id: ...") ----
+  // Every tab-specific job must treat a closed tab as normal cleanup: no Chrome error, no state put
+  // back for the closed tab, and the tabs that stay open keep working.
+  const chromeErrorsBefore = (await chromeErrors()).length;
+  // pagead2.googlesyndication.com is in David's tracker list (trackers/data/entity_map.json).
+  const tracked = "<title>Site</title><p>A page</p><img src=\"https://pagead2.googlesyndication.com/pixel.gif\">";
+  await context.route("https://closing-*.example.com/**", (route) => route.fulfill({ contentType: "text/html", body: tracked }));
+  const tabState = (tab) => sw.evaluate(async (tab) => {
+    const all = await chrome.storage.session.get(null);
+    return { domain: all[`tab_${tab}`] ?? null, trackers: all[`trackers_tab_${tab}`] ?? null,
+      total: all.phishiTrackerTotals?.[tab] ?? null, email: all.phishiEmailByTab?.[tab] ?? null };
+  }, tab);
+  const tabIdOf = (host) => sw.evaluate(async (h) => (await chrome.tabs.query({ url: `https://${h}/*` }))[0]?.id, host);
+  const closedIds = [];
+
+  await step("close during toolbar refresh and website lookup", async () => {
+    // Commit only (website lookup starting), and 0-150 ms after load (toolbar refresh queued).
+    for (const [n, wait] of [[1, "commit"], [2, 0], [3, 50], [4, 100], [5, 150]]) {
+      const host = `closing-${n}.example.com`;
+      const page = await context.newPage();
+      await page.goto(`https://${host}/`, { waitUntil: wait === "commit" ? "commit" : "load" });
+      closedIds.push(await tabIdOf(host));
+      if (wait !== "commit") await sleep(wait);
+      await page.close();
+    }
+    await sleep(1500);
+    const states = await Promise.all(closedIds.map(tabState));
+    ok("tabs closed during their toolbar refresh or website lookup: nothing stored for them afterwards",
+      states.every((st) => Object.values(st).every((v) => v === null)), JSON.stringify(states));
+  });
+
+  await step("popup tracker request for a closed tab", async () => {
+    // The popup's request must be answered, not left open until Chrome gives up on it.
+    const ask = (tabId) => popup.evaluate((tabId) => Promise.race([
+      chrome.runtime.sendMessage({ type: "GET_TAB_TRACKERS", tabId })
+        .then((r) => ({ answered: true, trackers: r?.trackers?.length ?? null, error: r?.error ?? null }), (e) => ({ answered: false, error: e.message })),
+      new Promise((r) => setTimeout(() => r({ answered: false, error: "no answer within 3 s" }), 3000)),
+    ]), tabId);
+    const page = await context.newPage();
+    await page.goto("https://closing-6.example.com/");
+    const tab = await tabIdOf("closing-6.example.com");
+    // The popup asks for the tab's trackers just as the tab closes.
+    const [reply] = await Promise.all([ask(tab), page.close()]);
+    await sleep(300);
+    const late = await ask(tab);
+    const st = await tabState(tab);
+    ok("the popup's GET_TAB_TRACKERS for a closing or closed tab gets an answer (no trackers), and the tab's tracker state stays cleared",
+      reply.answered && !reply.error && late.answered && late.trackers === 0 && !late.error && st.trackers === null && st.total === null,
+      JSON.stringify({ reply, late, st }));
+  });
+
+  await step("close a Gmail tab during a scan", async () => {
+    const gmail2 = await context.newPage();
+    await gmail2.goto("https://mail.google.com/mail/u/0/#inbox");
+    const tab2 = await sw.evaluate(async () => (await chrome.tabs.query({ url: "https://mail.google.com/*" })).map((t) => t.id).sort((a, b) => b - a)[0]);
+    await set(([a]) => { T.scores[a] = 80; }, [id(28)]);
+    await gate(id(28));
+    await gmail2.evaluate((h) => { location.hash = h; }, `#inbox/${tok(28)}`);
+    for (let i = 0; i < 50 && !(await T()).fetches[id(28)]; i++) await sleep(100); // the scan is waiting on Gmail
+    await gmail2.close();
+    await sleep(200);
+    await release(id(28)); // the scan finishes after its tab closed
+    await sleep(1500);
+    const st = await tabState(tab2);
+    ok("Gmail tab closed while its scan was pending: no email state or toolbar update comes back for it",
+      st.email === null, JSON.stringify(st));
+  });
+
+  await step("open tabs still work after the closes", async () => {
+    // Gmail: the tab that stayed open still scores emails, with the badge.
+    await set(([a]) => { T.scores[a] = 80; }, [id(29)]);
+    await open(`#inbox/${tok(29)}`);
+    const v = await waitFor((v) => v.state === "result" && v.stateId === id(29), "email after closes");
+    // Website and trackers: a site tab that stays open gets its lookup and its tracker list.
+    const page = await context.newPage();
+    await page.goto("https://closing-7.example.com/");
+    const tab = await tabIdOf("closing-7.example.com");
+    let st;
+    for (let i = 0; i < 50; i++) { st = await tabState(tab); if (st.domain?.status === "complete" && st.trackers?.length) break; await sleep(100); }
+    const report = await popup.evaluate((tabId) => chrome.runtime.sendMessage({ type: "GET_TAB_TRACKERS", tabId }), tab);
+    await page.close();
+    await gmail.bringToFront();
+    ok("tabs that stay open: Gmail still scores (80, badge), the website check completes and trackers are recorded and reported",
+      v.score === "80" && v.badge === "80" && st.domain?.status === "complete" && st.trackers?.length === 1 && st.total === 1 && report?.trackers?.length === 1,
+      JSON.stringify({ score: v.score, badge: v.badge, domain: st.domain?.status, trackers: st.trackers?.length, total: st.total, reported: report?.trackers?.length }));
+    await toInbox();
+  });
+
+  const newChromeErrors = (await chromeErrors()).slice(chromeErrorsBefore);
+  ok("Chrome recorded no new extension errors while tabs closed (no \"No tab with id\")", newChromeErrors.length === 0, newChromeErrors.join(" | "));
 
   ok("no service-worker, Gmail page or popup errors", errors.length === 0, errors.join(" | "));
   await context.close();
