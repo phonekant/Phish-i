@@ -2,9 +2,9 @@
 // sample result from the website check. The fake `chrome` object stands in for the extension APIs.
 const TAB_ID = 1;
 const CASES = {
-  typo: { hostname: "paypa1.com", riskScore: 87, impersonatedDomains: ["paypal.com"], detectedIssues: ["High domain-string similarity"] },
-  level: { hostname: "paypal.com.account-check.xyz", riskScore: 80, impersonatedDomains: ["paypal.com"], detectedIssues: ["Trusted domain embedded in subdomain"] },
-  combo: { hostname: "paypal-billing.com", riskScore: 75, impersonatedDomains: ["paypal.com"], detectedIssues: ["Brand name combined with extra domain terms"] },
+  typo: { hostname: "paypa1.com", riskScore: 87, impersonatedDomains: ["paypal.com"], detectedIssues: ["Typosquatting: High domain-string similarity"] },
+  level: { hostname: "paypal.com.account-check.xyz", riskScore: 80, impersonatedDomains: ["paypal.com"], detectedIssues: ["Levelsquatting: Trusted domain or website/brand embedded in subdomain"] },
+  combo: { hostname: "paypal-billing.com", riskScore: 75, impersonatedDomains: ["paypal.com"], detectedIssues: ["Combosquatting: Website/brand name combined with extra domain terms"] },
   known: { hostname: "att-rsshelp.com", riskScore: 100, impersonatedDomains: ["att.com"], detectedIssues: ["Known phishing domain"] },
 };
 const sample = CASES[new URL(location.href).searchParams.get("case")] ?? CASES.typo;
