@@ -1,5 +1,6 @@
-import { normalizeHostname } from "./domainNormalizer.js";
+import { getSkeleton, normalizeHostname, toUnicodeHostname } from "./domainNormalizer.js";
 import { getRegistrableDomain } from "./publicSuffix.js";
+import { damerauLevenshteinDistance } from "./similarity.js";
 
 // Common terms used to make a brand plus extra word when there is no separator.
 const COMBO_TERMS = new Set([
@@ -23,7 +24,7 @@ const COMBO_TERMS = new Set([
     "waybill", "bonus", "claim", "claims", "coupon", "coupons", "discount", "discounts", "giveaway", 
     "offer", "offers", "prize", "prizes", "reward", "rewards", "redeem", "redemption", "voucher", 
     "vouchers", "official", "website", "homepage", "access", "connect", "connection", "dashboard", 
-    "myaccount", "webmail", "onlinebanking"
+    "myaccount", "webmail", "onlinebanking", "alerts"
 ]);
 
 const brandIndexCache = new WeakMap();
@@ -35,48 +36,94 @@ function getBrandLabel(registrableDomain) {
 function splitIntoComboTerms(value) {
     if (!value) return null;
 
-    const terms = [];
-    let remaining = value;
+    const orderedTerms = [...COMBO_TERMS].sort((a, b) => b.length - a.length);
+    const memo = new Map();
 
-    while (remaining.length > 0) {
-        const matchingTerm = [...COMBO_TERMS]
-            .filter((term) => remaining.startsWith(term))
-            .sort((a, b) => b.length - a.length)[0];
+    function parseFrom(offset) {
+        if (offset === value.length) return [];
+        if (memo.has(offset)) return memo.get(offset);
 
-        if (!matchingTerm) return null;
+        for (const term of orderedTerms) {
+            if (!value.startsWith(term, offset)) continue;
 
-        terms.push(matchingTerm);
-        remaining = remaining.slice(matchingTerm.length);
-    }
-
-    return terms.length > 0 ? terms : null;
-}
-
-function getAddedTerms(candidateLabel, brandLabel) {
-    if (candidateLabel === brandLabel) return null;
-
-    const parseTermSide = (side) => {
-        if (!side) return [];
-        const parts = side.split("-").filter(Boolean);
-        const parsed = parts.map(splitIntoComboTerms);
-        if (parsed.some((terms) => terms === null)) return null;
-        return parsed.flat();
-    };
-
-    // Find the trusted brand anywhere in the label. Every character outside
-    // the brand must be accounted for by one or more recognized combo terms.
-    // This allows forms such as accountsecurityfacebook and
-    // facebookaccountsecurity, as well as terms on both sides of the brand.
-    let position = candidateLabel.indexOf(brandLabel);
-    while (position !== -1) {
-        const before = parseTermSide(candidateLabel.slice(0, position));
-        const after = parseTermSide(candidateLabel.slice(position + brandLabel.length));
-
-        if (before !== null && after !== null && before.length + after.length > 0) {
-            return [...before, ...after];
+            const remainingTerms = parseFrom(offset + term.length);
+            if (remainingTerms !== null) {
+                const result = [term, ...remainingTerms];
+                memo.set(offset, result);
+                return result;
+            }
         }
 
-        position = candidateLabel.indexOf(brandLabel, position + 1);
+        memo.set(offset, null);
+        return null;
+    }
+
+    return parseFrom(0);
+}
+
+function parseTermSide(side) {
+    if (!side) return [];
+    const parts = side.split("-").filter(Boolean);
+    const parsed = parts.map(splitIntoComboTerms);
+    if (parsed.some((terms) => terms === null)) return null;
+    return parsed.flat();
+}
+
+function getBrandAndTermsMatch(candidateLabel, brandLabel) {
+    let unicodeLabel;
+    let trustedSkeleton;
+    try {
+        unicodeLabel = toUnicodeHostname(candidateLabel).toLowerCase();
+        trustedSkeleton = getSkeleton(brandLabel);
+    } catch {
+        return null;
+    }
+
+    const labelCharacters = Array.from(unicodeLabel);
+    const trustedLength = Array.from(brandLabel).length;
+    const minCandidateLength = Math.max(1, trustedLength - 1);
+    const maxCandidateLength = trustedLength + 1;
+
+    // Try a brand-sized segment of the label. Everything before and after it
+    // must be composed entirely of recognized combo terms.
+    for (let start = 0; start < labelCharacters.length; start++) {
+        for (let length = minCandidateLength;
+            length <= maxCandidateLength && start + length <= labelCharacters.length;
+            length++) {
+            const candidateBrand = labelCharacters.slice(start, start + length).join("");
+            const termsBefore = parseTermSide(labelCharacters.slice(0, start).join(""));
+            const termsAfter = parseTermSide(labelCharacters.slice(start + length).join(""));
+
+            if (termsBefore === null || termsAfter === null ||
+                termsBefore.length + termsAfter.length === 0) {
+                continue;
+            }
+
+            let candidateSkeleton;
+            try {
+                candidateSkeleton = getSkeleton(candidateBrand);
+            } catch {
+                continue;
+            }
+
+            if (candidateSkeleton === trustedSkeleton) {
+                return {
+                    addedTerms: [...termsBefore, ...termsAfter],
+                    brandMatchType: candidateBrand === brandLabel ? "exact" : "homograph"
+                };
+            }
+
+            // Keep typo-tolerant combo matching conservative. A single edit
+            // is accepted only for longer brands; short brands rely on exact
+            // text or an exact UTS #39 skeleton match.
+            if (trustedLength >= 6 && length >= 6 &&
+                damerauLevenshteinDistance(candidateSkeleton, trustedSkeleton) === 1) {
+                return {
+                    addedTerms: [...termsBefore, ...termsAfter],
+                    brandMatchType: "typo"
+                };
+            }
+        }
     }
 
     return null;
@@ -125,9 +172,9 @@ function getBrandIndex(trustedDomainSource) {
 }
 
 /*
- * Find a trusted brand label combined with extra terms in the visited
- * hostname's registrable label, e.g. amazon-support.com. Brand names appearing
- * only in subdomains are deliberately left to level-squatting detection.
+ * Find a trusted brand label combined with extra terms in either the
+ * registrable label or a subdomain label, e.g. amazon-support.com or
+ * google-recovery.example.org.
  */
 export function findCombosquattingMatches(hostname, trustedDomainSource) {
     const normalizedHostname = normalizeHostname(hostname);
@@ -135,28 +182,43 @@ export function findCombosquattingMatches(hostname, trustedDomainSource) {
     const candidateDomain = getRegistrableDomain(normalizedHostname);
     if (!candidateDomain) return [];
     const candidateLabel = getBrandLabel(candidateDomain);
+    const registrableLabelCount = candidateDomain.split(".").length;
+    const subdomainLabels = normalizedHostname
+        .split(".")
+        .slice(0, -registrableLabelCount);
+    const candidateLabels = [
+        ...subdomainLabels.map((label) => ({ label, location: "subdomain" })),
+        { label: candidateLabel, location: "registrable-domain" }
+    ];
     const matches = [];
     const seen = new Set();
 
-    for (const brandLabel of brandIndex.keys()) {
-        const addedTerms = getAddedTerms(candidateLabel, brandLabel);
-        const legitimateDomains = brandIndex.get(brandLabel);
-        if (!legitimateDomains || !addedTerms?.length) {
-            continue;
-        }
+    for (const { label, location } of candidateLabels) {
+        for (const brandLabel of brandIndex.keys()) {
+            const brandAndTermsMatch = getBrandAndTermsMatch(label, brandLabel);
+            const legitimateDomains = brandIndex.get(brandLabel);
+            if (!legitimateDomains || !brandAndTermsMatch) {
+                continue;
+            }
 
-        for (const legitimateDomain of legitimateDomains) {
-            if (legitimateDomain === candidateDomain) continue;
+            const { addedTerms, brandMatchType } = brandAndTermsMatch;
 
-            const key = `${legitimateDomain}\u0000${addedTerms.join("-")}`;
-            if (seen.has(key)) continue;
-            seen.add(key);
+            for (const legitimateDomain of legitimateDomains) {
+                if (legitimateDomain === candidateDomain) continue;
 
-            matches.push({
-                domain: legitimateDomain,
-                matchType: "combosquatting",
-                addedTerms
-            });
+                const key = `${legitimateDomain}\u0000${label}\u0000${location}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
+
+                matches.push({
+                    domain: legitimateDomain,
+                    matchType: "combosquatting",
+                    addedTerms,
+                    brandMatchType,
+                    matchedLabel: label,
+                    location
+                });
+            }
         }
     }
 

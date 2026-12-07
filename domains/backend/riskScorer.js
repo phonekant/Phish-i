@@ -4,12 +4,13 @@
  */
 
 export function scoreRisk({
-    exactMatches = [],
-    fuzzyMatches = [],
+    homographsquattingMatches = [],
+    homographsquattingVisualLookalikeMatches = [],
+    typosquattingMatches = [],
     combosquattingMatches = [],
     levelsquattingMatches = []
 } = {}) {
-    if (exactMatches.length > 0) {
+    if (homographsquattingMatches.length > 0) {
         return {
             riskScore: 95,
             riskLevel: "very-high",
@@ -17,7 +18,7 @@ export function scoreRisk({
         };
     }
 
-    if (levelsquattingMatches.length > 0) {
+    if (levelsquattingMatches.some((match) => match.matchType === "levelsquatting: full hostname in domain")) {
         return {
             riskScore: 80,
             riskLevel: "high",
@@ -25,8 +26,16 @@ export function scoreRisk({
         };
     }
 
-    if (fuzzyMatches.length > 0) {
-        const bestSimilarity = fuzzyMatches[0].similarityScore;
+    if (levelsquattingMatches.length > 0) {
+        return {
+            riskScore: 60,
+            riskLevel: "moderate",
+            verdict: "possible-impersonation"
+        };
+    }
+
+    if (typosquattingMatches.length > 0) {
+        const bestSimilarity = typosquattingMatches[0].similarityScore;
         const score = Math.max(
             50,
             Math.min(89, Math.round(50 + ((bestSimilarity - 0.85) / 0.15) * 39))
@@ -43,6 +52,14 @@ export function scoreRisk({
         return {
             riskScore: 75,
             riskLevel: "high",
+            verdict: "possible-impersonation"
+        };
+    }
+
+    if (homographsquattingVisualLookalikeMatches.length > 0) {
+        return {
+            riskScore: 65,
+            riskLevel: "moderate",
             verdict: "possible-impersonation"
         };
     }
