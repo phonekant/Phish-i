@@ -72,23 +72,23 @@
   <div class="row-frames">
     <figure>
       <figcaption><strong>Fake sender names.</strong> Press “Show the real address”: the name lifts off like a sticker and shows the address under it.</figcaption>
-      <div class="frame shot"><iframe src="learn.html#fake-name" title="Learn page: fake sender names"></iframe></div>
-      <a class="open-link" href="learn.html#fake-name" target="_blank">Open full size</a>
+      <div class="frame shot"><iframe src="../../src/learn/learn.html#fake-name" title="Learn page: fake sender names"></iframe></div>
+      <a class="open-link" href="../../src/learn/learn.html#fake-name" target="_blank">Open full size</a>
     </figure>
     <figure>
       <figcaption><strong>Links that hide their destination.</strong> The link label lifts and shows the real address; the owner part is marked.</figcaption>
-      <div class="frame shot"><iframe src="learn.html#hidden-link" title="Learn page: hidden links"></iframe></div>
-      <a class="open-link" href="learn.html#hidden-link" target="_blank">Open full size</a>
+      <div class="frame shot"><iframe src="../../src/learn/learn.html#hidden-link" title="Learn page: hidden links"></iframe></div>
+      <a class="open-link" href="../../src/learn/learn.html#hidden-link" target="_blank">Open full size</a>
     </figure>
     <figure>
       <figcaption><strong>Lookalike addresses.</strong> “Look closer” puts a lens over the changed letter.</figcaption>
-      <div class="frame shot"><iframe src="learn.html#lookalike" title="Learn page: lookalike addresses"></iframe></div>
-      <a class="open-link" href="learn.html#lookalike" target="_blank">Open full size</a>
+      <div class="frame shot"><iframe src="../../src/learn/learn.html#lookalike" title="Learn page: lookalike addresses"></iframe></div>
+      <a class="open-link" href="../../src/learn/learn.html#lookalike" target="_blank">Open full size</a>
     </figure>
     <figure>
       <figcaption><strong>All topics.</strong> The topics found in the opened email come first.</figcaption>
-      <div class="frame shot"><iframe src="learn.html#topics" title="Learn page: all topics"></iframe></div>
-      <a class="open-link" href="learn.html#topics" target="_blank">Open full size</a>
+      <div class="frame shot"><iframe src="../../src/learn/learn.html#topics" title="Learn page: all topics"></iframe></div>
+      <a class="open-link" href="../../src/learn/learn.html#topics" target="_blank">Open full size</a>
     </figure>
   </div>
 </section>
@@ -96,7 +96,8 @@
 <script src="../../src/shared/advice.js"></script>
 <script src="../../src/content/banner.js"></script>
 <script type="module">
-  import { SAMPLE_RESULT, TOPIC_OF } from "./sample.js";
+  import { SAMPLE_RESULT } from "./sample.js";
+  import { TOPIC_OF } from "../../src/learn/topics.js";
 
   // The popup frame grows to the height of the popup.
   const frame = document.querySelector(".popup-iframe");
@@ -123,7 +124,7 @@
     if (!topic) return;
     const link = document.createElement("a");
     link.className = "safety-ext-learn";
-    link.href = `learn.html#${topic[0]}`;
+    link.href = `../../src/learn/learn.html#${topic[0]}`;
     link.target = "_blank";
     link.textContent = "How it works";
     li.append(" ", link);

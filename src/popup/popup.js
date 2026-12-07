@@ -3,6 +3,7 @@ import { LEVELS } from "../scoring/levels.js";
 import { EMAIL_BY_TAB_KEY, GMAIL_ORIGIN, shownLevel } from "../gmail/badge.js";
 import { getSettings, setSettings } from "../settings.js";
 import { DOMAIN_DETECTION_READY } from "../config.js";
+import { TOPIC_OF, LEARN_KEY } from "../learn/topics.js";
 
 // How each risk level looks. The fish mood and the hook repeat the level for people who do not read the number.
 const LOOK = {
@@ -42,6 +43,17 @@ function signalItem(signal) {
   if (signal.evidence) evidence.textContent = signal.evidence; else evidence.remove();
   li.querySelector(".signal-why").textContent = signal.why;
   li.querySelector(".signal-next").textContent = signal.next;
+  // A link to the Learn page topic that explains the trick behind this sign.
+  const topic = TOPIC_OF[signal.id];
+  if (topic) {
+    const link = document.createElement("a");
+    link.className = "signal-learn";
+    link.href = `../learn/learn.html#${topic[0]}`;
+    link.target = "_blank";
+    link.innerHTML = `<span></span><svg width="16" height="16"><use href="#i-arrow"/></svg>`;
+    link.querySelector("span").textContent = topic[1];
+    li.querySelector(":scope > span").append(link);
+  }
   return li;
 }
 
@@ -97,10 +109,22 @@ function checks(result) {
   return lines;
 }
 
+// The Learn page shows the signs of this email under each topic. Session storage, not the URL,
+// because the evidence contains text from the email.
+function saveForLearn(signals) {
+  const byTopic = {};
+  for (const signal of signals) {
+    const topic = TOPIC_OF[signal.id]?.[0];
+    if (topic) (byTopic[topic] ??= []).push([signal.noticed, signal.evidence ?? ""]);
+  }
+  chrome.storage.session.set({ [LEARN_KEY]: byTopic }).catch(() => {});
+}
+
 function renderEmail(result) {
   const { score } = result.risk;
   const level = shownLevel(result.risk); // a rules-only result shows at most "careful"
   const signals = Advice.signalsOf(result.reasons);
+  saveForLearn(signals);
   // "No warning signs found" only when nothing fired; a low score with a sign is not a phishing warning.
   const look = level.name === "low" && signals.length ? { ...LOOK.low, headline: "No phishing warning" } : LOOK[level.name];
   const root = clone("email-verdict");
