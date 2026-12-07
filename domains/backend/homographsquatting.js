@@ -2,6 +2,15 @@ import { getSkeleton, normalizeHostname, toUnicodeHostname } from "./domainNorma
 import { getRegistrableDomain } from "./publicSuffix.js";
 
 const trustedBrandSkeletonCache = new WeakMap();
+const trustedLookalikeSkeletonCache = new WeakMap();
+const trustedBrandLookalikeSkeletonCache = new WeakMap();
+
+// Product-specific visual lookalikes are normalized after UTS #39 skeleton
+// generation. The bundled UTS #39 data maps ASCII "0" to uppercase "O";
+// lowercase it here so it compares equal to the "o" in brand names.
+function getLookalikeSkeleton(hostname) {
+    return getSkeleton(hostname).replaceAll("O", "o");
+}
 
 /*
  * Build an index from UTS #39 skeleton to the original trusted hostnames.
@@ -61,6 +70,46 @@ function getTrustedBrandSkeletonIndex(skeletonIndex) {
     return brandIndex;
 }
 
+function getTrustedBrandLookalikeSkeletonIndex(skeletonIndex) {
+    let brandIndex = trustedBrandLookalikeSkeletonCache.get(skeletonIndex);
+    if (brandIndex) return brandIndex;
+
+    brandIndex = new Map();
+    for (const trustedHostnames of skeletonIndex.values()) {
+        for (const trustedHostname of trustedHostnames) {
+            const registrableDomain = getRegistrableDomain(trustedHostname);
+            if (!registrableDomain) continue;
+
+            const brandLabel = registrableDomain.split(".")[0];
+            const brandSkeleton = getLookalikeSkeleton(brandLabel);
+            const domains = brandIndex.get(brandSkeleton) || new Set();
+            domains.add({ registrableDomain, brandLabel });
+            brandIndex.set(brandSkeleton, domains);
+        }
+    }
+
+    trustedBrandLookalikeSkeletonCache.set(skeletonIndex, brandIndex);
+    return brandIndex;
+}
+
+function getTrustedLookalikeSkeletonIndex(skeletonIndex) {
+    let lookalikeIndex = trustedLookalikeSkeletonCache.get(skeletonIndex);
+    if (lookalikeIndex) return lookalikeIndex;
+
+    lookalikeIndex = new Map();
+    for (const trustedHostnames of skeletonIndex.values()) {
+        for (const trustedHostname of trustedHostnames) {
+            const lookalikeSkeleton = getLookalikeSkeleton(trustedHostname);
+            const matches = lookalikeIndex.get(lookalikeSkeleton) || new Set();
+            matches.add(trustedHostname);
+            lookalikeIndex.set(lookalikeSkeleton, matches);
+        }
+    }
+
+    trustedLookalikeSkeletonCache.set(skeletonIndex, lookalikeIndex);
+    return lookalikeIndex;
+}
+
 export function findHomographMatches(hostname, skeletonIndex) {
     const normalizedHostname = normalizeHostname(hostname);
     const visitedSkeleton = getSkeleton(normalizedHostname);
@@ -68,6 +117,18 @@ export function findHomographMatches(hostname, skeletonIndex) {
         (skeletonIndex.get(visitedSkeleton) || [])
             .filter((domain) => domain !== normalizedHostname)
     );
+    const visualLookalikeMatches = new Set();
+
+    // Apply the custom 0/o equivalence to full hostnames too, without
+    // changing visitedSkeleton, which the typo matcher uses.
+    const lookalikeSkeleton = getLookalikeSkeleton(normalizedHostname);
+    for (const trustedDomain of
+        getTrustedLookalikeSkeletonIndex(skeletonIndex).get(lookalikeSkeleton) || []) {
+        if (trustedDomain !== normalizedHostname &&
+            getSkeleton(trustedDomain) !== visitedSkeleton) {
+            visualLookalikeMatches.add(trustedDomain);
+        }
+    }
 
     // Compare each subdomain label and the registrable-domain label with
     // trusted brand labels. This catches both раypal.example.net and
@@ -103,11 +164,23 @@ export function findHomographMatches(hostname, skeletonIndex) {
                     matches.add(trustedDomain);
                 }
             }
+
+            const candidateLookalikeSkeleton = getLookalikeSkeleton(candidateLabel);
+            const brandLookalikeIndex = getTrustedBrandLookalikeSkeletonIndex(skeletonIndex);
+            for (const { registrableDomain: trustedDomain, brandLabel } of
+                brandLookalikeIndex.get(candidateLookalikeSkeleton) || []) {
+                if (unicodeLabel !== brandLabel &&
+                    trustedDomain !== registrableDomain &&
+                    getSkeleton(candidateLabel) !== getSkeleton(brandLabel)) {
+                    visualLookalikeMatches.add(trustedDomain);
+                }
+            }
         }
     }
 
     return {
         visitedSkeleton,
-        matches: [...matches]
+        matches: [...matches],
+        visualLookalikeMatches: [...visualLookalikeMatches]
     };
 }

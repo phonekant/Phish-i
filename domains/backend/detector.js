@@ -48,6 +48,7 @@ export async function detectSpoofing(
             riskScore: 0,
             riskLevel: "unknown",
             homographsquattingMatches: [],
+            homographsquattingVisualLookalikeMatches: [],
             typosquattingMatches: [],
             combosquattingMatches: [],
             levelsquattingMatches: [],
@@ -74,6 +75,7 @@ export async function detectSpoofing(
             riskScore: 100,
             riskLevel: "very-high",
             homographsquattingMatches: [],
+            homographsquattingVisualLookalikeMatches: [],
             typosquattingMatches: [],
             combosquattingMatches: [],
             levelsquattingMatches: [],
@@ -103,6 +105,7 @@ export async function detectSpoofing(
             riskScore: 0,
             riskLevel: "low",
             homographsquattingMatches: [],
+            homographsquattingVisualLookalikeMatches: [],
             typosquattingMatches: [],
             combosquattingMatches: [],
             levelsquattingMatches: [],
@@ -113,7 +116,11 @@ export async function detectSpoofing(
         };
     }
 
-    const { visitedSkeleton, matches: homographsquattingMatches } =
+    const {
+        visitedSkeleton,
+        matches: homographsquattingMatches,
+        homographsquattingVisualLookalikeMatches
+    } =
         findHomographMatches(hostname, skeletonIndex);
 
     const combosquattingMatches = findCombosquattingMatches(
@@ -134,6 +141,7 @@ export async function detectSpoofing(
 
     const risk = scoreRisk({
         homographsquattingMatches,
+        homographsquattingVisualLookalikeMatches,
         typosquattingMatches,
         combosquattingMatches,
         levelsquattingMatches
@@ -142,6 +150,9 @@ export async function detectSpoofing(
 
     if (homographsquattingMatches.length) {
         detectedIssues.push("Homographsquatting: UTS #39 confusable hostname");
+    }
+    if (homographsquattingVisualLookalikeMatches.length) {
+        detectedIssues.push("Custom visual lookalike: ASCII zero resembles the letter o");
     }
     if (typosquattingMatches.length) {
         detectedIssues.push("Typosquatting: High domain-string similarity");
@@ -167,6 +178,9 @@ export async function detectSpoofing(
     } else if (combosquattingMatches.length) {
         explanation =
             "The registrable domain combines a trusted brand name with extra terms. This may indicate a combosquatting attempt, but automated matching is not proof of malicious intent.";
+    } else if (homographsquattingVisualLookalikeMatches.length) {
+        explanation =
+            "A custom visual-lookalike rule matched ASCII zero to the letter o. This is a strong homographsquatting signal, but is a lower-confidence signal than a UTS #39 skeleton match and is not proof of malicious intent.";
     } else {
         explanation =
             "No matching trusted hostname was found using the current UTS #39 and similarity checks. This does not establish that the website is safe.";
@@ -178,6 +192,7 @@ export async function detectSpoofing(
         riskScore: risk.riskScore,
         riskLevel: risk.riskLevel,
         homographsquattingMatches,
+        homographsquattingVisualLookalikeMatches,
         typosquattingMatches,
         combosquattingMatches,
         levelsquattingMatches,
@@ -185,6 +200,7 @@ export async function detectSpoofing(
         impersonatedDomains: [
             ...new Set([
                 ...homographsquattingMatches,
+                ...homographsquattingVisualLookalikeMatches,
                 ...typosquattingMatches.map((match) => match.domain),
                 ...combosquattingMatches.map((match) => match.domain),
                 ...levelsquattingMatches.map((match) => match.domain)

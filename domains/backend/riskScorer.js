@@ -5,6 +5,7 @@
 
 export function scoreRisk({
     homographsquattingMatches = [],
+    homographsquattingVisualLookalikeMatches = [],
     typosquattingMatches = [],
     combosquattingMatches = [],
     levelsquattingMatches = []
@@ -51,6 +52,14 @@ export function scoreRisk({
         return {
             riskScore: 75,
             riskLevel: "high",
+            verdict: "possible-impersonation"
+        };
+    }
+
+    if (homographsquattingVisualLookalikeMatches.length > 0) {
+        return {
+            riskScore: 65,
+            riskLevel: "moderate",
             verdict: "possible-impersonation"
         };
     }

@@ -22,7 +22,7 @@ test("compares full domains and subdomains against the trusted list", async () =
 
   const lookalikeSubdomain = await detect("login.amaz0n.com", ["login.amazon.com"]);
   assert.equal(lookalikeSubdomain.verdict, "possible-impersonation");
-  assert.equal(lookalikeSubdomain.typosquattingMatches[0].domain, "login.amazon.com");
+  assert.equal(lookalikeSubdomain.homographsquattingMatches, "login.amazon.com");
 });
 
 test("supports multiple trusted domains belonging to one website", async () => {
@@ -45,7 +45,7 @@ test("hostname case does not affect equality or matching", async () => {
   assert.equal(trusted.verdict, "trusted-domain");
 
   const lookalike = await detect("AmAz0N.com", ["amazon.com"]);
-  assert.deepEqual(lookalike.typosquattingMatches.map((match) => match.domain), ["amazon.com"]);
+  assert.deepEqual(lookalike.homographsquattingMatches.map((match) => match.domain), ["amazon.com"]);
 });
 
 test("Unicode with no letter-like resemblance does not match a trusted hostname", async () => {
@@ -83,10 +83,8 @@ test("Unicode confusables and an additional spelling change report all evidence"
 test("Unicode confusable combined with a digit substitution reports fuzzy evidence", async () => {
   const result = await detect("аmaz0n.com", ["amazon.com"]); // One has Cyrillic a
   assert.equal(result.verdict, "possible-impersonation");
-  assert.deepEqual(result.homographsquattingMatches, []);
-  assert.deepEqual(result.typosquattingMatches, [
-    { domain: "amazon.com", similarityScore: 0.9167 }
-  ]);
+  assert.deepEqual(result.homographsquattingMatches, ["amazon.com"]);
+  assert.deepEqual(result.typosquattingMatches, []);
 });
 
 test("returns the complete accurate list of possible trusted impersonations", async () => {
