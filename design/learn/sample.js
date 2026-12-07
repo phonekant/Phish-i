@@ -18,39 +18,3 @@ export const SAMPLE_RESULT = {
   risk: { score: 96, modelScore: 96, capped: false, level: "danger", source: "model", domain: "paypa1.com" },
   analyzedAt: Date.now(),
 };
-
-// Each warning sign (reason id) belongs to one Learn topic: [page anchor, link text].
-export const TOPIC_OF = {
-  displayNameBrandSpoof: ["fake-name", "How fake sender names work"],
-  displayNameEmailMismatch: ["fake-name", "How fake sender names work"],
-  replyToMismatch: ["fake-name", "How fake sender names work"],
-  dmarcFail: ["sender-check", "How the sender check works"],
-  spfFail: ["sender-check", "How the sender check works"],
-  spfSoftfail: ["sender-check", "How the sender check works"],
-  dkimFail: ["sender-check", "How the sender check works"],
-  noAuth: ["sender-check", "How the sender check works"],
-  lookalikeSender: ["lookalike", "How lookalike addresses work"],
-  lookalikeLink: ["lookalike", "How lookalike addresses work"],
-  punycodeLink: ["lookalike", "How lookalike addresses work"],
-  linkTextMismatch: ["hidden-link", "How hidden links work"],
-  atInUrl: ["hidden-link", "How hidden links work"],
-  ipLink: ["hidden-link", "How hidden links work"],
-  shortenerLink: ["hidden-link", "How hidden links work"],
-  urgency: ["pressure", "How pressure tricks work"],
-  threat: ["pressure", "How pressure tricks work"],
-  credentialRequest: ["asks", "Why emails ask for passwords"],
-  moneyRequest: ["asks", "Why emails ask for money"],
-  doubleExtension: ["attachments", "How dangerous attachments work"],
-  dangerousAttachment: ["attachments", "How dangerous attachments work"],
-  macroAttachment: ["attachments", "How dangerous attachments work"],
-  htmlAttachment: ["attachments", "How dangerous attachments work"],
-  firstTimeSender: ["clues", "About small clues"],
-  genericGreeting: ["clues", "About small clues"],
-  insecureLink: ["clues", "About small clues"],
-  gmailSpam: ["clues", "About small clues"],
-};
-
-// The reason id of a shown sign, found from its text in src/shared/advice.js.
-export function idOfNoticed(text, advice) {
-  return Object.keys(advice.SIGNALS).find((id) => advice.SIGNALS[id][0] === text.trim()) ?? null;
-}

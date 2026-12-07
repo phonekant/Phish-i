@@ -1,6 +1,8 @@
-// Design mock of the Learn page. In the extension, the evidence comes from the email the user
-// opened (passed through chrome.storage, never in the URL); here it is one sample phishing email.
-import { buildScene } from "../../src/popup/scene.js";
+// The Learn page. Each topic explains one trick with an example email. In the extension, the popup
+// saves the signs of the email that the user opened (src/learn/topics.js), and each topic shows
+// the signs it explains. The design board (design/learn) has no extension storage, so it uses the example.
+import { buildScene } from "../popup/scene.js";
+import { LEARN_KEY } from "./topics.js";
 
 // The sample email. All topics use it, so "Also in this email" works.
 const SAMPLE = {
@@ -330,8 +332,11 @@ const TOPICS = [
   },
 ];
 
-// The sample email triggered these topics.
-const IN_THIS_EMAIL = ["fake-name", "lookalike", "hidden-link", "asks", "pressure"];
+// The signs of the email that the user opened, by topic. Without extension storage: the example email.
+const FOUND = globalThis.chrome?.storage?.session
+  ? (await chrome.storage.session.get(LEARN_KEY))[LEARN_KEY] ?? {}
+  : null;
+const IN_THIS_EMAIL = FOUND ? Object.keys(FOUND) : ["fake-name", "lookalike", "hidden-link", "asks", "pressure"];
 
 const lesson = document.getElementById("lesson");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -376,6 +381,12 @@ function renderTopics() {
     </ul>`;
 }
 
+// The signs of the opened email for this topic. Escaped, because the evidence is text from the email.
+function foundSigns(id) {
+  if (!FOUND[id]) return `<p class="hint">Phish-i did not find this trick in the email that you opened. The picture above is an example.</p>`;
+  return `<ul class="tricks">${FOUND[id].map(([noticed, evidence]) => `<li><b>${esc(noticed)}</b> ${esc(evidence)}</li>`).join("")}</ul>`;
+}
+
 function renderTopic(t) {
   const others = IN_THIS_EMAIL.filter((id) => id !== t.id).map((id) => TOPICS.find((x) => x.id === id));
   lesson.innerHTML = `
@@ -394,8 +405,7 @@ function renderTopic(t) {
 
     <section class="block-sec">
       <h2>In the email that you opened</h2>
-      ${t.evidence()}
-      ${IN_THIS_EMAIL.includes(t.id) ? '<p class="mock-note">Mock: sample email. In the extension, this part shows the email that Phish-i warned about.</p>' : ""}
+      ${FOUND ? foundSigns(t.id) : t.evidence()}
     </section>
 
     <section class="block-sec">
