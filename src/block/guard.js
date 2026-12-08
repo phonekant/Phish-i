@@ -57,12 +57,19 @@ function matchesOf(result) {
 // "not paypal.com" and not a weaker match.
 async function copiedSite(result, getTop) {
   if (result.verdict === "known-phishing") return result.impersonatedDomains?.[0] ?? "";
+  const matches = matchesOf(result).filter(({ domain, score }) =>
+    score >= BLOCK_FROM && (getRegistrableDomain(domain) ?? domain).split(".")[0].length >= MIN_BRAND);
+  if (!matches.length) return null;
   const top = await getTop();
-  const copied = matchesOf(result).filter(({ domain, score }) =>
-    score >= BLOCK_FROM && top.has(domain) &&
-    (getRegistrableDomain(domain) ?? domain).split(".")[0].length >= MIN_BRAND);
+  const copied = matches.filter(({ domain }) => top.has(domain));
   copied.sort((a, b) => b.score - a.score || top.get(a.domain) - top.get(b.domain));
   return copied[0]?.domain ?? null;
+}
+
+export async function websiteToBlock(result, getTopSites = defaultTopSites) {
+  if (!WEBSITE_BLOCK_READY || !(result.riskScore >= BLOCK_FROM)) return null;
+  const { [ALLOWED_KEY]: allowed = [] } = await chrome.storage.session.get(ALLOWED_KEY);
+  return allowed.includes(result.hostname) ? null : copiedSite(result, getTopSites).catch(() => null);
 }
 
 export function initWebsiteGuard({ getTopSites = defaultTopSites, onWebsiteOpen } = {}) {
@@ -71,11 +78,7 @@ export function initWebsiteGuard({ getTopSites = defaultTopSites, onWebsiteOpen 
     if (area !== "session") return;
     for (const [key, { newValue: result }] of Object.entries(changes)) {
       if (!key.startsWith("tab_") || result?.status !== "complete") continue;
-      let real = null;
-      if (WEBSITE_BLOCK_READY && result.riskScore >= BLOCK_FROM) {
-        const { [ALLOWED_KEY]: allowed = [] } = await chrome.storage.session.get(ALLOWED_KEY);
-        if (!allowed.includes(result.hostname)) real = await copiedSite(result, getTopSites).catch(() => null);
-      }
+      const real = await websiteToBlock(result, getTopSites);
       if (real === null) {
         onWebsiteOpen?.(result);
         continue;
