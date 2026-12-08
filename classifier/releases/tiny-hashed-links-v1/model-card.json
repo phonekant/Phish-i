@@ -1,8 +1,8 @@
 {
   "model_id": "tiny-hashed-links-v1",
-  "source_checkpoint": "tiny_hashed_links.pt",
-  "checkpoint_sha256": "cc77c5acd1d650e422df1d741223456bac200dc881708bdaeaac013b8945c823",
-  "checkpoint_bytes": 20334636,
+  "source_checkpoint": "tiny_modern_legit.pt",
+  "checkpoint_sha256": "8beec5f9a091f3e7088127711231fc8ca581e0d6ccf9095a771271682ae58e24",
+  "checkpoint_bytes": 20334252,
   "warning_threshold": 65,
   "score_range": [
     1,
@@ -18,38 +18,73 @@
   "contextual_weight": 0.35,
   "evidence_format": "observed-email-v3",
   "baseline_url_view": "hashed_text_only_v1",
-  "metrics_scope": "Reused development datasets; not independent real-inbox accuracy estimates",
+  "metrics_scope": "Reused development datasets; not independent real-inbox accuracy estimates. FERB and Diagnostic use the URLs in the body text only. modern_company_mail_test has only legitimate mail from gallery brands that were not used in training or validation.",
   "development_results": {
+    "test": {
+      "messages": 13618,
+      "phishing": 2626,
+      "detected": 2489,
+      "false_alerts": 10,
+      "accuracy": 0.9892054633573212,
+      "balanced_accuracy": 0.9734598228885702
+    },
+    "campus_test": {
+      "messages": 271,
+      "phishing": 271,
+      "detected": 218,
+      "false_alerts": 0,
+      "accuracy": 0.8044280442804428,
+      "balanced_accuracy": 0.8044280442804428
+    },
+    "finance_test": {
+      "messages": 84,
+      "phishing": 52,
+      "detected": 48,
+      "false_alerts": 0,
+      "accuracy": 0.9523809523809523,
+      "balanced_accuracy": 0.9615384615384616
+    },
+    "FERB": {
+      "messages": 9480,
+      "phishing": 4708,
+      "detected": 3106,
+      "false_alerts": 150,
+      "accuracy": 0.8151898734177215,
+      "balanced_accuracy": 0.8141473805354229
+    },
+    "Diagnostic": {
+      "messages": 2000,
+      "phishing": 1000,
+      "detected": 935,
+      "false_alerts": 158,
+      "accuracy": 0.8885,
+      "balanced_accuracy": 0.8885000000000001
+    },
+    "modern_company_mail_test": {
+      "messages": 856,
+      "phishing": 0,
+      "detected": 0,
+      "false_alerts": 11,
+      "accuracy": 0.9871495327102804,
+      "balanced_accuracy": 0.9871495327102804
+    }
+  },
+  "integration_status": "Connected to the existing Gmail extension through an offscreen document; synthetic extension workflow and failure fallback passed; live Gmail testing pending",
+  "previous_model_results": {
     "test": {
       "messages": 13618,
       "phishing": 2626,
       "detected": 2517,
       "false_alerts": 12,
-      "accuracy": 0.9911146759986877,
+      "accuracy": 0.9911147011308562,
       "balanced_accuracy": 0.978700149994845
-    },
-    "FERB": {
-      "messages": 9480,
-      "phishing": 4708,
-      "detected": 3456,
-      "false_alerts": 259,
-      "accuracy": 0.8406118154525757,
-      "balanced_accuracy": 0.8398973657579152
-    },
-    "Diagnostic": {
-      "messages": 2000,
-      "phishing": 1000,
-      "detected": 956,
-      "false_alerts": 194,
-      "accuracy": 0.8809999823570251,
-      "balanced_accuracy": 0.881
     },
     "campus_test": {
       "messages": 271,
       "phishing": 271,
       "detected": 221,
       "false_alerts": 0,
-      "accuracy": 0.8154981732368469,
+      "accuracy": 0.8154981549815498,
       "balanced_accuracy": 0.8154981549815498
     },
     "finance_test": {
@@ -57,9 +92,37 @@
       "phishing": 52,
       "detected": 48,
       "false_alerts": 0,
-      "accuracy": 0.9523809552192688,
+      "accuracy": 0.9523809523809523,
       "balanced_accuracy": 0.9615384615384616
+    },
+    "FERB": {
+      "messages": 9480,
+      "phishing": 4708,
+      "detected": 3014,
+      "false_alerts": 159,
+      "accuracy": 0.804535864978903,
+      "balanced_accuracy": 0.8034337764686528
+    },
+    "Diagnostic": {
+      "messages": 2000,
+      "phishing": 1000,
+      "detected": 949,
+      "false_alerts": 177,
+      "accuracy": 0.886,
+      "balanced_accuracy": 0.8859999999999999
+    },
+    "modern_company_mail_test": {
+      "messages": 856,
+      "phishing": 0,
+      "detected": 0,
+      "false_alerts": 87,
+      "accuracy": 0.8983644859813084,
+      "balanced_accuracy": 0.8983644859813085
     }
   },
-  "integration_status": "Connected to the existing Gmail extension through an offscreen document; synthetic extension workflow and failure fallback passed; live Gmail testing pending"
+  "training_update": {
+    "date": "2026-12-07",
+    "method": "Output layers of the four parts trained together on the fused score. Encoders, calibration, fusion weights and threshold unchanged. New legitimate mail: 1,621 account and payment emails and 997 other emails from the Really Good Emails gallery, and 3,689 Apache announcements, split by brand into 70% training, 15% validation and 15% test. Each new email was also used as a 200-character view. Old training mail kept the scores of the previous model.",
+    "selection": "Highest source-balanced validation accuracy that keeps at least 99.5% of validation phishing detections."
+  }
 }

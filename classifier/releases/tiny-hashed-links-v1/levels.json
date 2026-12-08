@@ -1,6 +1,6 @@
 {
   "model_id": "tiny-hashed-links-v1",
-  "checkpoint_sha256": "cc77c5acd1d650e422df1d741223456bac200dc881708bdaeaac013b8945c823",
+  "checkpoint_sha256": "8beec5f9a091f3e7088127711231fc8ca581e0d6ccf9095a771271682ae58e24",
   "rule": "careful: chosen by the team; danger: the saved model threshold",
   "level_starts": {
     "careful": 30,
@@ -9,25 +9,25 @@
   "calibration": {
     "careful": {
       "cutoff": 30,
-      "phishing_caught": 0.9869,
-      "false_warnings": 0.0056
+      "phishing_caught": 0.9771,
+      "false_warnings": 0.0055
     },
     "danger": {
       "cutoff": 65,
-      "phishing_caught": 0.9559,
-      "false_warnings": 0.0015
+      "phishing_caught": 0.9436,
+      "false_warnings": 0.0013
     }
   },
   "test": {
     "careful": {
       "cutoff": 30,
-      "phishing_caught": 0.981,
-      "false_warnings": 0.0031
+      "phishing_caught": 0.973,
+      "false_warnings": 0.0027
     },
     "danger": {
       "cutoff": 65,
-      "phishing_caught": 0.9585,
-      "false_warnings": 0.0011
+      "phishing_caught": 0.9478,
+      "false_warnings": 0.0009
     }
   }
 }

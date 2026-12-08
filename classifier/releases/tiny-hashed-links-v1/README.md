@@ -1,13 +1,15 @@
 # Phish-i classifier integration package
 
 This package contains the selected `tiny_hashed_links.pt` checkpoint and its browser export.
-The checkpoint SHA-256 is `cc77c5acd1d650e422df1d741223456bac200dc881708bdaeaac013b8945c823`.
-The package does not retrain the model or change its warning threshold.
+The checkpoint SHA-256 is `8beec5f9a091f3e7088127711231fc8ca581e0d6ccf9095a771271682ae58e24`.
+The checkpoint is the 7 December 2026 update of `tiny_hashed_links.pt`. It was trained with modern company mail, because the
+previous model warned on many real receipts and account emails. `model-card.json` (`training_update`) gives the method and the
+results of both models. The warning threshold is the same.
 It excludes source emails and other model experiments.
 
 ## Files and size
 
-- `tiny_hashed_links.pt`: original PyTorch checkpoint, 20,334,636 bytes.
+- `tiny_hashed_links.pt`: original PyTorch checkpoint, 20,334,252 bytes.
 - `assets/`: browser weights, ONNX graphs, tokenizers and model configuration, 22,187,106 bytes.
 - `classifier.mjs`: browser input/output interface.
 - `worker.mjs`, `runtime.mjs`, `features.mjs`, `evidence.mjs`: inference and input preparation.
