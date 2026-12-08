@@ -38,6 +38,11 @@ async function render() {
   const key = `tab_${tab?.id}`;
   const { [key]: result } = await chrome.storage.session.get(key);
   const known = result?.url === blockedURL ? result : null;
+  if (Number.isFinite(known?.riskScore)) {
+    const score = $("[data-risk-score]");
+    score.textContent = `Website risk score: ${known.riskScore}/100`;
+    score.hidden = false;
+  }
   // The guard gives the well-known website that this page copies; the result can also list others.
   const real = params.get("real") || known?.impersonatedDomains?.[0];
 

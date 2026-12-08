@@ -6,9 +6,13 @@ import { installChromeMock } from "./chrome-mock.mjs";
 
 const { tabs } = installChromeMock();
 const updates = [];
+const openResults = [];
 chrome.tabs.update = async (tabId, { url }) => { updates.push([tabId, url]); };
 const { initWebsiteGuard, ALLOWED_KEY } = await import("../src/block/guard.js");
-initWebsiteGuard({ getTopSites: async () => new Map([["google.com", 0], ["paypal.com", 1], ["ex.co", 2]]) });
+initWebsiteGuard({
+  getTopSites: async () => new Map([["google.com", 0], ["paypal.com", 1], ["ex.co", 2]]),
+  onWebsiteOpen: (result) => openResults.push(result),
+});
 
 const FAKE = "https://paypal.com.account-check.xyz/login";
 const result = (riskScore, extra = {}) => ({
@@ -21,6 +25,7 @@ const result = (riskScore, extra = {}) => ({
 });
 async function check(tab, stored) {
   updates.length = 0;
+  openResults.length = 0;
   tabs.set(1, { id: 1, ...tab });
   await chrome.storage.session.set({ tab_1: stored });
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -56,6 +61,15 @@ test("the page still loads (pendingUrl): the tab goes to the block page", async 
 
 test("score under 65: no block", async () => {
   assert.deepEqual(await check({ url: FAKE }, result(64)), []);
+});
+
+test("score 65 is eligible for a badge only when the blocking rules let the website stay open", async () => {
+  assert.deepEqual(await check({ url: FAKE }, result(65)), [{ url: FAKE, real: "paypal.com" }]);
+  assert.deepEqual(openResults, []);
+
+  const weakMatch = result(65, { levelsquattingMatches: [] });
+  assert.deepEqual(await check({ url: FAKE }, weakMatch), []);
+  assert.deepEqual(openResults, [weakMatch]);
 });
 
 test("check not complete: no block", async () => {

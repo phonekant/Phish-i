@@ -129,3 +129,33 @@ test("Block trackers off: no tracker count", async () => {
   await refreshBadge(NEWS);
   assert.equal(mock.badge[NEWS].text, "");
 });
+
+test("website badge shows the latest score for the open page across refreshes", async () => {
+  const tab = mock.tabs.get(NEWS);
+  const store = (riskScore, extra = {}) => chrome.storage.session.set({
+    [`tab_${NEWS}`]: { status: "complete", url: tab.url, riskScore, ...extra },
+  });
+  for (const [riskScore, level] of [[0, "low"], [28, "low"], [29, "careful"], [65, "careful"]]) {
+    await store(riskScore);
+    await refreshBadge(NEWS);
+    await refreshBadge(NEWS);
+    assert.equal(mock.badge[NEWS].text, String(riskScore));
+    assert.equal(mock.badge[NEWS].color, color(level));
+  }
+  await store(65, { verdict: "known-phishing" });
+  await refreshBadge(NEWS);
+  assert.equal(mock.badge[NEWS].text, "");
+
+  await store(66);
+  await refreshBadge(NEWS);
+  assert.equal(mock.badge[NEWS].text, "");
+
+  await store(29);
+  mock.tabs.set(NEWS, { ...tab, pendingUrl: "https://other.example/" });
+  try {
+    await refreshBadge(NEWS);
+    assert.equal(mock.badge[NEWS].text, "");
+  } finally {
+    mock.tabs.set(NEWS, tab);
+  }
+});
