@@ -135,7 +135,75 @@ The example on the right is a test page that loads three known trackers.
 
 ## How it works
 
-*This section is still being written.*
+Phish-i is one Chrome extension built on Manifest V3, Chrome's current extension format. A single background script (the service worker) runs out of sight and loads three modules. Each module saves its result per browser tab, and every screen reads that saved result, so the popup, the toolbar fish, the Gmail banner and the website pages agree with each other.
+
+```mermaid
+flowchart TB
+  subgraph SW["One background service worker"]
+    direction LR
+    G["Gmail module"]
+    W["Website check"]
+    T["Tracker module"]
+  end
+  S[("Per-tab results<br/>(session storage)")]
+  subgraph UI["What you see"]
+    direction LR
+    P["Popup and<br/>toolbar fish"]
+    B["Gmail banner"]
+    X["Block page and<br/>website warning"]
+  end
+  M["Local email model<br/>(offscreen document)"]
+  R["Tracker block rules<br/>(Chrome's network engine)"]
+  API["Gmail API<br/>(read-only)"]
+  L["Tranco and<br/>Phishing Army lists"]
+
+  G & W & T --> S --> P & B & X
+  G <-- "score" --> M
+  G -- "fetch the open email" --> API
+  W -- "download daily or 4-hourly" --> L
+  T -- "turns on and off" --> R
+```
+
+### An email's path
+
+```mermaid
+flowchart LR
+  A["You open an email<br/>in Gmail"] --> B["Fetch it<br/>(Gmail API, read-only)"]
+  B --> C["Parse headers, sender checks,<br/>links, attachments, text"]
+  C --> D["Local model<br/>score 1–100"]
+  C --> E["Rules<br/>warning signs"]
+  D --> F["Verified-sender limit"]
+  E --> F
+  F --> G["Level<br/>1–29 / 30–64 / 65–100"]
+  G --> H["Toolbar fish<br/>and popup"]
+  G -- "65 or more" --> I["Gmail banner"]
+```
+
+1. A small script that runs inside the Gmail page (a content script) reports which email is open. The service worker fetches that one message through the Gmail API with a read-only token.
+2. The message is parsed into its sender, Gmail's sender checks, links, attachment names and text. The sender checks (SPF, DKIM and DMARC) are records with which a domain says which servers may send its mail and signs it; Gmail reports whether each passed ([`src/gmail/parse.js`](src/gmail/parse.js)).
+3. The email model scores it. It is several small AI models working together (BERT Tiny plus three simpler text models). They read the sender, subject, body and links and give a score from 1 to 100. They were trained on public collections of real and AI-written phishing, spam and normal email ([Datasets](#datasets)). The models run in a hidden extension page (an offscreen document) using ONNX Runtime Web, a library that runs AI models inside the browser, so the email text never leaves your computer ([model card](classifier/releases/tiny-hashed-links-v1/model-card.json)).
+4. Rules look for 27 warning signs, such as a failed sender check, a link that shows one address and goes to another, or a request for a password ([`src/scoring/score.js`](src/scoring/score.js)). They explain the score, and they give the score when the model cannot run.
+5. If Gmail's DMARC check confirms that the email really comes from the domain in its From address, and nothing suggests a fake, the shown score is capped at 29 or 64 ([`src/scoring/sender.js`](src/scoring/sender.js)).
+6. The score sets the level, the toolbar fish, the popup and, from 65, the banner.
+
+### A website's path
+
+```mermaid
+flowchart LR
+  A["You open a website"] --> B{"On the reported-<br/>phishing list?"}
+  B -- yes --> K["Block page"]
+  B -- no --> C["Compare the address with<br/>popular websites (Tranco)"]
+  C --> D["Website risk score"]
+  D -- "65+ and copies a<br/>top-10,000 site" --> K
+  D -- "29 to 65" --> Y["Warning card on the page"]
+  D --> N["Score in the popup<br/>and on the fish"]
+```
+
+The check starts before the page loads, so a fake page can be stopped early. The address is compared with the [Tranco list](https://tranco-list.eu/) of popular websites for five kinds of imitation: lookalike letters from other alphabets, the digit 0 for the letter o, small spelling changes, a brand name with extra words (`northwind-login.example`), and a brand's address placed in front of another domain (`northwind.example.account-help.test`). The detector's small built-in list of known phishing domains and the [Phishing Army](https://phishing.army/) list of reported phishing sites catch pages whose names do not look like any brand. The detector and its tests are in [`domains/`](domains/tests/README.md).
+
+### Trackers
+
+Blocking happens inside Chrome's network engine through a declarative rule set built from the [Disconnect.me Tracker Protection list](https://disconnect.me/lists/basicfilter) (licensed CC BY-NC-SA 4.0; see [Licences and credits](#licences-and-credits)). One more rule removes common tracking parameters (`utm_*`, `fbclid`, `gclid`, `msclkid`, `mc_cid`, `mc_eid`) from page addresses. To list what was blocked, the tracker module watches requests and looks up each domain's company and category. The module's own documentation is in [`trackers/readme.md`](trackers/readme.md).
 
 ## Engineering decisions
 
