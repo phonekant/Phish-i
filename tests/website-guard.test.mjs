@@ -33,7 +33,9 @@ async function check(tab, stored) {
 }
 
 test("score 65 or more on the open page: the tab goes to the block page", async () => {
-  assert.deepEqual(await check({ url: FAKE }, result(80)), [{ url: FAKE, real: "paypal.com" }]);
+  assert.deepEqual(await check({ url: FAKE }, result(80)), [
+    { url: FAKE, real: "paypal.com", score: "80", reason: "misleading-address" },
+  ]);
 });
 
 test("the page copies only websites that are not well known: no block", async () => {
@@ -52,11 +54,22 @@ test("brand name of 2 letters (ex.co): no block", async () => {
 
 test("known phishing website: block, also when it copies a website that is not well known", async () => {
   const known = result(100, { verdict: "known-phishing", impersonatedDomains: ["nicos.co.jp"] });
-  assert.deepEqual(await check({ url: FAKE }, known), [{ url: FAKE, real: "nicos.co.jp" }]);
+  assert.deepEqual(await check({ url: FAKE }, known), [
+    { url: FAKE, real: "nicos.co.jp", score: "100", reason: "known-phishing" },
+  ]);
+});
+
+test("known phishing website without a brand still supplies the score and reason", async () => {
+  const known = result(100, { verdict: "known-phishing", impersonatedDomains: [] });
+  assert.deepEqual(await check({ url: FAKE }, known), [
+    { url: FAKE, score: "100", reason: "known-phishing" },
+  ]);
 });
 
 test("the page still loads (pendingUrl): the tab goes to the block page", async () => {
-  assert.deepEqual(await check({ url: "https://news.example/", pendingUrl: FAKE }, result(80)), [{ url: FAKE, real: "paypal.com" }]);
+  assert.deepEqual(await check({ url: "https://news.example/", pendingUrl: FAKE }, result(80)), [
+    { url: FAKE, real: "paypal.com", score: "80", reason: "misleading-address" },
+  ]);
 });
 
 test("score under 65: no block", async () => {
@@ -64,7 +77,9 @@ test("score under 65: no block", async () => {
 });
 
 test("score 65 is eligible for a badge only when the blocking rules let the website stay open", async () => {
-  assert.deepEqual(await check({ url: FAKE }, result(65)), [{ url: FAKE, real: "paypal.com" }]);
+  assert.deepEqual(await check({ url: FAKE }, result(65)), [
+    { url: FAKE, real: "paypal.com", score: "65", reason: "misleading-address" },
+  ]);
   assert.deepEqual(openResults, []);
 
   const weakMatch = result(65, { levelsquattingMatches: [] });

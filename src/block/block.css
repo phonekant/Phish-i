@@ -14,7 +14,10 @@ body { width: auto; }
 @keyframes reel { to { transform: translateY(-190px); } }
 
 .block h1 { margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.risk-score { display: inline-block; margin: 16px 0 0; padding: 6px 12px; border: 1px solid var(--danger-soft); border-radius: 8px; background: var(--danger-bg); color: var(--danger-ink); font-weight: 700; }
 .lede { margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
+.safety-advice { margin: 8px 0 0; color: var(--ink-2); max-width: 52ch; }
+.lede, .safety-advice { overflow-wrap: anywhere; }
 
 .compare { margin-top: 26px; padding: 6px 20px 14px; border-radius: 14px; background: var(--raised); }
 .addr-row { display: grid; grid-template-columns: 110px 1fr 22px; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -38,10 +41,6 @@ body { width: auto; }
 .confirm .actions { margin-top: 14px; }
 .btn-danger { background: transparent; border-color: var(--danger); color: var(--danger-ink); }
 .btn-danger:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); }
-
-.block .why { margin-top: 18px; }
-.block .why summary { font-size: 16px; }
-.block .list li { font-size: 15.5px; }
 
 @media (max-width: 900px) {
   .block { grid-template-columns: 1fr; gap: 36px; padding-top: 32px; }

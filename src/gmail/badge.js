@@ -13,7 +13,7 @@
 //
 // Trackers never put a number on the icon: the running total is shown in the popup only.
 
-import { LEVELS, levelOf } from "../scoring/levels.js";
+import { LEVELS, levelOf, websiteBadgeLevel } from "../scoring/levels.js";
 import { getSettings } from "../settings.js";
 import { DOMAIN_DETECTION_READY } from "../config.js";
 import { websiteToBlock } from "../block/guard.js";
@@ -67,11 +67,11 @@ export async function badgeFor(tabId) {
     const key = `tab_${tabId}`;
     const { [key]: result } = await chrome.storage.session.get(key);
     const score = result?.riskScore;
-    if (result?.status === "complete" && Number.isFinite(score) && score >= 0 && score <= 65 &&
-        await websiteToBlock(result) === null) {
+    const level = websiteBadgeLevel(score);
+    if (result?.status === "complete" && level && await websiteToBlock(result) === null) {
       const tab = await chrome.tabs.get(tabId).catch(() => null);
       if ((tab?.pendingUrl || tab?.url) === result.url) {
-        return { text: String(score), color: LEVELS[score < 29 ? 0 : 1].badge, mood: "happy" };
+        return { text: String(score), color: level.badge, mood: "happy" };
       }
     }
   }

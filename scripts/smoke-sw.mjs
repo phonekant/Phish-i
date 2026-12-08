@@ -90,7 +90,7 @@ globalThis.fetch = async (url) => {
   }
   try {
     const body = readFileSync(join(ROOT, url.replace("chrome-extension://test/", "")), "utf8");
-    return { ok: true, json: async () => JSON.parse(body) };
+    return { ok: true, json: async () => JSON.parse(body), text: async () => body };
   } catch {
     throw new TypeError("Failed to fetch"); // what Chrome does for a missing packaged file
   }
@@ -116,7 +116,7 @@ async function check(name, fn) {
 
 await check("no errors while loading the service worker", () => assert.deepEqual(errors, []));
 await check("listeners registered at load time (Gmail, domains, trackers)", () => {
-  assert.equal(listeners["runtime.onMessage"]?.length, 3, "one onMessage listener per module");
+  assert.equal(listeners["runtime.onMessage"]?.length, 4, "one onMessage listener per module");
   for (const name of ["webNavigation.onBeforeNavigate", "webNavigation.onCommitted", "tabs.onRemoved", "tabs.onUpdated", "webRequest.onBeforeRequest", "storage.onChanged"]) {
     assert.ok(listeners[name]?.length >= 1, `${name} registered`);
   }
@@ -126,7 +126,7 @@ await check("tracker entity map loaded from trackers/data/entity_map.json", () =
 
 // ---- Message ownership ----
 const OWNED = ["phishi:signIn", "phishi:signOut", "phishi:status", "phishi:analyzeEmail", "phishi:activeEmail",
-  "GET_ACTIVE_TAB_RESULT", "GET_TAB_TRACKERS", "TOGGLE_BLOCKING", "TOGGLE_SITE_PAUSE"];
+  "GET_ACTIVE_TAB_RESULT", "GET_TAB_TRACKERS", "TOGGLE_BLOCKING", "TOGGLE_SITE_PAUSE", "phishi:getWebsiteWarning"];
 const NOT_OWNED = ["TRACKERS_UPDATED", "phishi:classifyLocal", "SOMETHING_ELSE"];
 const claims = (type) => listeners["runtime.onMessage"].filter((fn) =>
   fn({ type, tabId: NEWS_TAB, enabled: true, hostname: "news.example.com", paused: false, messageId: "probe" },
@@ -180,6 +180,45 @@ await check("DOMAIN_DETECTION_READY true: the Tranco fixture lookup runs and sto
 await navigate(NEWS_TAB, "https://news.example.com/again");
 await check("Tranco fixture: the next lookup uses the list in memory (no second download)", () => {
   assert.equal(fetched.filter((u) => u === TRANCO_DOWNLOAD).length, 1);
+});
+
+await check("the on-page warning is available only to the matching top-level yellow website", async () => {
+  const request = { type: "phishi:getWebsiteWarning" };
+  const url = mock.tabs.get(NEWS_TAB).url;
+  const sender = { tab: { id: NEWS_TAB }, frameId: 0, url };
+  const read = (extra = {}) => new Promise((resolve) => {
+    for (const listener of listeners["runtime.onMessage"]) {
+      if (listener(request, { ...sender, ...extra }, resolve) === true) return;
+    }
+    resolve(null);
+  });
+  const key = `tab_${NEWS_TAB}`;
+  const previous = session.get(key);
+  const result = { tabId: NEWS_TAB, url, status: "complete", hostname: "news.example.com",
+    verdict: "possible-impersonation", impersonatedDomains: ["example.com"] };
+  try {
+    for (const score of [28, 66]) {
+      session.set(key, { ...result, riskScore: score });
+      assert.equal(await read(), null);
+    }
+    for (const score of [29, 65]) {
+      session.set(key, { ...result, riskScore: score });
+      const warning = await read();
+      assert.equal(warning.message.tone, "tone-caution");
+      assert.match(warning.message.text, new RegExp(`Website risk score: ${score} out of 100`));
+      assert.equal(await read({ url: "https://other.example/" }), null);
+      assert.equal(await read({ frameId: 1 }), null);
+    }
+    session.set(key, { ...result, riskScore: 65,
+      homographsquattingVisualLookalikeMatches: ["paypal.com"] });
+    assert.equal(await read(), null);
+    await settings({ website: false });
+    session.set(key, { ...result, riskScore: 29 });
+    assert.equal(await read(), null);
+  } finally {
+    await settings({});
+    session.set(key, previous);
+  }
 });
 
 // ---- Storage keys ----

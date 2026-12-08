@@ -48,6 +48,7 @@ export function installChromeMock() {
     },
     tabs: {
       onRemoved: event("tabs.onRemoved"), onUpdated: event("tabs.onUpdated"),
+      sendMessage: async () => undefined,
       query: async () => [...tabs.values()], get: async (id) => tabs.get(id),
     },
   };
