@@ -4,8 +4,8 @@
     "sha256": "2f21d2245886c2ee7c64b5b515976d29bad0baed47b5fb9e23ff8779179a4393"
   },
   "README.md": {
-    "bytes": 6625,
-    "sha256": "4da5d483cc96df1c52bf4fc3d966b8c9ba616b8bc0540f0b7497b1d4d97b11a9"
+    "bytes": 6864,
+    "sha256": "96c81013a6162a72bea5309bac29018516c7b4f3fcb4ac4d96a9d19de20b4973"
   },
   "assets/context.onnx": {
     "bytes": 5933845,
@@ -17,11 +17,11 @@
   },
   "assets/fusion.onnx": {
     "bytes": 1133528,
-    "sha256": "9f7231a3b733e5433891bf63bcf00940dd4a3a4b7fdd18799aa3f942b232349e"
+    "sha256": "b00dc0776a82304106a05138763061aa9ecbc7103a1743c0f717e2b03259ed8b"
   },
   "assets/manifest.json": {
-    "bytes": 1226,
-    "sha256": "7cd06baffd7cd115025afbe44b210b380b2b141900490ea2c8f40cf4988507ef"
+    "bytes": 1221,
+    "sha256": "d357a3d1a190aaf4f503cd8aaaf564661bc700c68c1971c64e1c9e2d1e8c7d11"
   },
   "assets/semantic_tokenizer.json": {
     "bytes": 683666,
@@ -29,11 +29,11 @@
   },
   "assets/tables.bin": {
     "bytes": 13968760,
-    "sha256": "9d37c54f85be600d4ec05f2df6c6b0d8b317deab2ca858d762f7295e6702e478"
+    "sha256": "5f99fadaacadbc8871ba0b171ffaea590c9fab48d0c83559f43dcf4b4d828b38"
   },
   "browser-verification.json": {
-    "bytes": 2792,
-    "sha256": "91a447c6230a6d962051a75e7660e67139bf6a4b43248f5977f234a81ad45e0b"
+    "bytes": 2656,
+    "sha256": "c7c13319c5c366d799df668980c2f96a51da59e68e34e3958b2e4521fba783a4"
   },
   "check.html": {
     "bytes": 166,
@@ -52,16 +52,16 @@
     "sha256": "1b7e82ec893c6b3186d73e4e6d64852c27bc704b24824100d19a0aabea540fab"
   },
   "extension-verification.json": {
-    "bytes": 2865,
-    "sha256": "67c4de70bbaee90cc963998331d637ae3d291c10dcaa2ffec3f7219f47b024e6"
+    "bytes": 2873,
+    "sha256": "fd5e738b06119269cbacd96c22e60f66a228558e82faea1d9297eb40f0fcad09"
   },
   "features.mjs": {
     "bytes": 3496,
     "sha256": "e10e6c5d167d3b63765bdf4124f5dd75fd2923cc1608be68f780078fd4d22f2a"
   },
   "model-card.json": {
-    "bytes": 1919,
-    "sha256": "db29fbab2e0ba3f35f92f5bb07068445cee09bcc0bcdb89eb86f7a5d7e71b6c4"
+    "bytes": 4217,
+    "sha256": "6e1ae3426c0aab98fb4e9c3f65e1b2b773fae753bda2d43adaac19b1bf1220a0"
   },
   "package-lock.json": {
     "bytes": 6984,
@@ -76,12 +76,12 @@
     "sha256": "2c68408c011090c5a4be0453180c712b69937d39804a7b835737689402405f7d"
   },
   "synthetic-checks.json": {
-    "bytes": 27927,
-    "sha256": "587f7acb2332e71902c5c04ab76f745c4f0e2fb7325401376e4ee37780f7bbff"
+    "bytes": 27931,
+    "sha256": "98af1cac555032844fb871339e485b1113a4ed82a91d0d948cbea9d37ef01ff7"
   },
   "tiny_hashed_links.pt": {
-    "bytes": 20334636,
-    "sha256": "cc77c5acd1d650e422df1d741223456bac200dc881708bdaeaac013b8945c823"
+    "bytes": 20334252,
+    "sha256": "8beec5f9a091f3e7088127711231fc8ca581e0d6ccf9095a771271682ae58e24"
   },
   "vendor/README.md": {
     "bytes": 1123,

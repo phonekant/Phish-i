@@ -1,20 +1,20 @@
 {
   "format": "phishi-browser-evaluation-v1",
-  "source_sha256": "cc77c5acd1d650e422df1d741223456bac200dc881708bdaeaac013b8945c823",
+  "source_sha256": "8beec5f9a091f3e7088127711231fc8ca581e0d6ccf9095a771271682ae58e24",
   "tensors": {
-    "network.weights.weight": {
+    "network.bias": {
       "offset": 0,
-      "bytes": 3145728,
+      "bytes": 12,
       "shape": [
-        262144,
         3
       ],
       "dtype": "float32"
     },
-    "network.bias": {
-      "offset": 3145728,
-      "bytes": 12,
+    "network.weights.weight": {
+      "offset": 12,
+      "bytes": 3145728,
       "shape": [
+        262144,
         3
       ],
       "dtype": "float32"
