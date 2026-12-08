@@ -182,6 +182,22 @@ test("trusted hostname wins over its own homograph and fuzzy candidates", async 
   assert.deepEqual(result.typosquattingMatches, []);
 });
 
+test("unrelated websites have zero risk against www.gob.mx and www.googleapis.com", async () => {
+  const trustedDomains = ["www.gob.mx", "www.googleapis.com"];
+  const result1 = await detect("francislewishs.org", trustedDomains);
+  const result2 = await detect("smcisd.net", trustedDomains);
+  const result3 = await detect("falmouthschools.org", trustedDomains);
+
+  for (const result of [result1, result2, result3]) {
+    assert.equal(result.riskScore, 0);
+    assert.deepEqual(result.homographsquattingMatches, []);
+    assert.deepEqual(result.levelsquattingMatches, []);
+    assert.deepEqual(result.typosquattingMatches, []);
+    assert.deepEqual(result.combosquattingMatches, []);
+    assert.deepEqual(result.homographsquattingVisualLookalikeMatches, []);
+  }
+});
+
 test("IP addresses are returned as not-a-domain", async () => {
   const result = await detect("192.0.2.1", ["amazon.com"]);
   assert.equal(result.verdict, "not-a-domain");
