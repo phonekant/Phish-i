@@ -137,7 +137,8 @@ function getLabelSegments(candidateLabel) {
                 segments.push({
                     candidateBrand,
                     length,
-                    skeleton: getSkeleton(candidateBrand),
+                    // The brand part folds 0 to o like the added terms, so faceb00k matches facebook.
+                    skeleton: getComboTermSkeleton(candidateBrand),
                     addedTerms: [...termsBefore.terms, ...termsAfter.terms],
                     termMatchType: termsBefore.matchType === "skeleton" || termsAfter.matchType === "skeleton"
                         ? "skeleton"
@@ -194,7 +195,7 @@ function getBrandSkeletonIndex(brandIndex) {
     for (const brandLabel of brandIndex.keys()) {
         let trustedSkeleton;
         try {
-            trustedSkeleton = getSkeleton(brandLabel);
+            trustedSkeleton = getComboTermSkeleton(brandLabel);
         } catch {
             continue;
         }
