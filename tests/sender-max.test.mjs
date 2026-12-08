@@ -84,3 +84,13 @@ test("no maximum for mail that carries another person's content through a real p
   docusign.subject = "Please review and sign: Payment.pdf";
   assert.equal(maxFor(docusign), null);
 });
+
+test("a brand top-level domain is the brand's own domain", () => {
+  // Apple Card mail comes from post.applecard.apple. Only Apple can register names under .apple.
+  const real = email({ from: "no_reply@post.applecard.apple", name: "Apple Card Support", text: "Your Apple Card payment is due tomorrow." });
+  assert.equal(scoreEmail(real, { priorMessagesFromSender: 1 }).reasons.some((r) => r.id === "displayNameBrandSpoof"), false);
+  assert.equal(maxFor(real), KNOWN_SENDER_MAX);
+  // The brand name in the domain, but not as the top-level domain, is still a fake name.
+  const fake = email({ from: "no_reply@applecard-support.com", name: "Apple Card Support" });
+  assert.equal(scoreEmail(fake, { priorMessagesFromSender: 1 }).reasons.some((r) => r.id === "displayNameBrandSpoof"), true);
+});

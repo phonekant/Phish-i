@@ -14,6 +14,14 @@ import { KNOWN_PHISHING_DOMAINS } from "../data/known-phishing-domains.js";
 export const DEFAULT_SIMILARITY_THRESHOLD = 0.85;
 export const DEFAULT_MAX_MATCHES = 10;
 
+const skeletonIndexCache = new WeakMap();
+function indexOf(trustedDomains) {
+    if (!skeletonIndexCache.has(trustedDomains)) {
+        skeletonIndexCache.set(trustedDomains, buildSkeletonIndex(trustedDomains));
+    }
+    return skeletonIndexCache.get(trustedDomains);
+}
+
 function isIPv4(hostname) {
     return /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname);
 }
@@ -88,9 +96,11 @@ export async function detectSpoofing(
 
     // Allow callers (including deterministic tests) to provide a trusted list
     // without fetching the live Tranco list.
+    // Phish-i: the same list gives the same index. The worker passes the same top-10,000 array for
+    // each website, so the index is built once and not for each check (about 90 ms each time).
     const skeletonIndex = trustedDomains === undefined
         ? await generateSkeletonMap()
-        : buildSkeletonIndex(trustedDomains);
+        : indexOf(trustedDomains);
 
     // An exact hostname in the trusted list is treated as trusted.
     // Exact hostname matching avoids trusting attacker.example.com merely
