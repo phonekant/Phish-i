@@ -298,11 +298,15 @@ async function render() {
   if (gen !== renderGen) return;
   const signedIn = !!status?.data?.signedIn;
   renderSwitches(settings, signedIn);
-  await syncTrackerBlocking(settings);
-  if (gen !== renderGen) return;
-  await renderTrackers(settings);
-  if (gen !== renderGen) return;
+  await Promise.all([
+    renderVerdict(settings, signedIn, gen),
+    syncTrackerBlocking(settings).then(() => {
+      if (gen === renderGen) return renderTrackers(settings);
+    }),
+  ]);
+}
 
+async function renderVerdict(settings, signedIn, gen) {
   if (!settings.enabled) {
     return renderMessage({
       tone: "tone-caution", mood: "asleep", water: true, icon: "#i-caution",
