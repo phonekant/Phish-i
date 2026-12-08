@@ -205,7 +205,7 @@ await check("the on-page warning is available only to the matching top-level yel
       session.set(key, { ...result, riskScore: score });
       const warning = await read();
       assert.equal(warning.message.tone, "tone-caution");
-      assert.match(warning.message.text, new RegExp(`Website risk score: ${score} out of 100`));
+      assert.equal(warning.message.score, score);
       assert.equal(await read({ url: "https://other.example/" }), null);
       assert.equal(await read({ frameId: 1 }), null);
     }
