@@ -69,7 +69,8 @@ const gmailMessage = (id) => ({
 const TRANCO_API = "https://tranco-list.eu/api/lists/date/latest?subdomains=true";
 const TRANCO_DOWNLOAD = "https://tranco-list.eu/download/FIXTURE/full";
 const TRANCO_LIST = ["1,google.com", "2,example.com", "3,news.example.com", "4,paypal.com"].join("\n");
-let trancoUp = true;
+// Down at the start: the worker loads the list when it starts, and the outage check below needs no list in memory.
+let trancoUp = false;
 const json = (data) => ({ ok: true, status: 200, json: async () => data, text: async () => JSON.stringify(data) });
 
 const fetched = [];
