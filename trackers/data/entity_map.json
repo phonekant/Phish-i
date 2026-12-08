@@ -3464,6 +3464,11 @@
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
+  "ad.twinrdengine.com": {
+    "entity": "Adsupply",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
   "adsupply.com": {
     "entity": "Adsupply",
     "category": "Advertising",
@@ -4469,7 +4474,17 @@
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
-  "backbeatmedia.com": {
+  "adserver1-images.backbeatmedia.com": {
+    "entity": "BackBeat Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adserver1.backbeatmedia.com": {
+    "entity": "BackBeat Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bullseye.backbeatmedia.com": {
     "entity": "BackBeat Media",
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
@@ -4480,6 +4495,11 @@
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
   "popin.cc": {
+    "entity": "Baidu",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "tracenep.bidnest.cc": {
     "entity": "Baidu",
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
@@ -4899,6 +4919,11 @@
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
+  "tiktokw.us": {
+    "entity": "Bytedance",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
   "c1exchange.com": {
     "entity": "c1exchange",
     "category": "Advertising",
@@ -5156,6 +5181,11 @@
   },
   "leanplum.com": {
     "entity": "CleverTap",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bartererfaxtingling.com": {
+    "entity": "Clickadu",
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
@@ -6394,6 +6424,21 @@
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
+  "chmsrv.com": {
+    "entity": "ExoClick",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "chnsrv.com": {
+    "entity": "ExoClick",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "eln7dc.com": {
+    "entity": "ExoClick",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
   "exdynsrv.com": {
     "entity": "ExoClick",
     "category": "Advertising",
@@ -6409,12 +6454,27 @@
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
+  "opoxv.com": {
+    "entity": "ExoClick",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "pemsrv.com": {
+    "entity": "ExoClick",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
   "realsrv.com": {
     "entity": "ExoClick",
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
   "wpncdn.com": {
+    "entity": "ExoClick",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "zlinkw.com": {
     "entity": "ExoClick",
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
@@ -7360,6 +7420,11 @@
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
   "id5-sync.com": {
+    "entity": "ID5",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "id5-tech.io": {
     "entity": "ID5",
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
@@ -11719,11 +11784,6 @@
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
   },
-  "stripe.network": {
-    "entity": "Stripe",
-    "category": "Advertising",
-    "explanation": "Tracks your visits across websites to build an ad profile."
-  },
   "adscale.de": {
     "entity": "Str\u00f6er Core",
     "category": "Advertising",
@@ -12493,5 +12553,5465 @@
     "entity": "Underdog Media",
     "category": "Advertising",
     "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "underdogmedia.com": {
+    "entity": "Underdog Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "51network.com": {
+    "entity": "UniQlick",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wanmo.com": {
+    "entity": "UniQlick",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adeurope.com": {
+    "entity": "UnitedInternet",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "uimserv.net": {
+    "entity": "UnitedInternet",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "ad-stir.com": {
+    "entity": "UNITED Marketing Technologies",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "supersonicads.com": {
+    "entity": "Unity",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yellowblue.io": {
+    "entity": "Unity",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "unmectappic.com": {
+    "entity": "unmectappic.com",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "uol.com.br": {
+    "entity": "UOL",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "augme.com": {
+    "entity": "Upland",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "hipcricket.com": {
+    "entity": "Upland",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "leadlander.com": {
+    "entity": "Upland",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "localytics.com": {
+    "entity": "Upland",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "trackalyzer.com": {
+    "entity": "Upland",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "upravel.com": {
+    "entity": "Upravel",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "upsellit.com": {
+    "entity": "UpsellIt",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "up-value.de": {
+    "entity": "up-value",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "survata.com": {
+    "entity": "UpWave",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "lytiks.com": {
+    "entity": "USA TODAY",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "pointroll.com": {
+    "entity": "USA TODAY",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "reachlocal.com": {
+    "entity": "USA TODAY",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "rlcdn.net": {
+    "entity": "USA TODAY",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "rlets.com": {
+    "entity": "USA TODAY",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wordstream.com": {
+    "entity": "USA TODAY",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "utarget.ru": {
+    "entity": "UTarget",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "utiq-aws.net": {
+    "entity": "Utiq",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "utiqcontent.com": {
+    "entity": "Utiq",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "valuead.com": {
+    "entity": "Value Ad",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adimg.net": {
+    "entity": "ValueCommerce",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adlantis.jp": {
+    "entity": "ValueCommerce",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "valuecommerce.com": {
+    "entity": "ValueCommerce",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "buzzparadise.com": {
+    "entity": "Vanksen",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "amigos.com": {
+    "entity": "Various",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "getiton.com": {
+    "entity": "Various",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "medley.com": {
+    "entity": "Various",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "nostringsattached.com": {
+    "entity": "Various",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "various.com": {
+    "entity": "Various",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "admicro.vn": {
+    "entity": "VCCorp",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vcmedia.vn": {
+    "entity": "VCCorp",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adotube.com": {
+    "entity": "VDX",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "exponential.com": {
+    "entity": "VDX",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "fulltango.com": {
+    "entity": "VDX",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "tribalfusion.com": {
+    "entity": "VDX",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vdx.tv": {
+    "entity": "VDX",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "veeseo.com": {
+    "entity": "Veeseo",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adsvelocity.com": {
+    "entity": "Velocity Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mobclix.com": {
+    "entity": "Velti",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "velti.com": {
+    "entity": "Velti",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adinplay.com": {
+    "entity": "Venatus",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "venatusmedia.com": {
+    "entity": "Venatus",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vntsm.com": {
+    "entity": "Venatus",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "veoxa.com": {
+    "entity": "Veoxa",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "brand.net": {
+    "entity": "Vericast",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "maxpointinteractive.com": {
+    "entity": "Vericast",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mxptint.net": {
+    "entity": "Vericast",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "versium.com": {
+    "entity": "Versium",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "verticalhealth.net": {
+    "entity": "VerticalHealth",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "verticalresponse.com": {
+    "entity": "VerticalResponse",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vresp.com": {
+    "entity": "VerticalResponse",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "clickdistrict.com": {
+    "entity": "VerveGroup",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "creative-serving.com": {
+    "entity": "VerveGroup",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "lkqd.com": {
+    "entity": "VerveGroup",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "lkqd.net": {
+    "entity": "VerveGroup",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "smaato.com": {
+    "entity": "VerveGroup",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "smaato.net": {
+    "entity": "VerveGroup",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vevorstatic.com": {
+    "entity": "VEVOR",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "i.viafoura.co": {
+    "entity": "Viafoura",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adelphic.com": {
+    "entity": "Viant",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adviva.net": {
+    "entity": "Viant",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "ipredictive.com": {
+    "entity": "Viant",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "sitemeter.com": {
+    "entity": "Viant",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "specificclick.net": {
+    "entity": "Viant",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "specificmedia.com": {
+    "entity": "Viant",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vindicosuite.com": {
+    "entity": "Viant",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vibe.co": {
+    "entity": "Vibe",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "intellitxt.com": {
+    "entity": "Vibrant Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "picadmedia.com": {
+    "entity": "Vibrant Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vibrantmedia.com": {
+    "entity": "Vibrant Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vic-m.co": {
+    "entity": "VicinityMedia",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "videoamp.com": {
+    "entity": "VideoAmp",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vidoomy.com": {
+    "entity": "Vidoomy",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vinid.net": {
+    "entity": "Vingroup",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adition.com": {
+    "entity": "VirtualMinds",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yieldlab.de": {
+    "entity": "VirtualMinds",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yieldlab.net": {
+    "entity": "VirtualMinds",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "visarity.com": {
+    "entity": "Visarity",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "visbrands.com": {
+    "entity": "VisibleBrands",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "cpm.vistarsagency.com": {
+    "entity": "ViSTARS",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "sync.vistarsagency.com": {
+    "entity": "ViSTARS",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "visually-io.com": {
+    "entity": "Visually",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bidtheatre.com": {
+    "entity": "Vitec Software Group",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vlcapi.net": {
+    "entity": "vlcapi.net",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "zadn.vn": {
+    "entity": "VNG Group",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vocento.com": {
+    "entity": "Vocento",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vocstatic.com": {
+    "entity": "Vocento",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "nytrng.com": {
+    "entity": "Voltn",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "concert.io": {
+    "entity": "Vox Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vrtcal.com": {
+    "entity": "vrtcal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vserv.com": {
+    "entity": "Vserv",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vserv.mobi": {
+    "entity": "Vserv",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mediabong.com": {
+    "entity": "Vuble",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "contentwidgets.net": {
+    "entity": "Wahoha",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wahoha.com": {
+    "entity": "Wahoha",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adchemy.com": {
+    "entity": "Walmart",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "getpolymorph.com": {
+    "entity": "Walmart",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "getwarmly.com": {
+    "entity": "Warmly",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bleacherreport.net": {
+    "entity": "Warner Bros. Discovery",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "zedo.com": {
+    "entity": "Warner Bros. Discovery",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "warumbistdusoarm.space": {
+    "entity": "Warumbistdusoarm",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wayfair.com": {
+    "entity": "Wayfair",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "goutee.top": {
+    "entity": "WebediaGroup",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "webeyez.com": {
+    "entity": "Webeyez Analytics",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "marketingcloudfx.com": {
+    "entity": "Web FX",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "webmecanik.com": {
+    "entity": "Webmecanik",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "weborama.com": {
+    "entity": "Weborama",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "weborama.fr": {
+    "entity": "Weborama",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "webtraffic.se": {
+    "entity": "Webtraffic",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "webtrends-optimize.com": {
+    "entity": "Webtrends Optimize",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wiredminds.com": {
+    "entity": "WiredMinds",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wiredminds.de": {
+    "entity": "WiredMinds",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wisepops.com": {
+    "entity": "Wisepops",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wisepops.net": {
+    "entity": "Wisepops",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "doyouad.com": {
+    "entity": "Wise R&D",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wpadmngr.com": {
+    "entity": "wpadmngr",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bannerconnect.net": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "decdna.net": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "decideinteractive.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "gmads.net": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "groupm.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "kantarmedia.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mecglobal.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mindshare.nl": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mookie1.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "plista.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "pm14.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "quisma.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "quismatch.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "realmedia.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "themig.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "xaded.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "xaxis.com": {
+    "entity": "WPP",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adonnetwork.com": {
+    "entity": "WPromote",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "primevisibility.com": {
+    "entity": "WPromote",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "urtbk.com": {
+    "entity": "WPromote",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wpshsdk.com": {
+    "entity": "wpshsdk.com",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "behave.com": {
+    "entity": "Wunderkind",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bounceexchange.com": {
+    "entity": "Wunderkind",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bouncex.com": {
+    "entity": "Wunderkind",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bouncex.net": {
+    "entity": "Wunderkind",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wknd.ai": {
+    "entity": "Wunderkind",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "wunderkind.co": {
+    "entity": "Wunderkind",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "admanager-xertive.com": {
+    "entity": "Xertive Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "xertivemedia.com": {
+    "entity": "Xertive Media",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adoftheyear.com": {
+    "entity": "Xindu Cinema",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "webtraxs.com": {
+    "entity": "Xometry",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adplan-ds.com": {
+    "entity": "Xrost DS",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "ads.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adserver.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adsonar.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adtech.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adtech.de": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adtechjp.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adtechus.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "advertising.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "aolcloud.net": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "atwola.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bluelithium.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "brightroll.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "btrll.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "dapper.net": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "flurry.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "interclick.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "joystiq.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "js7k.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "jumptap.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "marketingsolutions.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mydas.mobi": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "nexage.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "oath.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "overture.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "pictela.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "pictela.net": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "rightmedia.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "rmxads.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "tacoda.net": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "vidible.tv": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yahoo.net": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "ybp.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yieldmanager.com": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yieldmanager.net": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yldmgrimg.net": {
+    "entity": "Yahoo!",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adfox.ru": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "adfox.yandex.ru": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "an.yandex.ru": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "awaps.yandex.ru": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "bs.yandex.ru": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mc.yandex.com": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mc.yandex.md": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "mc.yandex.ru": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "web-visor.com": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "webvisor.com": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "webvisor.org": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yandex.ru/ads/": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yandex.ru/clck/click": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yandex.ru/clck/counter": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yandex.ru/cycounter": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yandex.ru/portal/set/any": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yandex.ru/set/s/rsya-tag-users/data": {
+    "entity": "Yandex",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "clientgear.com": {
+    "entity": "Yeahmobi",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "attracto.com": {
+    "entity": "YellowHammer",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "clickhype.com": {
+    "entity": "YellowHammer",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yhmg.com": {
+    "entity": "YellowHammer",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yesads.com": {
+    "entity": "Yes Ads",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yieldads.com": {
+    "entity": "YieldAds",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yldbt.com": {
+    "entity": "YieldBot",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yieldbuild.com": {
+    "entity": "YieldBuild",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yieldlove-ad-serving.net": {
+    "entity": "yieldlove-ad-serving.net",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yieldmo.com": {
+    "entity": "Yieldmo",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "ymmobi.com": {
+    "entity": "ymmobi.com",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "visx.net": {
+    "entity": "YOC",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yoc-performance.com": {
+    "entity": "YOC",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "yoc.com": {
+    "entity": "YOC",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "p.yotpo.com": {
+    "entity": "Yotpo",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "affasi.com": {
+    "entity": "Zaful",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "gw-ec.com": {
+    "entity": "Zaful",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "zaful.com": {
+    "entity": "Zaful",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "zatnoh.com": {
+    "entity": "zatnoh",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "marinsm.com": {
+    "entity": "Zax",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "zeotap.com": {
+    "entity": "Zeotap",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "insightgrit.com": {
+    "entity": "Zeta Email Solutions",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "boomtrain.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "ignitionone.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "ignitionone.net": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "liadm.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "liveintent.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "rezync.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "rfihub.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "rfihub.net": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "rocketfuel.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "sail-horizon.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "sail-personalize.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "searchignite.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "xplusone.com": {
+    "entity": "ZetaGlobal",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "communicatorcorp.com": {
+    "entity": "ZiffDavis",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "netshelter.com": {
+    "entity": "ZiffDavis",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "netshelter.net": {
+    "entity": "ZiffDavis",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "cdn.quadpay.com": {
+    "entity": "Zip",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "clickagy.com": {
+    "entity": "ZoomInfo",
+    "category": "Advertising",
+    "explanation": "Tracks your visits across websites to build an ad profile."
+  },
+  "63squares.com": {
+    "entity": "63 Squares",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "abtasty.com": {
+    "entity": "ABTasty",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "roeyecdn.com": {
+    "entity": "Acceleration Partners",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "monsido.com": {
+    "entity": "Acquia",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "3dstats.com": {
+    "entity": "AddFreeStats",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "addfreestats.com": {
+    "entity": "AddFreeStats",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "adobedc.net": {
+    "entity": "Adobe",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "livefyre.com": {
+    "entity": "Adobe",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mktoresp.com": {
+    "entity": "Adobe",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sitestat.com": {
+    "entity": "Adobe",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bluecava.com": {
+    "entity": "Adstra",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "advombat.ru": {
+    "entity": "aidata",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "aidata.me": {
+    "entity": "aidata",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "airship.com": {
+    "entity": "Airship",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "asnapieu.com": {
+    "entity": "Airship",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "aswpsdkus.com": {
+    "entity": "Airship",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "abmr.net": {
+    "entity": "Akamai",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "akstat.io": {
+    "entity": "Akamai",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "go-mpulse.net": {
+    "entity": "Akamai",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "pxlclnmdecom-a.akamaihd.net": {
+    "entity": "Akamai",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cnzz.com": {
+    "entity": "AlibabaGroup",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive0.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive1.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive2.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive3.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive4.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive5.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive6.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive7.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive8.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "websitealive9.com": {
+    "entity": "Alive5",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "amazingcounters.com": {
+    "entity": "Amazing Counters",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "alexa.com": {
+    "entity": "Amazon",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "alexametrics.com": {
+    "entity": "Amazon",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "images-na.ssl-images-amazon.com": {
+    "entity": "Amazon",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ttvnw.net": {
+    "entity": "Amazon",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cdn-net.com": {
+    "entity": "American Express",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "amocrm.ru": {
+    "entity": "amoCRM",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "amplitude.com": {
+    "entity": "Amplitude",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "anormal-media.de": {
+    "entity": "anormal-media.de",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "woopra-ns.com": {
+    "entity": "Appier",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "woopra.com": {
+    "entity": "Appier",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "atoomic.com": {
+    "entity": "Atoomic.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "attracta.com": {
+    "entity": "Attracta",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "aamapiv2.com": {
+    "entity": "AuditedMedia",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "clicktracks.com": {
+    "entity": "Aurea",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "lyris.com": {
+    "entity": "Aurea",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "intensedebate.com": {
+    "entity": "Automattic",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "polldaddy.com": {
+    "entity": "Automattic",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "w3roi.com": {
+    "entity": "Awio",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "shoutcast.com": {
+    "entity": "Azerion",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "b3mxnuvcer.com": {
+    "entity": "b3mxnuvcer",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "baidu.com": {
+    "entity": "Baidu",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bdstatic.com": {
+    "entity": "Baidu",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tns-cs.net": {
+    "entity": "BainCapital",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tnsglobal.com": {
+    "entity": "BainCapital",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "pixel.barion.com": {
+    "entity": "Barion",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "curalate.com": {
+    "entity": "Bazaarvoice",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "9c9media.ca": {
+    "entity": "Bell Media",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "belstat.be": {
+    "entity": "Belstat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "belstat.com": {
+    "entity": "Belstat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "belstat.de": {
+    "entity": "Belstat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "belstat.fr": {
+    "entity": "Belstat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "belstat.nl": {
+    "entity": "Belstat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "betssonpalantir.com": {
+    "entity": "BetssonPalantir",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bnbstatic.com": {
+    "entity": "Binance",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bitrix.info": {
+    "entity": "Bitrix24",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ec.editmysite.com": {
+    "entity": "Block",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "blueconic.net": {
+    "entity": "BlueConic",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bluemetrix.com": {
+    "entity": "Bluemetrix",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bmmetrix.com": {
+    "entity": "Bluemetrix",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "btttag.com": {
+    "entity": "BlueTriangle",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "compuware.com": {
+    "entity": "BMC",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ml314.com": {
+    "entity": "Bombora",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "rtoaster.jp": {
+    "entity": "BrainPad",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "branica.com": {
+    "entity": "Branica",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bubblestat.com": {
+    "entity": "Bubblestat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bufferapp.com": {
+    "entity": "Buffer",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bunchball.com": {
+    "entity": "Bunchball",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "buysafe.com": {
+    "entity": "buySAFE",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tctm.co": {
+    "entity": "CallTrackingMetrics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "11ctch.com": {
+    "entity": "Catch",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "8ctch.com": {
+    "entity": "Catch",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "3gl.net": {
+    "entity": "Catchpoint",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cdnbasket.net": {
+    "entity": "cdnbasket.net",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "conduit-banners.com": {
+    "entity": "CFi",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "conduit-services.com": {
+    "entity": "CFi",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "conduit.com": {
+    "entity": "CFi",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "chartbeat.com": {
+    "entity": "Chartbeat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "chartbeat.net": {
+    "entity": "Chartbeat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "d.rageagainstthesoap.com": {
+    "entity": "CHEQ",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "maggieeatstheangel.com": {
+    "entity": "CHEQ",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "appdynamics.com": {
+    "entity": "Cisco",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "smartlook.com": {
+    "entity": "Cisco",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "civicscience.com": {
+    "entity": "Civic Science",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "claydar.com": {
+    "entity": "Clay",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "clevertap-prod.com": {
+    "entity": "CleverTap",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "clevertap.com": {
+    "entity": "CleverTap",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "clickdensity.com": {
+    "entity": "Clickdensity",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cloudflareinsights.com": {
+    "entity": "Cloudflare",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cedexis.com": {
+    "entity": "Cloud Software Group",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cedexis.net": {
+    "entity": "Cloud Software Group",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "clustrmaps.com": {
+    "entity": "ClustrMaps",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "app.trialfire.com": {
+    "entity": "Cognition",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cdn.trialfire.com": {
+    "entity": "Cognition",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cohesionapps.com": {
+    "entity": "cohesionapps.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "collective.com": {
+    "entity": "Collective",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "com.com": {
+    "entity": "com.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "markmonitor.com": {
+    "entity": "Com Laude",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tagcommander.com": {
+    "entity": "CommandersAct",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "certifica.com": {
+    "entity": "comScore",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "comscore.com": {
+    "entity": "comScore",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mdotlabs.com": {
+    "entity": "comScore",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "scorecardresearch.com": {
+    "entity": "comScore",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "voicefive.com": {
+    "entity": "comScore",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "zqtk.net": {
+    "entity": "comScore",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "clicktale.com": {
+    "entity": "ContentSquare",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "clicktale.net": {
+    "entity": "ContentSquare",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "contentsquare.net": {
+    "entity": "ContentSquare",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "heapanalytics.com": {
+    "entity": "ContentSquare",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "hotjar.com": {
+    "entity": "ContentSquare",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "hotjar.io": {
+    "entity": "ContentSquare",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "pantherssl.com": {
+    "entity": "ContentSquare",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "contents-search-windows.com": {
+    "entity": "contents-search-windows.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "convertexperiments.com": {
+    "entity": "convertexperiments.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "convert.com": {
+    "entity": "Convert Insights",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "reedge.com": {
+    "entity": "Convert Insights",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "convertlanguage.com": {
+    "entity": "convertlanguage.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "conviva.com": {
+    "entity": "Conviva",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cetrk.com": {
+    "entity": "Crazy Egg",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "crazyegg.com": {
+    "entity": "Crazy Egg",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "croomaingly.com": {
+    "entity": "croomaingly.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cuebiq.com": {
+    "entity": "Cuebiq",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "d2lyx5ly60ksu3.cloudfront.net": {
+    "entity": "d2lyx5ly60ksu3.cloudfront.net",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "browser-http-intake.logs.datadoghq.com": {
+    "entity": "DataDog",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "browser-intake-datadoghq.com": {
+    "entity": "DataDog",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "datadoghq.eu": {
+    "entity": "DataDog",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "http-intake.logs.datadoghq.com": {
+    "entity": "DataDog",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "http-intake.logs.us5.datadoghq.com": {
+    "entity": "DataDog",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "rum-http-intake.logs.datadoghq.com": {
+    "entity": "DataDog",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sentry-intake.datadoghq.com": {
+    "entity": "DataDog",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "datafa.st": {
+    "entity": "DataFast",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "dbankly.com": {
+    "entity": "dbankly.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "leadfeeder.com": {
+    "entity": "Dealfront ",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "company-target.com": {
+    "entity": "Demandbase",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "demandbase.com": {
+    "entity": "Demandbase",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "merkleinc.com": {
+    "entity": "Dentsu",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "lightboxcdn.com": {
+    "entity": "Digioh",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "dns-finder.com": {
+    "entity": "DNS-Finder",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "trackedweb.net": {
+    "entity": "Dotdigital",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "doubleverify.com": {
+    "entity": "DoubleVerify",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "dtscdn.com": {
+    "entity": "dtscdn.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "eyeota.net": {
+    "entity": "Dun & Bradstreet",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "dwstat.cn": {
+    "entity": "dwstat.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "researchnow.com": {
+    "entity": "Dynata",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "valuedopinions.co.uk": {
+    "entity": "Dynata",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "axf8.net": {
+    "entity": "Dynatrace",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "dynatrace.com": {
+    "entity": "Dynatrace",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "gomez.com": {
+    "entity": "Dynatrace",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "d9stats.com": {
+    "entity": "ECOtanka Global",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webclicktracker.com": {
+    "entity": "EcreativeWorks",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "clickability.com": {
+    "entity": "Edgio",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "limelight.com": {
+    "entity": "Edgio",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "llnwd.net": {
+    "entity": "Edgio",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "edkt.io": {
+    "entity": "edkt.io",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "edw.edmunds.com": {
+    "entity": "Edmunds",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "do-not-tracker.org": {
+    "entity": "EFF",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "eviltracker.net": {
+    "entity": "EFF",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "trackersimulator.org": {
+    "entity": "EFF",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "speedcurve.com": {
+    "entity": "Embrace",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "eproof.com": {
+    "entity": "eProof.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "etracker.com": {
+    "entity": "etracker",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "etracker.de": {
+    "entity": "etracker",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sedotracker.com": {
+    "entity": "etracker",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sedotracker.de": {
+    "entity": "etracker",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "eulerian.com": {
+    "entity": "Eulerian Technologies",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "eulerian.net": {
+    "entity": "Eulerian Technologies",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mandatory.com": {
+    "entity": "Evolve Media",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "extreme-dm.com": {
+    "entity": "eXTReMe digital",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "extremetracking.com": {
+    "entity": "eXTReMe digital",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "feedjit.com": {
+    "entity": "Feedjit",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "figpii.com": {
+    "entity": "FigPii",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "fpnpmcdn.net": {
+    "entity": "FingerprintJS",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "openfpcdn.io": {
+    "entity": "FingerprintJS",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "flattr.com": {
+    "entity": "Flattr",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "footprintlive.com": {
+    "entity": "Footprint",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "api.fouanalytics.com": {
+    "entity": "FouAnalytics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "yabidos.com": {
+    "entity": "Fraudlogix",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "freeonlineusers.com": {
+    "entity": "Free Online Users",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "free-pagerank.com": {
+    "entity": "Free-PageRank.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "antifraudjs.friends2follow.com": {
+    "entity": "Friends2Follow",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "fullstory.com": {
+    "entity": "Fullstory",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sentry-cdn.com": {
+    "entity": "FunctionalSoftware",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sentry.io": {
+    "entity": "FunctionalSoftware",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "fndrsp.net": {
+    "entity": "FundraiseUp",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "audienceinsights.net": {
+    "entity": "GamerAfter",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cdn.gbqofs.com": {
+    "entity": "gbqofs.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "boldchat.com": {
+    "entity": "Genesys",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cdn.getdeviceinf.com": {
+    "entity": "getdeviceinf.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "getsatisfaction.com": {
+    "entity": "Get Satisfaction",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "getsitecontrol.com": {
+    "entity": "GetSiteControl",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sessioncam.com": {
+    "entity": "GlassBox",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "trafficfacts.com": {
+    "entity": "Go Daddy",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "godpvqnszo.com": {
+    "entity": "godpvqnszo.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "analytics.google.com": {
+    "entity": "Google",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "crashlytics.com": {
+    "entity": "Google",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "google-analytics.com": {
+    "entity": "Google",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "googleoptimize.com": {
+    "entity": "Google",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "merchant-center-analytics.goog": {
+    "entity": "Google",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "postrank.com": {
+    "entity": "Google",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "gosquared.com": {
+    "entity": "GoSquared",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "gostats.com": {
+    "entity": "GoStats",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "graphenedigitalanalytics.in": {
+    "entity": "GrapheneMedia",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "growthbuddy.app": {
+    "entity": "GrowthBuddy",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "gtop.ro": {
+    "entity": "GTop",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "gtopstats.com": {
+    "entity": "GTop",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "hrcdn.net": {
+    "entity": "Hacker Rank",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "haloscan.com": {
+    "entity": "Haloscan",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "raasnet.com": {
+    "entity": "Hearst",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "anormal-tracker.de": {
+    "entity": "Hechler & Nickel",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "helpscout.net": {
+    "entity": "HelpScout",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "histats.com": {
+    "entity": "Histats",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "hitsniffer.com": {
+    "entity": "Hit Sniffer",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "2467april2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "2495may2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "2514june2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "2522june2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "apnewsregistry.com": {
+    "entity": "hotels-antalya.net",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "hsprotect.net": {
+    "entity": "hsprotect.net",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "hs-analytics.net": {
+    "entity": "HubSpot",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "metrics-fe-eu1.hubspot.com": {
+    "entity": "HubSpot",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "metrics-fe-na1.hubspot.com": {
+    "entity": "HubSpot",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "api.iafstats.com": {
+    "entity": "iafstats.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cmcore.com": {
+    "entity": "IBM",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "coremetrics.com": {
+    "entity": "IBM",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "eventtracking-log.services.video.ibm.com": {
+    "entity": "IBM",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "instana.io": {
+    "entity": "IBM",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "icfcdn.com": {
+    "entity": "ICF Technology",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "illiweb.com": {
+    "entity": "illiweb.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "metricscube.io": {
+    "entity": "INBS.software",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "infernotions.com": {
+    "entity": "Infernotions",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "infonline.de": {
+    "entity": "INFOnline",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ioam.de": {
+    "entity": "INFOnline",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "iocnt.net": {
+    "entity": "INFOnline",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ivwbox.de": {
+    "entity": "INFOnline",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "hotlog.ru": {
+    "entity": "InfoStars",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "piwik.org": {
+    "entity": "InnoCraft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "wideangle.co": {
+    "entity": "Input Objects",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "inrix.com": {
+    "entity": "Inrix",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "inspectlet.com": {
+    "entity": "Inspectlet",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "domodomain.com": {
+    "entity": "IntelligenceFocus",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "onthe.io": {
+    "entity": "iotechnologies",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ipqualityscore.com": {
+    "entity": "IPQualityScore",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "islay.tech": {
+    "entity": "iSlaymetrics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "itisatracker.com": {
+    "entity": "ItIsATracker",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "onestat.com": {
+    "entity": "ITRS Group",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "uptrends.com": {
+    "entity": "ITRS Group",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "jivosite.com": {
+    "entity": "JivoChat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "js-kit.com": {
+    "entity": "JSKit",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "jwpltx.com": {
+    "entity": "JWP Connatix",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "longtailvideo.com": {
+    "entity": "JWP Connatix",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ltassrv.com": {
+    "entity": "JWP Connatix",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "keymetric.net": {
+    "entity": "KeyMetric",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "keytiles.com": {
+    "entity": "Keytiles",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "k5a.io": {
+    "entity": "Kilkaya",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "kissmetrics.io": {
+    "entity": "Kissmetrics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ipapi.co": {
+    "entity": "Kloudend",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "linezing.com": {
+    "entity": "LineZing",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "logdy.com": {
+    "entity": "Logdy",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "loop11.com": {
+    "entity": "Loop11",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "luckyorange.com": {
+    "entity": "LuckyOrange",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "luckyorange.net": {
+    "entity": "LuckyOrange",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "lynchpin.com": {
+    "entity": "Lynchpin",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "lypn.com": {
+    "entity": "Lynchpin",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "m156b.com": {
+    "entity": "m156b.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "m2911p.com": {
+    "entity": "m2911p.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "serviceclic.com": {
+    "entity": "MA Aporia LTD",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "assets.macysassets.com": {
+    "entity": "Macy's",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "magiceden.dev": {
+    "entity": "Magic Eden",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webtrekk.com": {
+    "entity": "Mapp",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webtrekk.net": {
+    "entity": "Mapp",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "wt-eu02.net": {
+    "entity": "Mapp",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "wt-safetag.com": {
+    "entity": "Mapp",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "marktest.com": {
+    "entity": "Marktest",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "marktest.pt": {
+    "entity": "Marktest",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "geoip-js.com": {
+    "entity": "MaxMind",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "maxmind.com": {
+    "entity": "MaxMind",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mmapiws.com": {
+    "entity": "MaxMind",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "scanalert.com": {
+    "entity": "McAfee",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "m314xw.com": {
+    "entity": "MCW Consulting",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "kampyle.com": {
+    "entity": "Medallia",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "medallia.com": {
+    "entity": "Medallia",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "estat.com": {
+    "entity": "M\u00e9diam\u00e9trie-eStat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "y-track.com": {
+    "entity": "Mediarithmics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sesamestats.com": {
+    "entity": "Mediascope",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tns-counter.ru": {
+    "entity": "Mediascope",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tazeros.com": {
+    "entity": "Media Zoom",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "medtargetsystem.com": {
+    "entity": "medtargetsystem.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "megpxs.com": {
+    "entity": "megpxs.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "datasift.com": {
+    "entity": "MeltWater",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tweetmeme.com": {
+    "entity": "MeltWater",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mentionideablit.com": {
+    "entity": "mentionideablit.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "manuscdn.com": {
+    "entity": "Meta",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "clarity.ms": {
+    "entity": "Microsoft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "dc.services.visualstudio.com": {
+    "entity": "Microsoft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "footprintdns.com": {
+    "entity": "Microsoft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "inq.com": {
+    "entity": "Microsoft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "live.net": {
+    "entity": "Microsoft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "microsoftstore.com": {
+    "entity": "Microsoft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "officelive.com": {
+    "entity": "Microsoft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "touchcommerce.com": {
+    "entity": "Microsoft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mixpanel.com": {
+    "entity": "Mixpanel",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mxpnl.com": {
+    "entity": "Mixpanel",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mlytics.com": {
+    "entity": "Mlytics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mongoosemetrics.com": {
+    "entity": "Mongoose Metrics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "monitus.net": {
+    "entity": "Monitus",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mouseflow.com": {
+    "entity": "Mouseflow",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mpeasylink.com": {
+    "entity": "mpeasylink.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "thecounter.com": {
+    "entity": "MTY Food Group",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mmcdn.com": {
+    "entity": "Multi Media LLC",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "muxanalytics.com": {
+    "entity": "Mux",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mycounter.com.ua": {
+    "entity": "MyCounter",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "myfonts.net": {
+    "entity": "MyFonts",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mypagerank.net": {
+    "entity": "MyPagerank.Net",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "narrative.io": {
+    "entity": "Narrative",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "newsinc.com": {
+    "entity": "NDN",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ubermedia.com": {
+    "entity": "Near",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nedstatbasic.net": {
+    "entity": "nedstatbasic",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nereserv.com": {
+    "entity": "nereserv.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "hitslink.com": {
+    "entity": "Net Applications",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "hitsprocessor.com": {
+    "entity": "Net Applications",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "netapplications.com": {
+    "entity": "Net Applications",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mimg.127.net": {
+    "entity": "Netease",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "newrelic.com": {
+    "entity": "New Relic",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nr-data.net": {
+    "entity": "New Relic",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "p.nfltags.com": {
+    "entity": "NFL",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nielsen.com": {
+    "entity": "Nielsen",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "gfk.com": {
+    "entity": "NIQ",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nurago.com": {
+    "entity": "NIQ",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nurago.de": {
+    "entity": "NIQ",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sensic.net": {
+    "entity": "NIQ",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nocodelytics.com": {
+    "entity": "Nocodelytics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "noibu.com": {
+    "entity": "Noibu",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "kissmetrics.com": {
+    "entity": "NPDigital",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nwwais.com": {
+    "entity": "nwwais.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "observerapp.com": {
+    "entity": "Observer",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "omni-databank.com": {
+    "entity": "omni-databank.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "behavioralengine.com": {
+    "entity": "OnAudience",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "livecamcdn.com": {
+    "entity": "OnCam",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ooyala.com": {
+    "entity": "Ooyala",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "blogcounter.de": {
+    "entity": "OpenSourceCMS.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ipcounter.de": {
+    "entity": "OpenSourceCMS.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "openstat.ru": {
+    "entity": "Openstat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "spylog.com": {
+    "entity": "Openstat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "opentracker.net": {
+    "entity": "Opentracker",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "logx.optimizely.com": {
+    "entity": "Optimizely",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "peerius.com": {
+    "entity": "Optimizely",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "atgsvcs.com": {
+    "entity": "Oracle",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "eloqua.com": {
+    "entity": "Oracle",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "instantservice.com": {
+    "entity": "Oracle",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "oewa.at": {
+    "entity": "\u00d6WA",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "p7cloud.net": {
+    "entity": "p7cloud.net",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "pendo.io": {
+    "entity": "Pendo",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "persianstat.com": {
+    "entity": "PersianStat.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "phonalytics.com": {
+    "entity": "Phonalytics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "phpmyvisites.us": {
+    "entity": "phpMyVisites",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "at-o.net": {
+    "entity": "Piano",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "aticdn.net": {
+    "entity": "Piano",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "atinternet.com": {
+    "entity": "Piano",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "xiti.com": {
+    "entity": "Piano",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "pixanalytics.com": {
+    "entity": "PixAnalytics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "plausible.io": {
+    "entity": "Plausible",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "opolen.com.br": {
+    "entity": "Polen",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "v12data.com": {
+    "entity": "PorchGroupMedia",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "v12group.com": {
+    "entity": "PorchGroupMedia",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "posthog.com": {
+    "entity": "PostHog",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "blaze.com": {
+    "entity": "ProlificTrade",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "kissinsights.com": {
+    "entity": "ProProfs",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "qualaroo.com": {
+    "entity": "ProProfs",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "despegar.com": {
+    "entity": "Prosus",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "pubnub.com": {
+    "entity": "PubNub",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "quantummetric.com": {
+    "entity": "QuantumMetric",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "quintelligence.com": {
+    "entity": "Quintelligence",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "gogrid.com": {
+    "entity": "Rackspace",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "radarurl.com": {
+    "entity": "RadarURL",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "perfdrive.com": {
+    "entity": "Radware",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "thirdwatch.ai": {
+    "entity": "RazorPay",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "rdrctgoweb.com": {
+    "entity": "rdrctgoweb.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "rbl.ms": {
+    "entity": "RebelMouse",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "gaug.es": {
+    "entity": "ReportGarden",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "analytics.responsiveads.com": {
+    "entity": "ResponsiveAds",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "betrad.com": {
+    "entity": "Rezolve Ai",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ridicdn.net": {
+    "entity": "Ridi",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ringier.cz": {
+    "entity": "Ringier",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "riskified.com": {
+    "entity": "Riskified",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mparticle.com": {
+    "entity": "Rokt",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "rollick.io": {
+    "entity": "Rollick",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "getclicky.com": {
+    "entity": "Roxr",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "roxr.net": {
+    "entity": "Roxr",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "staticstuff.net": {
+    "entity": "Roxr",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "safe-iplay.com": {
+    "entity": "safe-iplay.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sageanalyst.net": {
+    "entity": "sageanalyst.net",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cquotient.com": {
+    "entity": "Salesforce",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "igodigital.com": {
+    "entity": "Salesforce",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "scriptintel.io": {
+    "entity": "SalesIntel",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "drift.com": {
+    "entity": "Salesloft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "driftt.com": {
+    "entity": "Salesloft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sardine.ai": {
+    "entity": "SardineAI",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sattiostiounper.com": {
+    "entity": "sattiostiounper.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "seevolution.com": {
+    "entity": "SeeVolution",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "svlu.net": {
+    "entity": "SeeVolution",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "shinystat.com": {
+    "entity": "ShinyStat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "simpleanalyticscdn.com": {
+    "entity": "SimpleAnalytics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "simply.com": {
+    "entity": "Simply",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "siteimproveanalytics.com": {
+    "entity": "SiteImprove",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "siteimproveanalytics.io": {
+    "entity": "SiteImprove",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "bugsnag.com": {
+    "entity": "SmartBear",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "snoobi.com": {
+    "entity": "Snoobi",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "snplow.net": {
+    "entity": "SnowplowAnalytics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "pingdom.net": {
+    "entity": "SolarWinds",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "solarwinds.com": {
+    "entity": "SolarWinds",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "collserve.com": {
+    "entity": "S&P Global",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "dataium.com": {
+    "entity": "S&P Global",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "cdn.pdst.fm": {
+    "entity": "Spotify",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ping.pdst.fm": {
+    "entity": "Spotify",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "sputnik.ru": {
+    "entity": "Sputnik.ru",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "stat-track.com": {
+    "entity": "StackTrack",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "src-play.com": {
+    "entity": "Stanworth Development Limited",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "4u.pl": {
+    "entity": "stat4u",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "statcounter.com": {
+    "entity": "StatCounter",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "statisfy.net": {
+    "entity": "Statisfy",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "statsit.com": {
+    "entity": "STATSIT",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "usabilla.com": {
+    "entity": "STG",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "storeland.ru": {
+    "entity": "Storeland",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "streetmetrics.io": {
+    "entity": "streetmetrics",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "swetrix.com": {
+    "entity": "Swetrix",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "swymrelay.com": {
+    "entity": "Swym",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "synacor.com": {
+    "entity": "Synacor",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "system-notify.app": {
+    "entity": "system-notify.app",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "media-rockstargames-com.akamaized.net": {
+    "entity": "Take-Two",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "wibiya.com": {
+    "entity": "Tealdit",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tealiumiq.com": {
+    "entity": "Tealium",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tiqcdn.com": {
+    "entity": "Tealium",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "mx.technolutions.net": {
+    "entity": "Technolutions",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "wat.test.technolutions.net": {
+    "entity": "Technolutions",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "techsolutions.com.tw": {
+    "entity": "TechSolutions",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tensquare.com": {
+    "entity": "TENSQUARE",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "autoblog.com": {
+    "entity": "The Arena Group",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "heronpartners.com.au": {
+    "entity": "The Heron Partnership",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "visitor-analytics.io": {
+    "entity": "The Website Intelligence Platform",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "pixel.thoughtmetric.io": {
+    "entity": "ThoughtMetric",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tracemyip.org": {
+    "entity": "TraceMyIP.org",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "tracify.ai": {
+    "entity": "Tracify",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "roia.biz": {
+    "entity": "TrackingSoft",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "remotejs.com": {
+    "entity": "TrackJS",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "requestmetrics.com": {
+    "entity": "TrackJS",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "trackjs.com": {
+    "entity": "TrackJS",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "trackset.com": {
+    "entity": "Trackset",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "iovation.com": {
+    "entity": "TransUnion",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "trustdecision.com": {
+    "entity": "TrustDecision",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "segment.io": {
+    "entity": "Twilio",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ubbfpm.com": {
+    "entity": "ubbfpm.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "ujet.co": {
+    "entity": "UJET",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "umami.is": {
+    "entity": "Umami Software",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "friendshipmale.com": {
+    "entity": "Unseen",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "unseenreport.com": {
+    "entity": "Unseen",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "formalyzer.com": {
+    "entity": "Upland",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "usabilitysciences.com": {
+    "entity": "Usability Sciences",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webiqonline.com": {
+    "entity": "Usability Sciences",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "usbrowserspeed.com": {
+    "entity": "usbrowserspeed.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nakanohito.jp": {
+    "entity": "User Local",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "verticalacuity.com": {
+    "entity": "Vertical Acuity",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "vertster.com": {
+    "entity": "Vertster",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "videobaba.xyz": {
+    "entity": "videobaba.xyz",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "visitstreamer.com": {
+    "entity": "Visit Streamer",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "vizisense.net": {
+    "entity": "vizisense.net",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "punchtab.com": {
+    "entity": "Walmart",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "turner.com": {
+    "entity": "Warner Bros. Discovery",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webgozar.com": {
+    "entity": "WebGozar.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webgozar.ir": {
+    "entity": "WebGozar.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "onlinewebstats.com": {
+    "entity": "Web Stats",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "web-stat.com": {
+    "entity": "Web Tracking Services",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webtrackingservices.com": {
+    "entity": "Web Tracking Services",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webtrafficsource.com": {
+    "entity": "webtrafficsource.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "reinvigorate.net": {
+    "entity": "Webtrends",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webtrends.com": {
+    "entity": "Webtrends",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "webtrendslive.com": {
+    "entity": "Webtrends",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "weligillysies.com": {
+    "entity": "weligillysies.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "wholituaten.com": {
+    "entity": "wholituaten.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "amung.us": {
+    "entity": "whos.amung.us",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "waust.at": {
+    "entity": "whos.amung.us",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "visualwebsiteoptimizer.com": {
+    "entity": "Wingify",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "wingify.com": {
+    "entity": "Wingify",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "parsely.com": {
+    "entity": "WordPress VIP",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "nitroscripts.com": {
+    "entity": "WP Engine",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "dl-rms.com": {
+    "entity": "WPP",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "dlqm.net": {
+    "entity": "WPP",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "questionmarket.com": {
+    "entity": "WPP",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "safecount.net": {
+    "entity": "WPP",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "statistik-gallup.net": {
+    "entity": "WPP",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "wysistat.com": {
+    "entity": "Wysistat",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "xdiwbc.com": {
+    "entity": "xdiwbc.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "xfyun.cn": {
+    "entity": "Xfyun",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "adap.tv": {
+    "entity": "Yahoo!",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "analytics.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "aol.com": {
+    "entity": "Yahoo!",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "convertro.com": {
+    "entity": "Yahoo!",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "homesessive.com": {
+    "entity": "Yahoo!",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "yahoofs.com": {
+    "entity": "Yahoo!",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "informer.yandex.ru": {
+    "entity": "Yandex",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "yandex.ua": {
+    "entity": "Yandex",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "yellowtracker.com": {
+    "entity": "YellowTracker",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "yoox.it": {
+    "entity": "Yoox",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "yottaa.net": {
+    "entity": "Yottaa",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "z0000g.yvmads.com": {
+    "entity": "yvmads.com",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "zhihu.com": {
+    "entity": "Zhihu",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "pagesense.io": {
+    "entity": "Zoho",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "zi-scripts.com": {
+    "entity": "ZoomInfo",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "zoominfo.com": {
+    "entity": "ZoomInfo",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "zprk.io": {
+    "entity": "zprk.io",
+    "category": "Analytics",
+    "explanation": "Records which pages you visit and what you click on."
+  },
+  "1film.to": {
+    "entity": "1film.to",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "7ool.net": {
+    "entity": "7ool.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "a4cdn.org": {
+    "entity": "a4cdn.org",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "aaaacdn.com": {
+    "entity": "Aaaacdn.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "tag.dtk.abtasty.com": {
+    "entity": "ABTasty",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "acredo.space": {
+    "entity": "acredo.space",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "addin1.name": {
+    "entity": "addin1.name",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "podname.com": {
+    "entity": "Admiral",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "montwam.top": {
+    "entity": "Adnium",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "st-n.ads6-adnow.com": {
+    "entity": "Adnow",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "st-n.ads7-adnow.com": {
+    "entity": "Adnow",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "api.adquery.io": {
+    "entity": "adQuery",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "adsco.re": {
+    "entity": "AdScore",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "adzilla1.name": {
+    "entity": "adzilla1.name",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "aibsgc.com": {
+    "entity": "aibsgc.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "x01.aidata.io": {
+    "entity": "aidata",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn.al-adtech.com": {
+    "entity": "al-adtech.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "c.albss.com": {
+    "entity": "albss.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "aeis.alicdn.com": {
+    "entity": "AlibabaGroup",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "aeu.alicdn.com": {
+    "entity": "AlibabaGroup",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "assets.alicdn.com": {
+    "entity": "AlibabaGroup",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "g.alicdn.com": {
+    "entity": "AlibabaGroup",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "api.alpharank.io": {
+    "entity": "Alpharank",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "4e7d2b3cdfc7.edge.sdk.awswaf.com": {
+    "entity": "Amazon",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "66e489b29fed.edge.sdk.awswaf.com": {
+    "entity": "Amazon",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "ade20c079e66.8bd379d4.us-east-1.token.awswaf.com": {
+    "entity": "Amazon",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "c60708c831e2.b32e02cd.us-east-2.token.awswaf.com": {
+    "entity": "Amazon",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "d9253bf4bdfd.edge.sdk.awswaf.com": {
+    "entity": "Amazon",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "de5282c3ca0c.edge.sdk.awswaf.com": {
+    "entity": "Amazon",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "f459fdc403a6.edge.sdk.awswaf.com": {
+    "entity": "Amazon",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "f98792672267.edge.sdk.awswaf.com": {
+    "entity": "Amazon",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "apxl.io": {
+    "entity": "Apxl.io",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "files.ascent360.com": {
+    "entity": "Ascent360",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "asepourioter.com": {
+    "entity": "asepourioter.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "aamapi.com": {
+    "entity": "AuditedMedia",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "aamsitecertifier.com": {
+    "entity": "AuditedMedia",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "auditedmedia.com": {
+    "entity": "AuditedMedia",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "aunstollarinets.com": {
+    "entity": "aunstollarinets.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "jsc.native.azerion.com": {
+    "entity": "Azerion",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "kn9kyufxl4.map.azionedge.net": {
+    "entity": "Azion",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "b112j.com": {
+    "entity": "b112j.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "customfingerprints.bablosoft.com": {
+    "entity": "Bablosoft",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "dlswbr.baidu.com": {
+    "entity": "Baidu",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "bannercrowd.net": {
+    "entity": "Bannercrowd",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "bestofall.info": {
+    "entity": "bestofall.info",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "analytics.bestofluck.io": {
+    "entity": "bestofluck.io",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "s1.hdslb.com": {
+    "entity": "Bilibili",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "bloblohub.com": {
+    "entity": "bloblohub.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "bobabillydirect.org": {
+    "entity": "bobabillydirect.org",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "bollyocean.com": {
+    "entity": "bollyocean.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "tracking.server.bytecon.com": {
+    "entity": "bytecon.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "lf-c-flwb.bytetos.com": {
+    "entity": "bytetetos.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cacheserv.com": {
+    "entity": "cacheserv.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "leadtrackingdata.com": {
+    "entity": "CallSource",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "catiuribripent.com": {
+    "entity": "catiuribripent.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn1cloudflare.xyz": {
+    "entity": "cdn1cloudflare.xyz",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn-path.com": {
+    "entity": "cdn-path.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "7roundprince.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "7seasky.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "andstarsbuilding.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "aseasky.link": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "astarsbuilding.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "byroundprince.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cafirebreather.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cityrobotflower.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "fishrobotflower.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "forroundprince.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "forseasky.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "greencolumnart.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "greencolumnhealth.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "healthroundprince.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "herbgreencolumn.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "herbstarsbuilding.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "iseaskies.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "isstarsbuilding.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "lordofthesuperfrogs.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "michiganrobotflower.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "ofgreencolumn.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "powerstarsbuilding.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "protoroundprince.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "romero.ediemidnightzombies.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "roundprinceweb.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "seaskydvd.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "seaskylink.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "segreencolumn.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "seroundprince.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "seseasky.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "spider.australiarevival.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "starsbuildingweb.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "superpinkday.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "thepointyspritesclub.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "thesmilingpencils.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "thisgreencolumn.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "togreencolumn.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "withflowersea.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "yougreencolumn.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "youseasky.com": {
+    "entity": "CHEQ",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "curoax.com": {
+    "entity": "curoax.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "d1af033869koo7.cloudfront.net": {
+    "entity": "d1af033869koo7.cloudfront.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "d1cr9zxt7u0sgu.cloudfront.net": {
+    "entity": "d1cr9zxt7u0sgu.cloudfront.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "d1vg5xiq7qffdj.cloudfront.net": {
+    "entity": "d1vg5xiq7qffdj.cloudfront.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "d1z3r0i09bwium.cloudfront.net": {
+    "entity": "d1z3r0i09bwium.cloudfront.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "d27xr6oh14aaqn.cloudfront.net": {
+    "entity": "d27xr6oh14aaqn.cloudfront.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "d38xvr37kwwhcm.cloudfront.net": {
+    "entity": "d38xvr37kwwhcm.cloudfront.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "d3dn269ayoh5p6.cloudfront.net": {
+    "entity": "d3dn269ayoh5p6.cloudfront.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "t.daexauto.com": {
+    "entity": "daexauto.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cs.deviceatlas-cdn.com": {
+    "entity": "Device Atlas",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn.deviceinf.com": {
+    "entity": "deviceinf.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "duube1y6ojsji.cloudfront.net": {
+    "entity": "duube1y6ojsji.cloudfront.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "tags.dxmdp.com": {
+    "entity": "dxmdp.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "dz7188oz6lnyb.cloudfront.net": {
+    "entity": "dz7188oz6lnyb.cloudfront.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "s13emagst.akamaized.net": {
+    "entity": "eMAG",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "k-analytix.com": {
+    "entity": "Equifax",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "konduto.com": {
+    "entity": "Equifax",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "fanza.cc": {
+    "entity": "fanza.cc",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "t.adcell.com": {
+    "entity": "FirstLead",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "flixcdn.com": {
+    "entity": "flixcdn.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "goallbest.com": {
+    "entity": "goallbest.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "gonreommon.com": {
+    "entity": "gonreommon.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "2449march2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "2475april2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "2477april2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "2487may2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "2489may2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "2493may2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "2497may2024.com": {
+    "entity": "horonstogly.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "salbraddrepilly.com": {
+    "entity": "horonstogly.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "hotelchamp.com": {
+    "entity": "HotelChamp",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "assets.ibcstack.com": {
+    "entity": "ibcstack.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "jsc.idealmedia.io": {
+    "entity": "Ideal Media",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "s3.images-iherb.com": {
+    "entity": "iHerb",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn.insurads.com": {
+    "entity": "InsurAds",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "itch.io": {
+    "entity": "Itch",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "news.jennydanny.com": {
+    "entity": "Jennydanny.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn.brand-display.com": {
+    "entity": "Knorex",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "ztsrv.com": {
+    "entity": "LeadsHub",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "liftoffintl.io": {
+    "entity": "Liftoff Mobile",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn.loop11.com": {
+    "entity": "Loop11",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "app.mambasms.com": {
+    "entity": "MambaSMS",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "device.maxmind.com": {
+    "entity": "MaxMind",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "stats.tazeros.com": {
+    "entity": "Media Zoom",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "mercadopago.com": {
+    "entity": "MercadoLibre",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "jsc.mgid.com": {
+    "entity": "MGID",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "static.mocortech.com": {
+    "entity": "mocortech.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "namastedharma.com": {
+    "entity": "namastedharma.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn.nativery.com": {
+    "entity": "Nativery",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "negishim.org": {
+    "entity": "Negishim",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "nnowa.com": {
+    "entity": "nnowa.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn-onmar.novaontech.com": {
+    "entity": "Novaon Tech",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "metrics.nsureapi.com": {
+    "entity": "nSure.ai",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "sdk.nsureapi.com": {
+    "entity": "nSure.ai",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "ocms.cloud": {
+    "entity": "ocms.cloud",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "jssdk.opin.media": {
+    "entity": "opin.media",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "s.nitropay.com": {
+    "entity": "Overwolf",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "sas.nsm-corp.com": {
+    "entity": "PlayD",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "prod-adenty-cdn.azureedge.net": {
+    "entity": "prod-adenty-cdn.azureedge.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "prvc.io": {
+    "entity": "prvc.io",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "pubfuture-ad.com": {
+    "entity": "PubFuture",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "cdn.pushnami.com": {
+    "entity": "Pushnami",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "jioadsweb.akamaized.net": {
+    "entity": "Reliance",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "reo.dev": {
+    "entity": "Reo.Dev",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "riamiavid.com": {
+    "entity": "riamiavid.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "rxayc.com": {
+    "entity": "rxayc.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "sdtagging.azureedge.net": {
+    "entity": "sdtagging.azureedge.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "imedia.cz": {
+    "entity": "Seznam",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "shiftdigitalapps.io": {
+    "entity": "Shiftdigitalapps.io",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "go.showmeyouradsnow.com": {
+    "entity": "showmeyouradsnow.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "script.mfilterit.net": {
+    "entity": "Six Dee Netad Solutions",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "24smi.net": {
+    "entity": "Smi",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "spiddefrexpron.com": {
+    "entity": "spiddefrexpron.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "assets.staticimg.com": {
+    "entity": "staticimg.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "tdslinetraffic.com": {
+    "entity": "tdslinetraffic.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "tags.tiqcdn.com": {
+    "entity": "Tealium",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "static.developer.riotgames.com": {
+    "entity": "Tencent",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "s2.teraboxcdn.com": {
+    "entity": "teraboxcdn.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "app-worker.visitor-analytics.io": {
+    "entity": "The Website Intelligence Platform",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "t.tnafpt.com": {
+    "entity": "tnafpt.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "fraudmetrix.cn": {
+    "entity": "tongdun.cn",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "tongdun.net": {
+    "entity": "tongdun.cn",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "a.topincome.cc": {
+    "entity": "topincome.cc",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "mpsnare.iesnare.com": {
+    "entity": "TransUnion",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "trynow.net": {
+    "entity": "trynow.net",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "udzpel.com": {
+    "entity": "udzpel.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "sf14g.com": {
+    "entity": "Upland",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "blackfire.io": {
+    "entity": "Upsun",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "answerscloud.com": {
+    "entity": "Verint",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "foresee.com": {
+    "entity": "Verint",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "viadata.store": {
+    "entity": "viadata.store",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "vpaid.vidoomy.com": {
+    "entity": "Vidoomy",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "sec.webeyez.com": {
+    "entity": "Webeyez Analytics",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "wisej1355.com": {
+    "entity": "wisej1355.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "wortindely.com": {
+    "entity": "wortindely.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "imedao.com": {
+    "entity": "Xueqiu",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "smartcaptcha.yandexcloud.net": {
+    "entity": "Yandex",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "pixeltrack.clientgear.com": {
+    "entity": "Yeahmobi",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "static-resources.botnot.io": {
+    "entity": "Yofi",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "zbaseglobal.com": {
+    "entity": "zbaseglobal.com",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "zipmoney.com.au": {
+    "entity": "Zip",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "tags.clickagy.com": {
+    "entity": "ZoomInfo",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "zuulo.xyz": {
+    "entity": "Zuulo.xyz",
+    "category": "Fingerprinting",
+    "explanation": "Identifies your specific device and browser settings without cookies."
+  },
+  "24metrics.com": {
+    "entity": "24metrics",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "wandzcdn.com": {
+    "entity": "ABTasty",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "static.airpackapp.com": {
+    "entity": "airpackapp.com",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "static.airwallex.com": {
+    "entity": "Airwallex",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "lura.live": {
+    "entity": "Akta",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "rto-study.oss-us-west-1.aliyuncs.com": {
+    "entity": "AlibabaGroup",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "avantmetrics.com": {
+    "entity": "AvantLink",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "cdn.boletius.com": {
+    "entity": "boletius.com",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "admd.ink": {
+    "entity": "Botman Networks",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "lf16-tiktok-web.tiktokcdn-us.com": {
+    "entity": "Bytedance",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "s20.tiktokcdn.com": {
+    "entity": "Bytedance",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "sf16-website-login.neutral.ttwstatic.com": {
+    "entity": "Bytedance",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "embed.cartfulsolutions.com": {
+    "entity": "Cartful",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "cdn.cohesionapps.com": {
+    "entity": "cohesionapps.com",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "abtshield.com": {
+    "entity": "Edge NPD",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "webmessenger.ekonsilio.io": {
+    "entity": "eKonsilio",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "zeronaught.com": {
+    "entity": "F5",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "cdn4.forter.com": {
+    "entity": "Forter",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "bt.fraud0.com": {
+    "entity": "Fraud0",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "edge.eu1.fullstory.com": {
+    "entity": "Fullstory",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "edge.fullstory.com": {
+    "entity": "Fullstory",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "tag.fanhub.geniussports.com": {
+    "entity": "Genius Sports",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "developers.google.com": {
+    "entity": "Google",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "gmail.com": {
+    "entity": "Google",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "googlemail.com": {
+    "entity": "Google",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "plus.google.com": {
+    "entity": "Google",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "plusone.google.com": {
+    "entity": "Google",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "smartlock.google.com": {
+    "entity": "Google",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "voice.google.com": {
+    "entity": "Google",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "my.hornblower.com": {
+    "entity": "Hornblower Group",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "imweb.me": {
+    "entity": "IWeb",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "s1.kwai.net": {
+    "entity": "Joyo",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "wayin.com": {
+    "entity": "Marigold",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "atdmt.com": {
+    "entity": "Meta",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "facebook.com": {
+    "entity": "Meta",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "facebook.net": {
+    "entity": "Meta",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "fb.com": {
+    "entity": "Meta",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "fbsbx.com": {
+    "entity": "Meta",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "friendfeed.com": {
+    "entity": "Meta",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "negishim.com": {
+    "entity": "Negishim",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "ngenix.net": {
+    "entity": "NGENIX",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "benovel.com": {
+    "entity": "Novel",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "static.qiota.com": {
+    "entity": "Opper",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "apps.pingone.com": {
+    "entity": "Ping Identity",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "polen.com.br": {
+    "entity": "Polen",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "poll-maker.com": {
+    "entity": "Poll Maker",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "dfsdk.com": {
+    "entity": "Seon",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "allstarunion.com": {
+    "entity": "StarUnion",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "lmsqueezy.com": {
+    "entity": "Stripe",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "kepler.captcha.qcloud.com": {
+    "entity": "Tencent",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "elements.stytch.com": {
+    "entity": "Twilio",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "upscope.io": {
+    "entity": "Upscope",
+    "category": "Fingerprinting",
+    "explanation": "Collects device details that can be used to track you across sites."
+  },
+  "analytics.blue": {
+    "entity": "888new",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "feesocrald.com": {
+    "entity": "888new",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "gramombird.com": {
+    "entity": "888new",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "istlandoll.com": {
+    "entity": "888new",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "mepirtedic.com": {
+    "entity": "888new",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "pampopholf.com": {
+    "entity": "888new",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "tulip18.com": {
+    "entity": "888new",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "adless.io": {
+    "entity": "adless.io",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "flightzy.date": {
+    "entity": "a.js",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "zymerget.bid": {
+    "entity": "a.js",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "authedmine.com": {
+    "entity": "AuthedMine",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "bmst.pw": {
+    "entity": "bmst.pw",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "cashbeet.com": {
+    "entity": "CashBeet",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "serv1swork.com": {
+    "entity": "CashBeet",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "coinpot.co": {
+    "entity": "CoinPot",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "cryptaloot.pro": {
+    "entity": "CryptoLoot",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "crypto-loot.com": {
+    "entity": "CryptoLoot",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "gitgrub.pro": {
+    "entity": "CryptoLoot",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "statdynamic.com": {
+    "entity": "CryptoLoot",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "webmine.pro": {
+    "entity": "CryptoLoot",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "crypto-webminer.com": {
+    "entity": "CryptoWebMiner",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "ethtrader.de": {
+    "entity": "CryptoWebMiner",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "freecontent.date": {
+    "entity": "JSE",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "freecontent.stream": {
+    "entity": "JSE",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "hashing.win": {
+    "entity": "JSE",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "hostingcloud.racing": {
+    "entity": "JSE",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "hostingcloud.science": {
+    "entity": "JSE",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "jsecoin.com": {
+    "entity": "JSE",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "service4refresh.info": {
+    "entity": "Service4refresh",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "swiftmining.win": {
+    "entity": "SwiftMining",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "authedwebmine.cz": {
+    "entity": "Webmine",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "webmine.cz": {
+    "entity": "Webmine",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "webminepool.com": {
+    "entity": "WebminePool",
+    "category": "Cryptomining",
+    "explanation": "Uses your computer's processing power without permission."
+  },
+  "causes.com": {
+    "entity": "Causes",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "digg.com": {
+    "entity": "Digg",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "stumble-upon.com": {
+    "entity": "Expa",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "stumbleupon.com": {
+    "entity": "Expa",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "lockerz.com": {
+    "entity": "Lockerz",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "facebook.de": {
+    "entity": "Meta",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "facebook.fr": {
+    "entity": "Meta",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "licdn.com": {
+    "entity": "Microsoft",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "linkedin.com": {
+    "entity": "Microsoft",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "addthis.com": {
+    "entity": "Oracle",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "addthiscdn.com": {
+    "entity": "Oracle",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "addthisedge.com": {
+    "entity": "Oracle",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "clearspring.com": {
+    "entity": "Oracle",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "sharethis.com": {
+    "entity": "Predactiv",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "alb.reddit.com": {
+    "entity": "reddit",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "pixel-config.reddit.com": {
+    "entity": "reddit",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "shareaholic.com": {
+    "entity": "Shareaholic",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "twitter.com": {
+    "entity": "Twitter",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "twitter.jp": {
+    "entity": "Twitter",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "x.com": {
+    "entity": "Twitter",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "list.ru": {
+    "entity": "VKontakte",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "mail.ru": {
+    "entity": "VKontakte",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "userapi.com": {
+    "entity": "VKontakte",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "vk.com": {
+    "entity": "VKontakte",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "vkontakte.ru": {
+    "entity": "VKontakte",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "avatars.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "buzz.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "calendar.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "edit.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "login.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "mail.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "my.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "mybloglog.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "pulse.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "rocketmail.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "webmessenger.yahoo.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
+  },
+  "ymail.com": {
+    "entity": "Yahoo!",
+    "category": "Social Tracking",
+    "explanation": "Lets social media networks see which websites you visit."
   }
 }
