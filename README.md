@@ -211,11 +211,59 @@ Blocking happens inside Chrome's network engine through a declarative rule set b
 
 ## Privacy and permissions
 
-*This section is still being written.*
+**What stays on your computer.** The email model, the warning-sign rules, the website comparison and the tracker matching all run inside Chrome. Phish-i has no server of its own, and it never sends your email, the websites you visit or the trackers it finds to anyone.
+
+**The only network requests Phish-i makes:**
+
+| To | When | What is sent or received |
+|---|---|---|
+| Google sign-in (through Chrome) | When you click "Sign in with Google" | Chrome handles the sign-in and gives Phish-i a read-only token |
+| `gmail.googleapis.com` | When you open an email | Phish-i asks Gmail for that one message, and for up to 5 earlier messages from the same sender, to see whether you have heard from them before |
+| `tranco-list.eu` | At most once a day | Downloads the list of popular websites; nothing about you is sent |
+| `phishing.army` | At most every 4 hours | Downloads the list of reported phishing sites; nothing about you is sent |
+
+The tracker list is built into the extension, so it needs no download.
+
+**What is saved, and for how long:**
+
+| Where | What | How long |
+|---|---|---|
+| Chrome's session storage | For each tab: the open email's sender, subject, score and warning signs (a sign can quote a link or reply address); the website check result; the tracker domains found. Also the last 10 email results (subject cut to 80 characters) and the sites you chose to open anyway | Until Chrome closes; a tab's entries are removed when the tab closes |
+| Chrome's local storage | Your settings, whether you are signed in, and a copy of the reported-phishing list | Until you remove the extension |
+| The extension's IndexedDB | The popular-websites list | Replaced after 24 hours |
+
+Email bodies are never saved. The service-worker log never contains an email's body, subject or the sign-in token; a test checks this ([Testing](#testing)). Email text is always placed on screen as plain text, never as HTML, so an email cannot inject code into the popup or the banner.
+
+**Permissions** (from [`manifest.json`](manifest.json)):
+
+| Permission | Why Phish-i needs it |
+|---|---|
+| `identity` | To get the Google sign-in token for the Gmail API |
+| `storage` | To save settings and each tab's results |
+| `webNavigation` | To start the website check when you open a page, before it loads |
+| `offscreen` | To run the email model in a hidden extension page, because the service worker cannot run it |
+| `tabs` | To match results to the page in each tab, and to show the block page |
+| `webRequest` | To see which tracker requests a page made, so the popup can list them |
+| `declarativeNetRequest` | To block tracker requests and remove tracking parameters inside Chrome |
+| `https://mail.google.com/*` | To find the open email and show the banner |
+| `https://gmail.googleapis.com/*` | To read the open email (read-only scope `gmail.readonly`) |
+| `https://tranco-list.eu/*`, `https://phishing.army/*` | To download the two website lists |
+| `<all_urls>` | To check every website, show the warning card on it, and block trackers on it |
+
+The content security policy allows `wasm-unsafe-eval` because the model runs as WebAssembly. All of the model's code is in the extension; nothing is loaded from the internet.
 
 ## Datasets
 
-*This section is still being written.*
+The email model learned from public collections of real and AI-written phishing, spam and normal email, and was tested on the sets in [Results](#results). The website check and tracker blocking use public lists. Full sources, sizes and licences are in **[docs/DATASETS.md](docs/DATASETS.md)**.
+
+| Used for | Data | Size | Licence |
+|---|---|---|---|
+| Training the email model | Phishing Email Curated Datasets (Champa et al.), the Nazario phishing corpus, phishing_pot, PhishFuzzer, and AI-generated phishing emails (Eze and Shamir) | 241,479 emails | CC BY 4.0 and CC BY-NC 4.0; one source states none |
+| Retraining on modern mail | Really Good Emails gallery and Apache announcements | 6,307 emails | Not stated in the repository |
+| Testing the email model | Held-out `test` set and modern company mail, plus the additional evaluation sets FERB, Diagnostic, `campus_test` and `finance_test` | 84 to 13,618 emails each | See [DATASETS.md](docs/DATASETS.md#email-model-test-sets) |
+| Separate benchmark | Phishing Validation Emails v3 | 2,000 emails | CC BY 4.0 |
+| Website check | Tranco top sites, Phishing Army list, a small built-in list of known phishing domains, Public Suffix List | Live lists | See [DATASETS.md](docs/DATASETS.md#website-check-lists) |
+| Tracker blocking | Disconnect.me Tracker Protection list | 3,603 domains | CC BY-NC-SA 4.0 |
 
 ## Testing
 
