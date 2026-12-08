@@ -85,7 +85,9 @@ export function sameOrg(a, b) {
 
 export function isBrandDomain(domain, brand) {
   const reg = registrable(domain);
-  return BRANDS[brand].some((d) => reg === d || domain.endsWith("." + d));
+  // A brand top-level domain (applecard.apple, store.google) belongs to the brand: only the brand
+  // can register names under it. A name with no such top-level domain matches nothing.
+  return BRANDS[brand].some((d) => reg === d || domain.endsWith("." + d)) || domain.endsWith("." + brand);
 }
 
 // Brand named in free text (e.g. a display name) — returns the brand key or null.

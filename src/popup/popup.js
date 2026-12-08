@@ -1,4 +1,4 @@
-import { buildScene } from "./scene.js";
+import { messageCard, scene, websiteMessage } from "./message-card.js";
 import { LEVELS } from "../scoring/levels.js";
 import { EMAIL_BY_TAB_KEY, GMAIL_ORIGIN, shownLevel } from "../gmail/badge.js";
 import { getSettings, setSettings } from "../settings.js";
@@ -20,17 +20,6 @@ const MAX_SIGNALS = 3;
 const send = (type) => chrome.runtime.sendMessage({ type });
 const view = document.getElementById("view");
 const clone = (id) => document.getElementById(id).content.firstElementChild.cloneNode(true);
-
-function scene(root, { mood, bait, water = false }) {
-  const element = root.querySelector(".scene");
-  element.dataset.mood = mood;
-  if (bait) {
-    element.dataset.bait = "mail";
-    if (bait === "high") element.dataset.baitHeight = "high";
-  }
-  element.classList.toggle("water", water);
-  buildScene(element);
-}
 
 // One observed sign: what Phish-i noticed, the concrete evidence, why it matters, the next step.
 function signalItem(signal) {
@@ -176,21 +165,8 @@ function renderEmail(result) {
   view.replaceChildren(root);
 }
 
-function renderMessage({ tone = "tone-neutral", mood, water, icon, headline, text, action, onAction }) {
-  const root = clone("message-verdict");
-  root.classList.add(tone);
-  scene(root, { mood, water });
-  const use = root.querySelector("[data-icon]");
-  if (icon) use.setAttribute("href", icon); else use.closest("svg").remove();
-  root.querySelector("[data-headline]").textContent = headline;
-  root.querySelector("[data-text]").textContent = text;
-  if (action) {
-    root.querySelector("[data-actions]").hidden = false;
-    const button = root.querySelector("[data-action]");
-    button.textContent = action;
-    button.addEventListener("click", () => onAction(button));
-  }
-  view.replaceChildren(root);
+function renderMessage(message) {
+  view.replaceChildren(messageCard(message));
 }
 
 async function signIn(button) {
@@ -228,47 +204,6 @@ async function currentWebsite(settings) {
   const res = await chrome.runtime.sendMessage({ type: "GET_ACTIVE_TAB_RESULT" }).catch(() => null);
   const result = res?.success && res.tabId === tab.id ? res.result : null;
   return result && result.verdict !== "not-a-domain" ? result : null;
-}
-
-// The website result as a message card. Every value goes in with textContent (renderMessage).
-function renderWebsite(site) {
-  const host = site.hostname;
-  if (site.status === "analyzing") {
-    return renderMessage({ mood: "curious", water: true, headline: "Checking this website…", text: `Phish-i is comparing ${host} with well-known websites.` });
-  }
-  if (site.status !== "complete") {
-    return renderMessage({
-      tone: "tone-caution", mood: "curious", water: true, icon: "#i-caution",
-      headline: "Phish-i couldn't check this website",
-      text: `Something went wrong, so there is no result for ${host}. Reload the page to try again.`,
-    });
-  }
-  const like = (site.impersonatedDomains ?? []).slice(0, 2).join(" or ") || "a well-known website";
-  const score = `Website risk score: ${site.riskScore} out of 100.`;
-  if (site.verdict === "known-phishing") {
-    return renderMessage({
-      tone: "tone-danger", mood: "alarmed", icon: "#i-alert", headline: "This is a known phishing website",
-      text: `${host} is on Phish-i's list of phishing sites that imitate ${like}. ${score} Do not enter passwords or payment details here.`,
-    });
-  }
-  if (site.verdict === "likely-impersonation" || site.verdict === "possible-impersonation") {
-    const danger = site.riskScore >= 75;
-    return renderMessage({
-      tone: danger ? "tone-danger" : "tone-caution", mood: danger ? "alarmed" : "wary", icon: danger ? "#i-alert" : "#i-caution",
-      headline: danger ? "This website may be fake" : "Be careful with this website",
-      text: `${host} looks like ${like}, but it is a different website. ${score} Type the address of the site you meant yourself.`,
-    });
-  }
-  if (site.verdict === "trusted-domain") {
-    return renderMessage({
-      tone: "tone-safe", mood: "happy", water: true, icon: "#i-ok", headline: "No fake-website signs found",
-      text: `${host} is a well-known website. ${score}`,
-    });
-  }
-  return renderMessage({ // no-match-found
-    mood: "happy", water: true, headline: "No lookalike found",
-    text: `${host} does not look like a well-known website. That alone does not make it safe.`,
-  });
 }
 
 function renderSwitches(settings, signedIn) {
@@ -379,7 +314,7 @@ async function render() {
   // A website tab shows its website check (it doesn't need Gmail sign-in).
   const site = await currentWebsite(settings);
   if (gen !== renderGen) return;
-  if (site) return renderWebsite(site);
+  if (site) return renderMessage(websiteMessage(site));
   if (!signedIn) {
     return renderMessage({
       mood: "curious", headline: "Sign in to check your Gmail",

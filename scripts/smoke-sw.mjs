@@ -3,8 +3,8 @@
 // mocked chrome API (tests/chrome-mock.mjs: storage.set fires onChanged like Chrome) and checks:
 //   - all three modules load and register their listeners
 //   - each message type has exactly one owner; unknown types and broadcasts are not claimed
-//   - Caroline's domain lookup: with DOMAIN_DETECTION_READY false (as committed) a navigation makes
-//     no Tranco request and stores nothing; flipped on (in this test only, through
+//   - Caroline's domain lookup: with DOMAIN_DETECTION_READY turned off (in this test) a navigation makes
+//     no Tranco request and stores nothing; turned on again (through
 //     tests/domain-ready-hooks.mjs), a Tranco fixture: an outage stores an error and leaves the
 //     Gmail check working, and a successful lookup stores a result
 //   - storage keys: domain results (tab_<id>) and trackers (trackers_tab_<id>) don't collide
@@ -35,7 +35,7 @@ const GMAIL_TAB = 3, NEWS_TAB = 7;
 mock.tabs.set(GMAIL_TAB, { id: GMAIL_TAB, url: "https://mail.google.com/mail/u/0/#inbox", active: false });
 mock.tabs.set(NEWS_TAB, { id: NEWS_TAB, url: "https://news.example.com/story", active: true });
 chrome.tabs.query = async (q = {}) => [...mock.tabs.values()].filter((t) => !q.active || t.active);
-chrome.webNavigation = { onCommitted: ev("webNavigation.onCommitted") };
+chrome.webNavigation = { onBeforeNavigate: ev("webNavigation.onBeforeNavigate"), onCommitted: ev("webNavigation.onCommitted") };
 chrome.webRequest = { onBeforeRequest: ev("webRequest.onBeforeRequest") };
 const rulesets = new Set(["tracker_ruleset"]);
 chrome.declarativeNetRequest = {
@@ -69,7 +69,8 @@ const gmailMessage = (id) => ({
 const TRANCO_API = "https://tranco-list.eu/api/lists/date/latest?subdomains=true";
 const TRANCO_DOWNLOAD = "https://tranco-list.eu/download/FIXTURE/full";
 const TRANCO_LIST = ["1,google.com", "2,example.com", "3,news.example.com", "4,paypal.com"].join("\n");
-let trancoUp = true;
+// Down at the start: the worker loads the list when it starts, and the outage check below needs no list in memory.
+let trancoUp = false;
 const json = (data) => ({ ok: true, status: 200, json: async () => data, text: async () => JSON.stringify(data) });
 
 const fetched = [];
@@ -89,7 +90,7 @@ globalThis.fetch = async (url) => {
   }
   try {
     const body = readFileSync(join(ROOT, url.replace("chrome-extension://test/", "")), "utf8");
-    return { ok: true, json: async () => JSON.parse(body) };
+    return { ok: true, json: async () => JSON.parse(body), text: async () => body };
   } catch {
     throw new TypeError("Failed to fetch"); // what Chrome does for a missing packaged file
   }
@@ -115,8 +116,8 @@ async function check(name, fn) {
 
 await check("no errors while loading the service worker", () => assert.deepEqual(errors, []));
 await check("listeners registered at load time (Gmail, domains, trackers)", () => {
-  assert.equal(listeners["runtime.onMessage"]?.length, 3, "one onMessage listener per module");
-  for (const name of ["webNavigation.onCommitted", "tabs.onRemoved", "tabs.onUpdated", "webRequest.onBeforeRequest", "storage.onChanged"]) {
+  assert.equal(listeners["runtime.onMessage"]?.length, 4, "one onMessage listener per module");
+  for (const name of ["webNavigation.onBeforeNavigate", "webNavigation.onCommitted", "tabs.onRemoved", "tabs.onUpdated", "webRequest.onBeforeRequest", "storage.onChanged"]) {
     assert.ok(listeners[name]?.length >= 1, `${name} registered`);
   }
 });
@@ -125,7 +126,7 @@ await check("tracker entity map loaded from trackers/data/entity_map.json", () =
 
 // ---- Message ownership ----
 const OWNED = ["phishi:signIn", "phishi:signOut", "phishi:status", "phishi:analyzeEmail", "phishi:activeEmail",
-  "GET_ACTIVE_TAB_RESULT", "GET_TAB_TRACKERS", "TOGGLE_BLOCKING", "TOGGLE_SITE_PAUSE"];
+  "GET_ACTIVE_TAB_RESULT", "GET_TAB_TRACKERS", "TOGGLE_BLOCKING", "TOGGLE_SITE_PAUSE", "phishi:getWebsiteWarning"];
 const NOT_OWNED = ["TRACKERS_UPDATED", "phishi:classifyLocal", "SOMETHING_ELSE"];
 const claims = (type) => listeners["runtime.onMessage"].filter((fn) =>
   fn({ type, tabId: NEWS_TAB, enabled: true, hostname: "news.example.com", paused: false, messageId: "probe" },
@@ -139,7 +140,9 @@ const session = chrome.storage.session.data;
 const settings = (s) => chrome.storage.local.set({ phishiSettings: { enabled: true, email: true, website: true, trackers: true, ...s } });
 const navigate = (tabId, url) => Promise.all(listeners["webNavigation.onCommitted"].map((fn) => fn({ frameId: 0, tabId, url })));
 
-// ---- Domain lookup while the website check is "Coming soon" (the committed flag) ----
+// ---- Domain lookup while the website check is "Coming soon" ----
+// The flag is on in src/config.js, so turn it off here to test the "Coming soon" state.
+globalThis.__phishiSetDomainDetectionReady(false);
 await settings({});
 fetched.length = 0;
 await navigate(NEWS_TAB, "https://news.example.com/");
@@ -179,6 +182,45 @@ await check("Tranco fixture: the next lookup uses the list in memory (no second 
   assert.equal(fetched.filter((u) => u === TRANCO_DOWNLOAD).length, 1);
 });
 
+await check("the on-page warning is available only to the matching top-level yellow website", async () => {
+  const request = { type: "phishi:getWebsiteWarning" };
+  const url = mock.tabs.get(NEWS_TAB).url;
+  const sender = { tab: { id: NEWS_TAB }, frameId: 0, url };
+  const read = (extra = {}) => new Promise((resolve) => {
+    for (const listener of listeners["runtime.onMessage"]) {
+      if (listener(request, { ...sender, ...extra }, resolve) === true) return;
+    }
+    resolve(null);
+  });
+  const key = `tab_${NEWS_TAB}`;
+  const previous = session.get(key);
+  const result = { tabId: NEWS_TAB, url, status: "complete", hostname: "news.example.com",
+    verdict: "possible-impersonation", impersonatedDomains: ["example.com"] };
+  try {
+    for (const score of [28, 66]) {
+      session.set(key, { ...result, riskScore: score });
+      assert.equal(await read(), null);
+    }
+    for (const score of [29, 65]) {
+      session.set(key, { ...result, riskScore: score });
+      const warning = await read();
+      assert.equal(warning.message.tone, "tone-caution");
+      assert.match(warning.message.text, new RegExp(`Website risk score: ${score} out of 100`));
+      assert.equal(await read({ url: "https://other.example/" }), null);
+      assert.equal(await read({ frameId: 1 }), null);
+    }
+    session.set(key, { ...result, riskScore: 65,
+      homographsquattingVisualLookalikeMatches: ["paypal.com"] });
+    assert.equal(await read(), null);
+    await settings({ website: false });
+    session.set(key, { ...result, riskScore: 29 });
+    assert.equal(await read(), null);
+  } finally {
+    await settings({});
+    session.set(key, previous);
+  }
+});
+
 // ---- Storage keys ----
 const trackerRequest = (tabId, initiator) => listeners["webRequest.onBeforeRequest"][0]({
   tabId, url: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", initiator });
@@ -191,8 +233,9 @@ await check("domain result under tab_<id>, trackers under trackers_tab_<id>", ()
   assert.equal(session.get(`trackers_tab_${NEWS_TAB}`)?.length, 1);
 });
 await sleep(250);
-await check("news tab badge: David's tracker count with the happy fish", () => {
-  assert.equal(mock.badge[NEWS_TAB]?.text, "1");
+// Trackers never put a number on the icon. The popup shows the total.
+await check("news tab badge: no tracker count, happy fish", () => {
+  assert.equal(mock.badge[NEWS_TAB]?.text ?? "", "");
   assert.equal(mock.mood(NEWS_TAB), "happy");
 });
 for (const fn of listeners["tabs.onUpdated"]) fn(NEWS_TAB, { status: "loading", url: "https://news.example.com/next" });
@@ -228,7 +271,8 @@ logs.length = 0;
 let reply = await ask({ type: "phishi:analyzeEmail", messageId: "m1" });
 await check("email result: model score is the risk (72 -> danger, source model)", () => {
   assert.equal(reply.ok, true, reply.error);
-  assert.deepEqual(reply.data.risk, { score: 72, level: "danger", source: "model" });
+  const { score, level, source } = reply.data.risk;
+  assert.deepEqual({ score, level, source }, { score: 72, level: "danger", source: "model" });
   assert.equal(session.get("phishiRecent")?.[0]?.requestedId, "m1");
 });
 await check("analyzing alone sets no badge (only a report of the open email does)", () => {
@@ -254,18 +298,18 @@ await check("an older report from the same page is ignored", () => {
 });
 
 await trackerRequest(GMAIL_TAB, "https://mail.google.com");
-await check("David's module records a tracker on the Gmail tab and overwrites the badge with his count", () => {
+await check("David's module records a tracker on the Gmail tab and the email badge stays", () => {
   assert.equal(session.get(`trackers_tab_${GMAIL_TAB}`)?.length, 1);
-  assert.equal(mock.badge[GMAIL_TAB]?.text, "1");
+  assert.equal(mock.badge[GMAIL_TAB]?.text, "72");
 });
 await sleep(250);
-await check("...and the email badge is re-applied over it", () => {
+await check("...and the email badge is still there after the tracker update", () => {
   assert.equal(mock.badge[GMAIL_TAB]?.text, "72");
   assert.equal(mock.mood(GMAIL_TAB), "alarmed");
 });
 await report("none", null);
-await check("inbox (none): no email score; the tracker count comes back", () => {
-  assert.equal(mock.badge[GMAIL_TAB]?.text, "1");
+await check("inbox (none): no email score and no tracker count", () => {
+  assert.equal(mock.badge[GMAIL_TAB]?.text, "");
   assert.equal(mock.mood(GMAIL_TAB), "happy");
 });
 

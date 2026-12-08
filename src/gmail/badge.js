@@ -8,12 +8,15 @@
 //        rules-only (the model didn't run)   -> "!" (not a number, so it can't be mistaken for a
 //                                               model score), careful colour, at most the wary fish
 //        being checked, or the check failed  -> no badge, happy fish (never the previous email's score)
-//   3. Nothing                               -> no badge, happy fish
+//   3. A completed website check             -> show the score while the website stays open
+//   4. Nothing                               -> no badge, happy fish
 //
 // Trackers never put a number on the icon: the running total is shown in the popup only.
 
-import { LEVELS, levelOf } from "../scoring/levels.js";
+import { LEVELS, levelOf, websiteBadgeLevel } from "../scoring/levels.js";
 import { getSettings } from "../settings.js";
+import { DOMAIN_DETECTION_READY } from "../config.js";
+import { websiteToBlock } from "../block/guard.js";
 
 // { [tabId]: { pageId, seq, state, messageId, result? } }: the email open in each Gmail tab.
 // state: none | pending | result | unavailable | signedOut | off | error (see src/content/active-email.js)
@@ -59,6 +62,19 @@ export async function badgeFor(tabId) {
   // An email is open but has no score yet (or its check failed): show nothing rather than a
   // number that belongs to something else.
   if (email?.state === "pending" || email?.state === "error") return { text: "", color: null, mood: "happy" };
+
+  if (settings.website && DOMAIN_DETECTION_READY) {
+    const key = `tab_${tabId}`;
+    const { [key]: result } = await chrome.storage.session.get(key);
+    const score = result?.riskScore;
+    const level = websiteBadgeLevel(score);
+    if (result?.status === "complete" && level && await websiteToBlock(result) === null) {
+      const tab = await chrome.tabs.get(tabId).catch(() => null);
+      if ((tab?.pendingUrl || tab?.url) === result.url) {
+        return { text: String(score), color: level.badge, mood: "happy" };
+      }
+    }
+  }
 
   return { text: "", color: null, mood: "happy" };
 }

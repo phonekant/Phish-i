@@ -15,6 +15,29 @@
 import { detectSpoofing } from "./backend/detector.js";
 // Phish-i: the website check stays off until src/config.js says it is ready.
 import { DOMAIN_DETECTION_READY } from "../src/config.js";
+// Phish-i: reported phishing websites that the lookalike check cannot find.
+import { isListedPhishing, listedResult } from "../src/block/phishing-list.js";
+import { getTrustedDomains } from "./backend/trustedDomains.js";
+import { BLOCK_TOP } from "../src/block/guard.js";
+
+// Phish-i: compare the address only with the most visited websites. With the full list of 1,000,000
+// websites, Chrome restarts the worker after 30 seconds without use, and then the first check took
+// 12 to 14 seconds to build its indexes. In that time the fake page was open. With the top 10,000
+// a check takes about 25 ms, so the block page opens before Chrome's own Safe Browsing warning.
+// The guard blocks only copies of these websites. An address on the full list is a real website.
+// The full list is searched only for a risky address: a Set of 1,000,000 websites takes 185 ms to
+// build after each worker restart, and a search takes a few ms.
+let top = null;
+async function checkWebsite(hostname) {
+    const { domains, listId } = await getTrustedDomains();
+    if (top?.listId !== listId || top.size !== domains.length) {
+        top = { listId, size: domains.length, domains: domains.slice(0, BLOCK_TOP) };
+    }
+    const result = await detectSpoofing(hostname, { trustedDomains: top.domains });
+    return result.riskScore > 0 && domains.includes(hostname)
+        ? detectSpoofing(hostname, { trustedDomains: [hostname] })
+        : result;
+}
 
 
 // 1. CONFIGURATION
@@ -50,7 +73,10 @@ function extractHostname(url) {
 // 2. MONITOR WEBSITE NAVIGATION
 // This detects when a user visits a new website.
 
-chrome.webNavigation.onCommitted.addListener(async (details) => {
+// Phish-i: the check starts before the page loads (onBeforeNavigate), so the block page can stop a
+// fake website early. onCommitted runs it again for the final address after a server redirect, for
+// example from a short link. While a check of the same address in the same tab runs, it is not started again.
+async function checkNavigation(details) {
 
     // Phish-i: do nothing while the website check is "Coming soon" (no lookup, no Tranco request,
     // nothing stored), or while protection or "Fake website check" is off (set in the popup).
@@ -78,10 +104,14 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
     // Extract the website's hostname
     const hostname = extractHostname(url);
 
+    const storageKey = getStorageKey(tabId);
+    const { [storageKey]: previous } = await chrome.storage.session.get(storageKey);
+    if (previous?.url === url && previous.status === "analyzing" && Date.now() - previous.updatedAt < 10000) {
+        return;
+    }
+
     // Generate an ID to distinguish overlapping analyses
     const requestId = crypto.randomUUID();
-
-    const storageKey = getStorageKey(tabId);
 
     // Phish-i: the tab may have closed while the settings were read. Don't store anything for it.
     if (closedTabs.has(tabId)) {
@@ -112,7 +142,10 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
     try {
 
         // Call the main backend detection function
-        const detectionResult = await detectSpoofing(hostname);
+        // Phish-i: the list is checked first. It is fast, and most phishing pages are not lookalikes.
+        const detectionResult = await isListedPhishing(hostname).catch(() => false)
+            ? listedResult(hostname)
+            : await checkWebsite(hostname);
 
         // Check that this is still the latest analysis
         const stored = await chrome.storage.session.get(storageKey);
@@ -176,7 +209,18 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
             }
         });
     }
-});
+}
+
+chrome.webNavigation.onBeforeNavigate.addListener(checkNavigation);
+// Phish-i: load the lists and build the index when the worker starts, so the first check waits less.
+// Not while protection or "Fake website check" is off.
+if (DOMAIN_DETECTION_READY) {
+    chrome.storage.local.get("phishiSettings").then(({ phishiSettings: settings = {} }) => {
+        if (settings.enabled === false || settings.website === false) return;
+        return Promise.all([checkWebsite("example.com"), isListedPhishing("example.com")]);
+    }).catch(() => {});
+}
+chrome.webNavigation.onCommitted.addListener(checkNavigation);
 
 
 // 6. HANDLE FRONTEND REQUESTS

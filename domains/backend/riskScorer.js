@@ -49,9 +49,12 @@ export function scoreRisk({
     }
 
     if (combosquattingMatches.length > 0) {
+        const onlyLowConfidenceComboMatches = combosquattingMatches.every(
+            (match) => match.brandMatchType === "visual-lookalike" || match.termMatchType === "skeleton"
+        );
         return {
-            riskScore: 75,
-            riskLevel: "high",
+            riskScore: onlyLowConfidenceComboMatches ? 65 : 75,
+            riskLevel: onlyLowConfidenceComboMatches ? "moderate" : "high",
             verdict: "possible-impersonation"
         };
     }

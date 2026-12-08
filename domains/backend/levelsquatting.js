@@ -2,6 +2,7 @@ import { normalizeHostname } from "./domainNormalizer.js";
 import { getRegistrableDomain } from "./publicSuffix.js";
 
 const trustedDomainDataCache = new WeakMap();
+const GENERIC_SUBDOMAIN_LABELS = new Set(["www"]);
 
 function getTrustedDomainData(trustedDomainSource) {
     if ((typeof trustedDomainSource !== "object" || trustedDomainSource === null) ||
@@ -29,6 +30,10 @@ function getTrustedDomainData(trustedDomainSource) {
 
             registrableDomains.add(registrableDomain);
             const brandLabel = registrableDomain.split(".")[0];
+            // Public-suffix entries such as googleapis.com can make
+            // www.googleapis.com appear registrable. Do not index "www"
+            // as if it were a brand for the weaker brand-only subdomain check.
+            if (GENERIC_SUBDOMAIN_LABELS.has(brandLabel)) continue;
             const domains = domainsByBrandLabel.get(brandLabel) || new Set();
             domains.add(registrableDomain);
             domainsByBrandLabel.set(brandLabel, domains);
@@ -84,6 +89,7 @@ export function findLevelsquattingMatches(hostname, trustedDomainSource) {
     // Also flag an exact trusted brand label by itself, even if its TLD is
     // omitted: netflix.attacker.com.br can match the trusted brand netflix.com.
     for (const subdomainLabel of subdomainLabels) {
+        if (GENERIC_SUBDOMAIN_LABELS.has(subdomainLabel)) continue;
         const trustedDomains = domainsByBrandLabel.get(subdomainLabel);
         if (!trustedDomains) continue;
 

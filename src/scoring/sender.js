@@ -22,6 +22,8 @@ export const KNOWN_SENDER_MAX = 29;
 export const CONFIRMED_SENDER_MAX = 64;
 
 const TRUSTED_DOMAINS = new Set([...Object.values(BRANDS).flat(), ...KNOWN_COMPANIES]);
+// Brand top-level domains, for example applecard.apple: only the brand can register names under them.
+const BRAND_TLDS = new Set(Object.keys(BRANDS));
 
 // Signs that the confirmed domain does not explain: no maximum.
 const FAKE_SIGNS = new Set([
@@ -41,10 +43,13 @@ const OTHER_PERSON_CONTENT =
 // address, this email included (maximum 5). Returns the maximum, or null for no maximum.
 export function senderMax(email, reasons, priorMessages) {
   const domain = email.from?.domain;
-  if (!domain || email.auth?.dmarc !== "pass" || email.auth.dmarcFrom !== domain) return null;
+  // Gmail can name the parent domain: From mail@update.one.app gives "dmarc=pass header.from=one.app".
+  // DMARC passes for update.one.app only when one.app allows it, so the parent domain also confirms it.
+  const from = email.auth?.dmarcFrom;
+  if (!domain || email.auth?.dmarc !== "pass" || !from || (domain !== from && !domain.endsWith(`.${from}`))) return null;
   const organisation = registrable(domain);
   if (FREE_MAIL.has(organisation) || reasons.some((reason) => FAKE_SIGNS.has(reason.id))) return null;
   if (OTHER_PERSON_CONTENT.test(`${email.from.name}\n${email.subject}`)) return null;
-  if (priorMessages >= 2 || TRUSTED_DOMAINS.has(organisation)) return KNOWN_SENDER_MAX;
+  if (priorMessages >= 2 || TRUSTED_DOMAINS.has(organisation) || BRAND_TLDS.has(organisation.split(".").pop())) return KNOWN_SENDER_MAX;
   return reasons.some((reason) => UNKNOWN_SENDER_SIGNS.has(reason.id)) ? null : CONFIRMED_SENDER_MAX;
 }

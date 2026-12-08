@@ -23,6 +23,7 @@
     "https://mail.google.com/*",
     "https://gmail.googleapis.com/*",
     "https://tranco-list.eu/*",
+    "https://phishing.army/*",
     "<all_urls>"
   ],
 
@@ -50,10 +51,19 @@
       "matches": ["https://mail.google.com/*"],
       "js": ["src/shared/advice.js", "src/content/active-email.js", "src/content/banner.js", "src/content/gmail-content.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/content/website-warning.js"],
+      "run_at": "document_idle"
     }
   ],
 
   "web_accessible_resources": [
+    {
+      "resources": ["src/popup/message-card.js", "src/popup/scene.js"],
+      "matches": ["http://*/*", "https://*/*"]
+    },
     {
       "resources": ["extension/ui/banner/banner.css", "src/content/banner.css"],
       "matches": ["https://mail.google.com/*"]
