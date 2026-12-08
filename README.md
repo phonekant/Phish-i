@@ -207,7 +207,42 @@ Blocking happens inside Chrome's network engine through a declarative rule set b
 
 ## Engineering decisions
 
-*This section is still being written.*
+Each decision below gives the problem, what Phish-i does about it, and what that costs. The figures come from the comments in the linked files.
+
+**1. Run the email model inside the browser**
+- *Problem:* checking an email with an online AI service would mean sending the email out of your computer.
+- *Solution:* the model is exported to ONNX and runs with ONNX Runtime Web in an offscreen document, because Chrome's service worker cannot run it. Model runs are queued one at a time, so a burst of opened emails cannot start an unlimited number of them ([`src/classifier/offscreen.js`](src/classifier/offscreen.js)).
+- *Trade-off:* the extension carries about 37 MB for this (22,187,101 bytes of model files and 15,039,805 bytes of runtime), the model has to be small, and the security policy has to allow WebAssembly (`wasm-unsafe-eval`).
+
+**2. A model for the score, rules for the explanation**
+- *Problem:* a model gives a number but cannot say why, and it can fail to load.
+- *Solution:* 27 hand-written warning signs run next to the model. They fill "See why", and they score the email when the model cannot run ([`src/scoring/score.js`](src/scoring/score.js)).
+- *Trade-off:* the rules' weights are the team's judgement, not fitted to data. So a rules-only result shows "!" instead of a number and never goes above "Be careful" ([`src/gmail/badge.js`](src/gmail/badge.js)).
+
+**3. Trust what Gmail can prove about the sender**
+- *Problem:* the model was too sure about normal company mail. In the team's own checks a Microsoft sign-in alert scored 99, a PayPal receipt 99, a Chase fraud alert 87 and a Coinbase price alert 71.
+- *Solution:* when Gmail's DMARC check confirms the sender's domain, the shown score is capped: at 29 for a sender you have had mail from or a well-known company, and at 64 for other domains, because anyone can buy a domain and pass the check for it. There is no cap for free email addresses, for invoices, shared files and signature requests (scammers send these through real PayPal, DocuSign, Google and Dropbox accounts), or when any sign points to a fake sender, link or attachment ([`src/scoring/sender.js`](src/scoring/sender.js)).
+- *Trade-off:* if the account of someone you know is hacked, its email still passes the check and shows "Low risk".
+
+**4. Block only copies of very popular websites**
+- *Problem:* little-known websites often look like other little-known websites. Blocking every close match blocked 144 of 1,000 real websites ranked between 900,000 and 1,000,000 in Tranco.
+- *Solution:* a page is blocked only when a single match scores 65 or more and the site it copies is in the top 10,000, with a brand name of at least 3 letters. That blocked 10 of the same 1,000 sites. The top 1,000 would have left out banks such as chase.com (rank 4,601), and a 4-letter minimum would have left out ups.com, dhl.com and irs.gov ([`src/block/guard.js`](src/block/guard.js)).
+- *Trade-off:* copies of smaller websites get at most a warning card, and 10 in 1,000 obscure real sites can still be blocked.
+
+**5. Add a reported-phishing list**
+- *Problem:* most phishing pages now sit on free hosting (`pages.dev`, `vercel.app`, `blogspot.com`) under names that look like no brand. On 285 live phishing hosts reported to OpenPhish, the lookalike check blocked 14.
+- *Solution:* the Phishing Army list, which held 266 of those 285, is downloaded by each browser and kept for 4 hours. Hosts in the Tranco top 100,000 are never blocked by it, because the list also contains real services that some scammers use, such as `dub.sh` ([`src/block/phishing-list.js`](src/block/phishing-list.js)).
+- *Trade-off:* a new phishing page is caught only once someone has reported it, and its terms allow personal use only.
+
+**6. Block trackers with Chrome's built-in rules**
+- *Problem:* a tracker request has to be stopped before it leaves the browser, on every page you visit.
+- *Solution:* the Disconnect list is turned into a fixed rule set that Chrome's network engine applies by itself, without waiting for the extension's code ([`trackers/readme.md`](trackers/readme.md)). The extension only watches requests afterwards to list them in the popup.
+- *Trade-off:* the rules ship inside the extension, so a newer tracker list needs a new build ([`trackers/scripts/build_tracker_rules.py`](trackers/scripts/build_tracker_rules.py)), and tracking done by the website itself is not blocked.
+
+**7. One background worker, one place that decides the icon**
+- *Problem:* three modules written by three people all want to show something, and the popup, fish and banner must never disagree.
+- *Solution:* the three modules load in one service worker and save their results per tab; a single file decides what the toolbar fish shows, so trackers never put a number on it ([`src/gmail/badge.js`](src/gmail/badge.js)).
+- *Trade-off:* one missing file stops the whole worker, with no visible error. The file check and the service-worker smoke test in [Testing](#testing) exist for that reason.
 
 ## Privacy and permissions
 
@@ -333,16 +368,65 @@ These numbers come from the [model card](classifier/releases/tiny-hashed-links-v
 
 ## Limitations
 
-*This section is still being written.*
+- **Gmail on a computer, in Chrome only.** Phish-i does not check email in the Gmail app, in Outlook or in other browsers. The banner depends on how Gmail's web page is built, so a Gmail redesign could break it until Phish-i is updated.
+- **Sign-in is limited to testers** while Google's consent screen is in testing mode ([Quick start](#quick-start)).
+- **False warnings on ordinary notices.** The model can still score normal service emails as "Danger", as the two examples in [Results](#results) show. Treat a warning as a reason to check, not as proof.
+- **It misses some phishing.** On the FERB set it caught about 2 in 3 phishing emails. A low score is not a guarantee.
+- **A hacked account you know looks safe.** If a sender you have written with before is hacked, its email still passes Gmail's sender check, so Phish-i caps the score at 29 ("Low risk"). A scammer who owns their own domain can also pass that check, which is why new domains are capped at 64, not lower ([`src/scoring/sender.js`](src/scoring/sender.js)).
+- **The rules are hand-weighted.** The weights of the 27 warning signs are the team's judgement and have not been fitted to data ([`src/scoring/score.js`](src/scoring/score.js)). When the model cannot run, the rules-only result is less reliable, so it never shows "Danger".
+- **Only well-known websites are protected from lookalikes.** A page is blocked only if it imitates one of the 10,000 most visited websites; fakes of smaller sites get at most a warning. Phishing pages on free hosting with names that do not look like a brand are caught only if they are already on the reported-phishing list, which can lag behind new attacks.
+- **The website check needs the popular-websites list.** If the list cannot be downloaded and there is no saved copy, the check shows "Phish-i couldn't check this website".
+- **Trackers must be on the list.** Trackers that are not on the Disconnect list, and tracking done by the website itself, are not blocked.
+- **No large live test yet.** The model card lists live Gmail testing as still to do; all automatic tests use made-up emails.
+- **Non-commercial data.** Two training sources are CC BY-NC 4.0, and the tracker rules are built from a CC BY-NC-SA 4.0 list, so commercial use needs a licence check ([Licences and credits](#licences-and-credits)).
+- **The browser test suite is behind the code**: 7 of its 32 checks fail for the reasons in [Results](#results).
 
 ## Project layout and development
 
-*This section is still being written.*
+| Folder | What is in it | Its own documentation |
+|---|---|---|
+| [`manifest.json`](manifest.json), [`src/background.js`](src/background.js) | The extension's entry points | |
+| [`src/gmail/`](src/gmail/), [`src/scoring/`](src/scoring/), [`src/content/`](src/content/) | Gmail sign-in and fetching, the warning signs and score, and the scripts inside the Gmail page | |
+| [`src/classifier/`](src/classifier/) | Loads the email model in the offscreen document | |
+| [`classifier/`](classifier/) | The email model release, its model card, and the scripts that download the training data | [model release](classifier/releases/tiny-hashed-links-v1/README.md), [data](classifier/data/README.md) |
+| [`domains/`](domains/) | The website detector and its data | [detector](domains/backend/README.md), [tests](domains/tests/README.md) |
+| [`src/block/`](src/block/) | The block page, the warning card and the reported-phishing list | |
+| [`trackers/`](trackers/) | Tracker blocking, its rules and the script that builds them | [trackers](trackers/readme.md) |
+| [`src/popup/`](src/popup/), [`src/learn/`](src/learn/), [`src/icons/`](src/icons/) | The popup, the Learn pages and the fish | |
+| [`extension/ui/`](extension/ui/), [`design/`](design/) | The banner styles used in Gmail, a standalone popup design and design mock-ups (the last two are not loaded by the extension) | |
+| [`tests/`](tests/), [`scripts/`](scripts/) | The tests and checks in [Testing](#testing), and the packaging script | |
+
+**Making changes**
+- Run the five commands in [Testing](#testing) before you open a pull request.
+- `python3 scripts/package_extension.py` writes the Chrome Web Store zip. It uses an allow-list of files, so if you add a file the extension loads, add it there; `node scripts/check-imports.mjs` fails if you forget.
+- To update the model's runtime, follow [`vendor/README.md`](classifier/releases/tiny-hashed-links-v1/vendor/README.md).
+- `trackers/rules/tracker_rules.json` is generated: rebuild it with `trackers/scripts/build_tracker_rules.py` instead of editing it.
 
 ## Team
 
-*This section is still being written.*
+- [Edomias Zerihun](https://github.com/eddy090909)
+- [Phone Kant](https://github.com/phonekant)
+- [Caroline Tracy](https://github.com/CarolineTracy)
+- [David Osorio](https://github.com/osoriodav2)
+- [Maggie Ong](https://github.com/magla360)
 
 ## Licences and credits
 
-*This section is still being written.*
+**Phish-i's code** is licensed under the [GNU Affero General Public License v3.0](LICENSE). The data and third-party files below keep their own licences.
+
+**Tracker data.** Tracker blocking uses the [Disconnect.me Tracker Protection list](https://disconnect.me/lists/basicfilter) by Disconnect, licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). [`trackers/rules/tracker_rules.json`](trackers/rules/tracker_rules.json) and [`trackers/data/entity_map.json`](trackers/data/entity_map.json) are built from it and fall under that licence, separate from the AGPL-3.0 code licence.
+
+**Popular-websites ranking.** The website check uses the [Tranco list](https://tranco-list.eu/): V. Le Pochat et al., "Tranco: A Research-Oriented Top Sites Ranking Hardened Against Manipulation", NDSS 2019. Tranco combines rankings that have their own terms: Majestic (CC BY 3.0), Chrome UX Report (CC BY-SA 4.0), Cloudflare Radar (CC BY-NC 4.0) and Cisco Umbrella (free).
+
+**Reported phishing sites.** [Phishing Army](https://phishing.army/), whose terms say: "Free for personal and individual use." Each user's browser downloads it.
+
+**Third-party code in the repository:**
+
+| Component | Used for | Version | Licence |
+|---|---|---|---|
+| [ONNX Runtime Web](classifier/releases/tiny-hashed-links-v1/vendor/onnxruntime-web/LICENSE) | Running the email model | 1.31.1 | MIT |
+| [@huggingface/tokenizers](classifier/releases/tiny-hashed-links-v1/vendor/tokenizers/LICENSE) | Splitting email text into model input | 0.2.0 | Apache-2.0 |
+| [unconfusables](domains/backend/unconfusables/README.md) | Spotting lookalike letters from other alphabets | 0.1.2 | MIT |
+| [Public Suffix List](domains/data/public-suffix-list.LICENSE) | Finding the owner part of a website address | 2026-12-05 | MPL-2.0 |
+
+**Email data.** The training and test emails come from the collections credited in [docs/DATASETS.md](docs/DATASETS.md), under CC BY 4.0 and CC BY-NC 4.0, plus one source that states no licence. The separate benchmark is the Phishing Validation Emails Dataset v3 by Miltchev, Rangelov and Genchev (CC BY 4.0).
