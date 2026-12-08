@@ -1,40 +1,174 @@
-# Phish-i
-## Load the extension for testing
+<p align="center"><img src="src/icons/fish-happy.svg" alt="Phish-i logo: a smiling blue fish" width="96"></p>
 
-In Chrome, open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and select the repository root.
-You do not need `npm ci`. The classifier runtime is in `classifier/releases/tiny-hashed-links-v1/vendor/`.
+<h1 align="center">Phish-i</h1>
 
-## Make the Chrome Web Store zip
+<p align="center">
+Phish-i is a Chrome extension that warns you when an email in Gmail looks like phishing or a website pretends to be one you know.<br>
+It also blocks hidden trackers on the websites you visit.<br>
+It is for anyone who reads Gmail on a computer. The email check runs in your browser, so your email is not sent to an AI service.
+</p>
 
-```bash
-python3 scripts/package_extension.py
-```
+<p align="center"><img src="docs/images/demo.gif" alt="Animated demo: an email from a fake bank opens in a test inbox, a red 'Possible phishing' banner appears above it, then the Phish-i popup shows a score of 99 out of 100 and lists the warning signs it found" width="820"></p>
 
-The script writes `dist/phish-i-<version>.zip`.
-It packs only the committed files that the extension loads (an allow-list in the script).
-The PyTorch checkpoint (`.pt`), the browser check and the dataset scripts stay in git but are not in the zip.
-The zip has no `key` in `manifest.json`, because the store gives the item its own ID.
-The Google OAuth client must then also allow that store ID.
+> [!NOTE]
+> All screenshots and the demo come from the running extension on the project's test pages. Every email, name, address and website in them is fictional, and the domains use the reserved `.example` and `.test` names.
 
-## Checks before committing
+**Contents:** [Why it matters](#why-it-matters) · [What Phish-i does](#what-phish-i-does) · [Quick start](#quick-start) · [Using Phish-i](#using-phish-i) · [How it works](#how-it-works) · [Engineering decisions](#engineering-decisions) · [Privacy and permissions](#privacy-and-permissions) · [Datasets](#datasets) · [Testing](#testing) · [Results](#results) · [Limitations](#limitations) · [Project layout and development](#project-layout-and-development) · [Team](#team) · [Licences and credits](#licences-and-credits)
 
-```bash
-node scripts/check-imports.mjs
-```
+## Why it matters
 
-```bash
-node --test tests/*.test.mjs
-```
+- **Phishing is the most-reported online crime.** About 1 in 5 cybercrime complaints to the FBI in 2025 was phishing, more than any other type (191,561 of 1,008,597 complaints). People reported losing $20.9 billion to online crime that year. ([FBI IC3 2025 Internet Crime Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf))
+- **New phishing attacks appear all the time.** Around 9,300 new phishing attacks were spotted every day at the end of 2025 (853,244 from October to December). ([APWG Phishing Activity Trends Report, Q4 2025](https://docs.apwg.org/reports/apwg_trends_report_q4_2025.pdf), pp. 3–4)
+- **Older people are hit most often.** Phishing was the scam that people over 60 reported most (more than 48,000 complaints), which is why Phish-i explains every warning in plain language. ([FBI IC3 2025 Internet Crime Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf))
 
-```bash
-node scripts/smoke-sw.mjs
-```
+## What Phish-i does
 
-```bash
-node scripts/e2e-open-email.cjs
-```
+| | |
+|---|---|
+| **Checks the email you open** | When you open an email in Gmail, Phish-i gives it a risk score from 1 to 100 and shows it on the toolbar fish and in the popup. "See why" lists what it noticed and what to do. |
+| **Warns inside Gmail** | If the score is 65 or more, a "Possible phishing" banner appears above the email, before you click anything. |
+| **Checks websites** | Before a page loads, Phish-i checks whether its address imitates a well-known website or is on a list of reported phishing sites. A likely fake is replaced by a block page. A milder match shows a short warning on the page. |
+| **Blocks trackers** | Requests to known advertising, analytics, fingerprinting, social and cryptomining trackers are blocked, and the popup lists the ones it found on the current page. |
+| **Explains the tricks** | Most warning signs link to a short page that explains the trick behind them, such as hidden links or forged senders. |
 
-`check-imports` fails if a file the extension loads is missing or left out of the store zip.
-`smoke-sw` loads the service worker (Gmail, website and tracker modules) with a mocked `chrome` API.
-`e2e-open-email` loads the extension in Chromium on a mock Gmail page and checks that the score and the "Possible phishing" banner follow the open email (it needs Playwright).
-`DEV_SCORE_OVERRIDE` in `src/config.js` must stay `null`: the tests and the packaging script refuse anything else.
+## Quick start
+
+You need desktop Chrome 116 or newer and a Gmail account. There is no build step.
+
+1. Download the code: `git clone https://github.com/phonekant/Phish-i.git` (or **Code → Download ZIP** on GitHub, then unzip it).
+2. In Chrome, open `chrome://extensions`, turn on **Developer mode** (top right) and click **Load unpacked**. Select the `Phish-i` folder, the one that contains `manifest.json`.
+3. Click the puzzle-piece icon in the toolbar and pin **Phish-i**, so the fish stays visible.
+4. Open [Gmail](https://mail.google.com), click the fish and choose **Sign in with Google**. Phish-i asks for read-only access to Gmail.
+5. Open any email. The fish shows its score, and the popup shows the result.
+
+The website check and tracker blocking work straight away and do not need the Gmail sign-in.
+
+> [!IMPORTANT]
+> **Gmail sign-in works only for accounts we have added as testers.** Phish-i's Google sign-in is still in Google's "testing" mode, so Google allows only the accounts on our tester list. To be added, send the Google account you want to use to one of the [team](#team) privately (please don't post it in a public issue). The website check and tracker blocking work without signing in.
+
+<details>
+<summary><b>Details: extension ID, settings and the store build</b></summary>
+
+- **Extension ID.** `manifest.json` contains a `key`, so every unpacked copy gets the same extension ID, `migiahkinpphdceegfegklojckhhkklb`. The Google OAuth client is set up for that ID; with a different ID, sign-in fails.
+- **No `npm ci`.** The model's runtime (ONNX Runtime Web and the tokenizer library) is already in [`classifier/releases/tiny-hashed-links-v1/vendor/`](classifier/releases/tiny-hashed-links-v1/vendor/README.md).
+- **Settings.** The popup has one main switch, "Protection is on", and a switch for each part: phishing email check, fake website check and tracker blocking. They are saved in Chrome and stay after a restart. "Disconnect Gmail" signs out.
+- **First website check.** The first time a website is checked, Phish-i downloads the list of popular websites it compares against. Later checks use the saved copy.
+- **Store build.** `python3 scripts/package_extension.py` writes the Chrome Web Store zip; see [Project layout and development](#project-layout-and-development).
+
+</details>
+
+## Using Phish-i
+
+### The email score
+
+Each email gets a score from 1 to 100 and one of three levels. The level is always written out in words and shown by the fish, so it does not depend on colour.
+
+| Low risk (1–29) | Be careful (30–64) | Danger (65–100) |
+|:---:|:---:|:---:|
+| <img src="docs/images/popup-low.png" alt="Popup for an email from a known sender: green check, 'No warning signs found', score 1 out of 100, Low risk, and a calm fish" width="250"> | <img src="docs/images/popup-careful.png" alt="Popup for an invoice from an unknown free-mail address: amber exclamation mark, 'Be careful with this email', score 36 out of 100, Be careful, and a wary fish looking at a hooked envelope" width="250"> | <img src="docs/images/popup-danger.png" alt="Popup for a fake bank email: red warning triangle, 'This email looks like phishing', score 99 out of 100, Danger, and an alarmed fish next to a hooked envelope" width="250"> |
+| A note from a known sender | An invoice from a stranger, asking for payment | A fake bank asking you to log in |
+
+The toolbar fish changes in the same way (calm, wary or alarmed) and shows the score. A low score is not a promise: the popup adds "Phish-i can miss some phishing. If the email asks for something unusual, check with the sender another way." From 65, a banner also appears in Gmail. [Results](#results) shows how often each level is right on the test data.
+
+### "See why"
+
+"See why" in the popup gives the model's score and up to three signs that Phish-i noticed, each with the evidence from the email, why it matters and what to do. This is the actual text for the fake bank email in the screenshots:
+
+<table><tr><td width="290"><img src="docs/images/popup-danger-why.png" alt="The popup with 'See why' open for the fake bank email, listing three warning signs with explanations and links to the Learn pages" width="270"></td><td>
+
+> Model score: 99 out of 100. The Phish-i model compares the whole email with phishing and normal emails it learned from.
+>
+> **What Phish-i noticed**
+>
+> **The sender's domain says it did not send this email.**
+> That is a strong sign the From address is forged.
+> **Do not trust the From address. Contact the company through its website or app.**
+> *How the sender check works →*
+>
+> **A link shows one website but goes to another.**
+> A link shows "www.northwind.example" but actually goes to northwind-secure-login.test.
+> It hides where you would really land.
+> **Do not click its links. Type the website address into the address bar yourself.**
+> *How hidden links work →*
+>
+> **Replies would go to a different address from the sender's.**
+> If you hit reply, your message goes to help@other-mailbox.test, not alerts@northwind-secure-login.test.
+> Scammers can show a trusted sender and still get your answer.
+> **Do not reply. Write to the person at an address you already know.**
+> *How fake sender names work →*
+
+</td></tr></table>
+
+The links at the end of each sign open Phish-i's Learn page, which explains that trick with examples.
+
+When Gmail confirms that an email really comes from a company's domain, and nothing suggests a fake sender, link or attachment, Phish-i may show a lower score than the model gave. "See why" then says so and shows both numbers ([why](#engineering-decisions)).
+
+If the email model cannot run, Phish-i scores the email with its rules only. The popup says "The email model didn't run — this is a rules-only check.", the fish shows "!", the result is at most "Be careful", and no banner appears.
+
+### The Gmail banner
+
+<img src="docs/images/gmail-banner.png" alt="A test inbox showing the fake bank email with a red 'Possible phishing' banner above it: the model scored it 99 out of 100, two warning signs, the advice 'Do not enter your password from a link in this email. Go to the site yourself.', and a Dismiss button" width="820">
+
+The banner appears above an email whose model score is 65 or more. It shows the score, the two strongest signs and one next step. **Dismiss** hides it for that email until you reload Gmail.
+
+### Websites
+
+When a website's address looks like a well-known site but is not it, Phish-i acts on how strong the match is.
+
+| Likely fake: the page is blocked | Weaker match: a short warning |
+|:---:|:---:|
+| <img src="docs/images/block-page.png" alt="Block page titled 'This website is not northwind.example', website risk score 75 out of 100, showing the real address and this page's address with the changed character marked: o is changed to 0. Buttons: 'Take me back to safety', 'Go to the real northwind.example', and a 'Continue to this website anyway' link" width="400"> | <img src="docs/images/website-warning.png" alt="A test web page with a Phish-i card in the top right corner: 'Be careful with this website', northwind.account-help.test looks like northwind.example but is a different website, website risk score 60 out of 100" width="400"> |
+
+- **Block page.** Shown instead of the page when the address imitates one of the 10,000 most visited websites closely enough to score 65 or more, or when the site is on a reported-phishing list. It shows the real address next to this one, with the difference marked. **Take me back to safety** returns to the page before the fake one, and **Go to the real …** opens the real site. **Continue to this website anyway** asks you to confirm, then opens the page and does not block that site again until Chrome closes.
+- **Warning card.** For a weaker match, a card appears in the corner of the page for 6 seconds. The page still works.
+- **Popup and fish.** On any website, the popup shows the check's result and score. The toolbar fish also shows the score when it is 65 or lower.
+
+### Trackers
+
+<img src="docs/images/popup-trackers.png" alt="The tracker part of the Phish-i popup on a test news page: Trackers blocked 3, then the trackers on this page: Google, advertising, googlesyndication.com; Google, analytics, google-analytics.com; Meta, fingerprinting, facebook.net; each with a one-line explanation" width="300" align="right">
+
+Tracker blocking is on by default. The popup shows how many different trackers were blocked in your open tabs, and **Trackers on this page** lists each one with the company, its category and a one-line explanation of what it does. Turning off **Block trackers** stops the blocking.
+
+The example on the right is a test page that loads three known trackers.
+
+<br clear="right">
+
+## How it works
+
+*This section is still being written.*
+
+## Engineering decisions
+
+*This section is still being written.*
+
+## Privacy and permissions
+
+*This section is still being written.*
+
+## Datasets
+
+*This section is still being written.*
+
+## Testing
+
+*This section is still being written.*
+
+## Results
+
+*This section is still being written.*
+
+## Limitations
+
+*This section is still being written.*
+
+## Project layout and development
+
+*This section is still being written.*
+
+## Team
+
+*This section is still being written.*
+
+## Licences and credits
+
+*This section is still being written.*
