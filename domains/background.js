@@ -23,15 +23,20 @@ import { BLOCK_TOP } from "../src/block/guard.js";
 // Phish-i: compare the address only with the most visited websites. With the full list of 1,000,000
 // websites, Chrome restarts the worker after 30 seconds without use, and then the first check took
 // 12 to 14 seconds to build its indexes. In that time the fake page was open. With the top 10,000
-// a check takes about 0.1 seconds. The guard blocks only copies of these websites. An address that
-// is on the full list is a real website, so the detector gets only that address as its trusted list.
-let lists = null;
-async function trustedListFor(hostname) {
+// a check takes about 25 ms, so the block page opens before Chrome's own Safe Browsing warning.
+// The guard blocks only copies of these websites. An address on the full list is a real website.
+// The full list is searched only for a risky address: a Set of 1,000,000 websites takes 185 ms to
+// build after each worker restart, and a search takes a few ms.
+let top = null;
+async function checkWebsite(hostname) {
     const { domains, listId } = await getTrustedDomains();
-    if (lists?.listId !== listId || lists.size !== domains.length) {
-        lists = { listId, size: domains.length, all: new Set(domains), top: domains.slice(0, BLOCK_TOP) };
+    if (top?.listId !== listId || top.size !== domains.length) {
+        top = { listId, size: domains.length, domains: domains.slice(0, BLOCK_TOP) };
     }
-    return lists.all.has(hostname) ? [hostname] : lists.top;
+    const result = await detectSpoofing(hostname, { trustedDomains: top.domains });
+    return result.riskScore > 0 && domains.includes(hostname)
+        ? detectSpoofing(hostname, { trustedDomains: [hostname] })
+        : result;
 }
 
 
@@ -135,7 +140,7 @@ async function checkNavigation(details) {
         // Phish-i: the list is checked first. It is fast, and most phishing pages are not lookalikes.
         const detectionResult = await isListedPhishing(hostname).catch(() => false)
             ? listedResult(hostname)
-            : await detectSpoofing(hostname, { trustedDomains: await trustedListFor(hostname) });
+            : await checkWebsite(hostname);
 
         // Check that this is still the latest analysis
         const stored = await chrome.storage.session.get(storageKey);
@@ -192,6 +197,14 @@ async function checkNavigation(details) {
 }
 
 chrome.webNavigation.onBeforeNavigate.addListener(checkNavigation);
+// Phish-i: load the lists and build the index when the worker starts, so the first check waits less.
+// Not while protection or "Fake website check" is off.
+if (DOMAIN_DETECTION_READY) {
+    chrome.storage.local.get("phishiSettings").then(({ phishiSettings: settings = {} }) => {
+        if (settings.enabled === false || settings.website === false) return;
+        return Promise.all([checkWebsite("example.com"), isListedPhishing("example.com")]);
+    }).catch(() => {});
+}
 chrome.webNavigation.onCommitted.addListener(checkNavigation);
 
 
