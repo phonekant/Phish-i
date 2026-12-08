@@ -41,7 +41,10 @@ const OTHER_PERSON_CONTENT =
 // address, this email included (maximum 5). Returns the maximum, or null for no maximum.
 export function senderMax(email, reasons, priorMessages) {
   const domain = email.from?.domain;
-  if (!domain || email.auth?.dmarc !== "pass" || email.auth.dmarcFrom !== domain) return null;
+  // Gmail can name the parent domain: From mail@update.one.app gives "dmarc=pass header.from=one.app".
+  // DMARC passes for update.one.app only when one.app allows it, so the parent domain also confirms it.
+  const from = email.auth?.dmarcFrom;
+  if (!domain || email.auth?.dmarc !== "pass" || !from || (domain !== from && !domain.endsWith(`.${from}`))) return null;
   const organisation = registrable(domain);
   if (FREE_MAIL.has(organisation) || reasons.some((reason) => FAKE_SIGNS.has(reason.id))) return null;
   if (OTHER_PERSON_CONTENT.test(`${email.from.name}\n${email.subject}`)) return null;

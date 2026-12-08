@@ -38,6 +38,16 @@ test("company mail confirmed by Gmail is not shown as phishing", () => {
   assert.equal(maxFor(shop, 1), CONFIRMED_SENDER_MAX);
 });
 
+test("Gmail names the parent domain of the From address: still confirmed", () => {
+  // OnePay: From mail@update.one.app, Gmail: "dmarc=pass (p=QUARANTINE ...) header.from=one.app".
+  const onePay = email({ from: "mail@update.one.app", name: "OnePay", auth: [GMAIL("one.app")],
+    text: "Banking through OnePay just got even better.", links: [{ href: "http://ablink.update.one.app/ls/click", text: "Learn more" }] });
+  assert.equal(maxFor(onePay, 5), KNOWN_SENDER_MAX);
+  assert.equal(maxFor(onePay, 1), CONFIRMED_SENDER_MAX);
+  // A different domain that only ends with the same letters is not confirmed.
+  assert.equal(maxFor(email({ from: "mail@fakeone.app", auth: [GMAIL("one.app")] }), 5), null);
+});
+
 test("no maximum without Gmail's confirmation or with a sign of a fake", () => {
   // DMARC failed, or passed for a different domain than the From address.
   assert.equal(maxFor(email({ from: "service@paypal.com", auth: [GMAIL("paypal.com", "fail")] })), null);
