@@ -137,8 +137,8 @@ function getLabelSegments(candidateLabel) {
                 segments.push({
                     candidateBrand,
                     length,
-                    // The brand part folds 0 to o like the added terms, so faceb00k matches facebook.
-                    skeleton: getComboTermSkeleton(candidateBrand),
+                    skeleton: getSkeleton(candidateBrand),
+                    lookalikeSkeleton: getComboTermSkeleton(candidateBrand),
                     addedTerms: [...termsBefore.terms, ...termsAfter.terms],
                     termMatchType: termsBefore.matchType === "skeleton" || termsAfter.matchType === "skeleton"
                         ? "skeleton"
@@ -157,9 +157,19 @@ function getLabelSegments(candidateLabel) {
  * of 6 or more characters) a skeleton one edit away. The segment length must be
  * within one character of the brand length.
  */
-function getBrandAndTermsMatch(segments, brandLabel, trustedSkeleton) {
+function getBrandAndTermsMatch(segments, brandLabel, skeletonData) {
     const trustedLength = Array.from(brandLabel).length;
-    for (const { candidateBrand, length, skeleton, addedTerms, termMatchType } of segments) {
+    const trustedSkeleton = skeletonData.skeletonOf.get(brandLabel);
+    const trustedLookalikeSkeleton = skeletonData.lookalikeSkeletonOf.get(brandLabel);
+
+    for (const {
+        candidateBrand,
+        length,
+        skeleton,
+        lookalikeSkeleton,
+        addedTerms,
+        termMatchType
+    } of segments) {
         if (length < Math.max(1, trustedLength - 1) || length > trustedLength + 1) continue;
 
         if (skeleton === trustedSkeleton) {
@@ -170,9 +180,13 @@ function getBrandAndTermsMatch(segments, brandLabel, trustedSkeleton) {
             };
         }
 
+        if (lookalikeSkeleton === trustedLookalikeSkeleton) {
+            return { addedTerms, brandMatchType: "visual-lookalike", termMatchType };
+        }
+
         // Keep typo-tolerant combo matching conservative. A single edit
-        // is accepted only for longer brands; short brands rely on exact
-        // text or an exact UTS #39 skeleton match.
+        // is accepted only for longer brands; compare the standard UTS #39
+        // skeletons so the custom 0/o rule doesn't loosen typo matching.
         if (trustedLength >= 6 && length >= 6 &&
             damerauLevenshteinDistance(skeleton, trustedSkeleton) === 1) {
             return { addedTerms, brandMatchType: "typo", termMatchType };
@@ -191,22 +205,36 @@ function getBrandSkeletonIndex(brandIndex) {
 
     const bySkeleton = new Map();
     const skeletonOf = new Map();
+    const byLookalikeSkeleton = new Map();
+    const lookalikeSkeletonOf = new Map();
     const alphabet = new Set();
     for (const brandLabel of brandIndex.keys()) {
         let trustedSkeleton;
+        let trustedLookalikeSkeleton;
         try {
-            trustedSkeleton = getComboTermSkeleton(brandLabel);
+            trustedSkeleton = getSkeleton(brandLabel);
+            trustedLookalikeSkeleton = getComboTermSkeleton(brandLabel);
         } catch {
             continue;
         }
         skeletonOf.set(brandLabel, trustedSkeleton);
+        lookalikeSkeletonOf.set(brandLabel, trustedLookalikeSkeleton);
         const brands = bySkeleton.get(trustedSkeleton) || [];
         brands.push(brandLabel);
         bySkeleton.set(trustedSkeleton, brands);
+        const lookalikeBrands = byLookalikeSkeleton.get(trustedLookalikeSkeleton) || [];
+        lookalikeBrands.push(brandLabel);
+        byLookalikeSkeleton.set(trustedLookalikeSkeleton, lookalikeBrands);
         for (const character of trustedSkeleton) alphabet.add(character);
     }
 
-    data = { bySkeleton, skeletonOf, alphabet: [...alphabet] };
+    data = {
+        bySkeleton,
+        skeletonOf,
+        byLookalikeSkeleton,
+        lookalikeSkeletonOf,
+        alphabet: [...alphabet]
+    };
     brandSkeletonCache.set(brandIndex, data);
     return data;
 }
@@ -233,10 +261,13 @@ function oneEditAway(skeleton, alphabet) {
 
 // The brands that a segment can match: the same skeleton or one edit away.
 function getCandidateBrands(segments, skeletonData) {
-    const { bySkeleton, alphabet } = skeletonData;
+    const { bySkeleton, byLookalikeSkeleton, alphabet } = skeletonData;
     const brands = new Set();
-    for (const { skeleton, length } of segments) {
+    for (const { skeleton, lookalikeSkeleton, length } of segments) {
         for (const brandLabel of bySkeleton.get(skeleton) || []) brands.add(brandLabel);
+        for (const brandLabel of byLookalikeSkeleton.get(lookalikeSkeleton) || []) {
+            brands.add(brandLabel);
+        }
         if (length < 6) continue;
         for (const nearSkeleton of oneEditAway(skeleton, alphabet)) {
             for (const brandLabel of bySkeleton.get(nearSkeleton) || []) brands.add(brandLabel);
@@ -314,7 +345,7 @@ export function findCombosquattingMatches(hostname, trustedDomainSource) {
         const skeletonData = getBrandSkeletonIndex(brandIndex);
         for (const brandLabel of getCandidateBrands(segments, skeletonData)) {
             const brandAndTermsMatch = getBrandAndTermsMatch(
-                segments, brandLabel, skeletonData.skeletonOf.get(brandLabel)
+                segments, brandLabel, skeletonData
             );
             const legitimateDomains = brandIndex.get(brandLabel);
             if (!legitimateDomains || !brandAndTermsMatch) {

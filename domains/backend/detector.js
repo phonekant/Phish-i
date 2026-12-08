@@ -131,8 +131,10 @@ export async function detectSpoofing(
         hostname,
         skeletonIndex
     );
-    const onlySkeletonComboTermMatches = combosquattingMatches.length > 0 &&
-        combosquattingMatches.some((match) => match.termMatchType === "skeleton");
+    const onlyLowConfidenceComboMatches = combosquattingMatches.length > 0 &&
+        combosquattingMatches.every((match) =>
+            match.brandMatchType === "visual-lookalike" || match.termMatchType === "skeleton"
+        );
 
     const typosquattingMatches = findTypoMatches(
         visitedSkeleton,
@@ -160,8 +162,8 @@ export async function detectSpoofing(
         detectedIssues.push("Typosquatting: High domain-string similarity");
     }
     if (combosquattingMatches.length) {
-        detectedIssues.push(onlySkeletonComboTermMatches
-            ? "Combosquatting: Brand name combined with visually confusable extra domain terms (matching UTS #39 skeletons)"
+        detectedIssues.push(onlyLowConfidenceComboMatches
+            ? "Combosquatting: Brand or added term matched through a custom visual-lookalike skeleton"
             : "Combosquatting: Website/brand name combined with extra domain terms");
     }
     if (levelsquattingMatches.length) {
@@ -180,8 +182,8 @@ export async function detectSpoofing(
         explanation =
             "The hostname is highly similar to one or more trusted hostnames. This may indicate typosquatting, but similarity alone does not establish malicious intent.";
     } else if (combosquattingMatches.length) {
-        explanation = onlySkeletonComboTermMatches
-            ? "The domain combines a trusted brand name with a term whose UTS #39 skeleton matches a recognized combo term. This is a weaker impersonation signal, yet it still may indicate combosquatting. However, automated matching is not proof of malicious intent."
+        explanation = onlyLowConfidenceComboMatches
+            ? "The domain combines a trusted brand name with a brand or added term matched through a custom visual-lookalike skeleton. This is a lower-confidence combosquatting signal, yet still might indicate combosquatting. However, automated matching is not proof of malicious intent."
             : "The domain combines a trusted brand name with extra terms. This may indicate combosquatting, but automated matching is not proof of malicious intent.";
     } else if (homographsquattingVisualLookalikeMatches.length) {
         explanation =
