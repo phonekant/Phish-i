@@ -101,7 +101,7 @@ The toolbar fish changes in the same way (calm, wary or alarmed) and shows the s
 
 The links at the end of each sign open Phish-i's Learn page, which explains that trick with examples.
 
-When Gmail confirms that an email really comes from a company's domain, and nothing suggests a fake sender, link or attachment, Phish-i may show a lower score than the model gave. "See why" then says so and shows both numbers ([why](#engineering-decisions)).
+When Gmail confirms that an email really comes from a company's domain, and nothing suggests a fake sender, link or attachment, Phish-i may show a lower score than the model gave. "See why" then says so and shows both numbers ([how this works](#an-emails-path)).
 
 If the email model cannot run, Phish-i scores the email with its rules only. The popup says "The email model didn't run — this is a rules-only check.", the fish shows "!", the result is at most "Be careful", and no banner appears.
 
@@ -207,42 +207,12 @@ Blocking happens inside Chrome's network engine through a declarative rule set b
 
 ## Engineering decisions
 
-Each decision below gives the problem, what Phish-i does about it, and what that costs. The figures come from the comments in the linked files.
+The decision below gives the problem, what Phish-i does about it, and what that costs. The figures come from the comments in the linked files.
 
-**1. Run the email model inside the browser**
+**Run the email model inside the browser**
 - *Problem:* checking an email with an online AI service would mean sending the email out of your computer.
 - *Solution:* the model is exported to ONNX and runs with ONNX Runtime Web in an offscreen document, because Chrome's service worker cannot run it. Model runs are queued one at a time, so a burst of opened emails cannot start an unlimited number of them ([`src/classifier/offscreen.js`](src/classifier/offscreen.js)).
 - *Trade-off:* the extension carries about 37 MB for this (22,187,101 bytes of model files and 15,039,805 bytes of runtime), the model has to be small, and the security policy has to allow WebAssembly (`wasm-unsafe-eval`).
-
-**2. A model for the score, rules for the explanation**
-- *Problem:* a model gives a number but cannot say why, and it can fail to load.
-- *Solution:* 27 hand-written warning signs run next to the model. They fill "See why", and they score the email when the model cannot run ([`src/scoring/score.js`](src/scoring/score.js)).
-- *Trade-off:* the rules' weights are the team's judgement, not fitted to data. So a rules-only result shows "!" instead of a number and never goes above "Be careful" ([`src/gmail/badge.js`](src/gmail/badge.js)).
-
-**3. Trust what Gmail can prove about the sender**
-- *Problem:* the model was too sure about normal company mail. In the team's own checks a Microsoft sign-in alert scored 99, a PayPal receipt 99, a Chase fraud alert 87 and a Coinbase price alert 71.
-- *Solution:* when Gmail's DMARC check confirms the sender's domain, the shown score is capped: at 29 for a sender you have had mail from or a well-known company, and at 64 for other domains, because anyone can buy a domain and pass the check for it. There is no cap for free email addresses, for invoices, shared files and signature requests (scammers send these through real PayPal, DocuSign, Google and Dropbox accounts), or when any sign points to a fake sender, link or attachment ([`src/scoring/sender.js`](src/scoring/sender.js)).
-- *Trade-off:* if the account of someone you know is hacked, its email still passes the check and shows "Low risk".
-
-**4. Block only copies of very popular websites**
-- *Problem:* little-known websites often look like other little-known websites. Blocking every close match blocked 144 of 1,000 real websites ranked between 900,000 and 1,000,000 in Tranco.
-- *Solution:* a page is blocked only when a single match scores 65 or more and the site it copies is in the top 10,000, with a brand name of at least 3 letters. That blocked 10 of the same 1,000 sites. The top 1,000 would have left out banks such as chase.com (rank 4,601), and a 4-letter minimum would have left out ups.com, dhl.com and irs.gov ([`src/block/guard.js`](src/block/guard.js)).
-- *Trade-off:* copies of smaller websites get at most a warning card, and 10 in 1,000 obscure real sites can still be blocked.
-
-**5. Add a reported-phishing list**
-- *Problem:* most phishing pages now sit on free hosting (`pages.dev`, `vercel.app`, `blogspot.com`) under names that look like no brand. On 285 live phishing hosts reported to OpenPhish, the lookalike check blocked 14.
-- *Solution:* the Phishing Army list, which held 266 of those 285, is downloaded by each browser and kept for 4 hours. Hosts in the Tranco top 100,000 are never blocked by it, because the list also contains real services that some scammers use, such as `dub.sh` ([`src/block/phishing-list.js`](src/block/phishing-list.js)).
-- *Trade-off:* a new phishing page is caught only once someone has reported it, and its terms allow personal use only.
-
-**6. Block trackers with Chrome's built-in rules**
-- *Problem:* a tracker request has to be stopped before it leaves the browser, on every page you visit.
-- *Solution:* the Disconnect list is turned into a fixed rule set that Chrome's network engine applies by itself, without waiting for the extension's code ([`trackers/readme.md`](trackers/readme.md)). The extension only watches requests afterwards to list them in the popup.
-- *Trade-off:* the rules ship inside the extension, so a newer tracker list needs a new build ([`trackers/scripts/build_tracker_rules.py`](trackers/scripts/build_tracker_rules.py)), and tracking done by the website itself is not blocked.
-
-**7. One background worker, one place that decides the icon**
-- *Problem:* three modules written by three people all want to show something, and the popup, fish and banner must never disagree.
-- *Solution:* the three modules load in one service worker and save their results per tab; a single file decides what the toolbar fish shows, so trackers never put a number on it ([`src/gmail/badge.js`](src/gmail/badge.js)).
-- *Trade-off:* one missing file stops the whole worker, with no visible error. The file check and the service-worker smoke test in [Testing](#testing) exist for that reason.
 
 ## Privacy and permissions
 
@@ -364,20 +334,15 @@ These numbers come from the [model card](classifier/releases/tiny-hashed-links-v
 > - **Not real inboxes.** The model card says these test sets "have been reused during development". They are not an independent measure of accuracy on your own email, and real false-warning rates can be higher.
 > - **The model's score, not the shown score.** The numbers measure the model alone. Phish-i then caps the score for verified senders (lower) and falls back to rules when the model cannot run; those changes are not included in these numbers.
 > - **Links only.** For FERB and Diagnostic the model saw only the links written in the email text, not hidden links behind the text.
-> - **Known false warnings.** While making the screenshots for this README, two ordinary made-up emails scored as "Danger": a campus IT maintenance notice scored 86, and a "your storage is almost full" notice scored 98. See [Limitations](#limitations).
+> - **Known false warnings.** While making the screenshots for this README, two ordinary made-up emails scored as "Danger": a campus IT maintenance notice scored 86, and a "your storage is almost full" notice scored 98.
 
 ## Limitations
 
 - **Gmail on a computer, in Chrome only.** Phish-i does not check email in the Gmail app, in Outlook or in other browsers. The banner depends on how Gmail's web page is built, so a Gmail redesign could break it until Phish-i is updated.
 - **Sign-in is limited to testers** while Google's consent screen is in testing mode ([Quick start](#quick-start)).
-- **False warnings on ordinary notices.** The model can still score normal service emails as "Danger", as the two examples in [Results](#results) show. Treat a warning as a reason to check, not as proof.
 - **It misses some phishing.** On the FERB set it caught about 2 in 3 phishing emails. A low score is not a guarantee.
-- **A hacked account you know looks safe.** If a sender you have written with before is hacked, its email still passes Gmail's sender check, so Phish-i caps the score at 29 ("Low risk"). A scammer who owns their own domain can also pass that check, which is why new domains are capped at 64, not lower ([`src/scoring/sender.js`](src/scoring/sender.js)).
-- **The rules are hand-weighted.** The weights of the 27 warning signs are the team's judgement and have not been fitted to data ([`src/scoring/score.js`](src/scoring/score.js)). When the model cannot run, the rules-only result is less reliable, so it never shows "Danger".
 - **Only well-known websites are protected from lookalikes.** A page is blocked only if it imitates one of the 10,000 most visited websites; fakes of smaller sites get at most a warning. Phishing pages on free hosting with names that do not look like a brand are caught only if they are already on the reported-phishing list, which can lag behind new attacks.
-- **The website check needs the popular-websites list.** If the list cannot be downloaded and there is no saved copy, the check shows "Phish-i couldn't check this website".
 - **Trackers must be on the list.** Trackers that are not on the Disconnect list, and tracking done by the website itself, are not blocked.
-- **No large live test yet.** The model card lists live Gmail testing as still to do; all automatic tests use made-up emails.
 - **Non-commercial data.** Two training sources are CC BY-NC 4.0, and the tracker rules are built from a CC BY-NC-SA 4.0 list, so commercial use needs a licence check ([Licences and credits](#licences-and-credits)).
 - **The browser test suite is behind the code**: 7 of its 32 checks fail for the reasons in [Results](#results).
 
