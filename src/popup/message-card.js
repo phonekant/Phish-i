@@ -72,6 +72,6 @@ export function websiteMessage(site) {
   }
   return { // no-match-found
     mood: "happy", water: true, headline: "No lookalike found",
-    text: `${host} does not look like a well-known website. That alone does not make it safe.`,
+    text: `Phish-i found no lookalike for ${host}. ${score} This check only looks for signs of website impersonation.`,
   };
 }

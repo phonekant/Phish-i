@@ -647,7 +647,7 @@ function installFakes() {
     ["news.example.com", "trusted", (r) => r.stored?.verdict === "trusted-domain" && r.stored.riskScore === 0 && r.v.tone === "tone-safe" && r.v.mood === "happy" &&
       r.v.headline === "No fake-website signs found" && r.v.text === "news.example.com is a well-known website. Website risk score: 0 out of 100."],
     ["quiet-bakery-garden.org", "no-match", (r) => r.stored?.verdict === "no-match-found" && r.v.tone === "tone-neutral" && r.v.mood === "happy" &&
-      r.v.headline === "No lookalike found" && !/risk score/i.test(r.v.text)],
+      r.v.headline === "No lookalike found" && r.v.text.includes(`Website risk score: ${r.stored.riskScore} out of 100.`)],
     ["paypa1.com", "lookalike", (r) => /impersonation/.test(r.stored?.verdict) && r.stored.impersonatedDomains.includes("paypal.com") &&
       r.v.text.includes(`Website risk score: ${r.stored.riskScore} out of 100.`) && r.v.text.startsWith("paypa1.com looks like paypal.com") &&
       (r.stored.riskScore >= 75 ? r.v.tone === "tone-danger" && r.v.mood === "alarmed" && r.v.headline === "This website may be fake"
