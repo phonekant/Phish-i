@@ -65,16 +65,21 @@ async function copiedSite(result, getTop) {
   return copied[0]?.domain ?? null;
 }
 
-export function initWebsiteGuard({ getTopSites = defaultTopSites } = {}) {
-  if (!WEBSITE_BLOCK_READY) return;
+export function initWebsiteGuard({ getTopSites = defaultTopSites, onWebsiteOpen } = {}) {
+  if (!WEBSITE_BLOCK_READY && !onWebsiteOpen) return;
   chrome.storage.onChanged.addListener(async (changes, area) => {
     if (area !== "session") return;
     for (const [key, { newValue: result }] of Object.entries(changes)) {
-      if (!key.startsWith("tab_") || result?.status !== "complete" || !(result.riskScore >= BLOCK_FROM)) continue;
-      const { [ALLOWED_KEY]: allowed = [] } = await chrome.storage.session.get(ALLOWED_KEY);
-      if (allowed.includes(result.hostname)) continue;
-      const real = await copiedSite(result, getTopSites).catch(() => null);
-      if (real === null) continue;
+      if (!key.startsWith("tab_") || result?.status !== "complete") continue;
+      let real = null;
+      if (WEBSITE_BLOCK_READY && result.riskScore >= BLOCK_FROM) {
+        const { [ALLOWED_KEY]: allowed = [] } = await chrome.storage.session.get(ALLOWED_KEY);
+        if (!allowed.includes(result.hostname)) real = await copiedSite(result, getTopSites).catch(() => null);
+      }
+      if (real === null) {
+        onWebsiteOpen?.(result);
+        continue;
+      }
       // The check can take some time. Do not move the tab if the user already left that page.
       // pendingUrl is the address while it still loads; the check starts before the page loads.
       const tab = await chrome.tabs.get(result.tabId).catch(() => null);

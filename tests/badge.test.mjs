@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { installChromeMock } from "./chrome-mock.mjs";
 
 const mock = installChromeMock();
-const { refreshBadge, EMAIL_BY_TAB_KEY } = await import("../src/gmail/badge.js");
+const { flashWebsiteBadge, refreshBadge, EMAIL_BY_TAB_KEY } = await import("../src/gmail/badge.js");
 const { LEVELS } = await import("../src/scoring/levels.js");
 
 const GMAIL = 1, NEWS = 2;
@@ -127,5 +127,20 @@ test("Block trackers off: no tracker count", async () => {
   await trackers(NEWS, 1);
   await settings({ trackers: false });
   await refreshBadge(NEWS);
+  assert.equal(mock.badge[NEWS].text, "");
+});
+
+test("website score flashes at the website thresholds and then clears", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const url = mock.tabs.get(NEWS).url;
+  for (const [riskScore, level] of [[0, "low"], [28, "low"], [29, "careful"], [65, "careful"]]) {
+    await flashWebsiteBadge({ tabId: NEWS, url, riskScore });
+    assert.equal(mock.badge[NEWS].text, String(riskScore));
+    assert.equal(mock.badge[NEWS].color, color(level));
+  }
+  t.mock.timers.tick(1500);
+  await refreshBadge(NEWS);
+  assert.equal(mock.badge[NEWS].text, "");
+  await flashWebsiteBadge({ tabId: NEWS, url, riskScore: 66 });
   assert.equal(mock.badge[NEWS].text, "");
 });
