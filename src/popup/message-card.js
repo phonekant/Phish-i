@@ -49,11 +49,11 @@ export function websiteMessage(site) {
     };
   }
   const like = (site.impersonatedDomains ?? []).slice(0, 2).join(" or ") || "a well-known website";
-  const score = `Website risk score: ${site.riskScore} out of 100.`;
+  const score = `Website risk score: ${site.riskScore}/100.`;
   if (site.verdict === "known-phishing") {
     return {
       tone: "tone-danger", mood: "alarmed", icon: "#i-alert", headline: "This is a known phishing website",
-      text: `${host} is on Phish-i's list of phishing sites that imitate ${like}. ${score} Do not enter passwords or payment details here.`,
+      text: `${host} is on Phish-i's list of phishing sites that imitate ${like}. Do not enter passwords or payment details here. ${score}`,
     };
   }
   if (site.verdict === "likely-impersonation" || site.verdict === "possible-impersonation") {
@@ -61,7 +61,7 @@ export function websiteMessage(site) {
     return {
       tone: danger ? "tone-danger" : "tone-caution", mood: danger ? "alarmed" : "wary", icon: danger ? "#i-alert" : "#i-caution",
       headline: danger ? "This website may be fake" : "Be careful with this website",
-      text: `${host} looks like ${like}, but it is a different website. ${score} Type the address of the site you meant yourself.`,
+      text: `${host} looks like ${like}, but it is a different website. Check the address carefully before continuing. ${score}`,
     };
   }
   if (site.verdict === "trusted-domain") {
@@ -72,6 +72,6 @@ export function websiteMessage(site) {
   }
   return { // no-match-found
     mood: "happy", water: true, headline: "No lookalike found",
-    text: `Phish-i found no lookalike for ${host}. ${score} This check only looks for signs of website impersonation.`,
+    text: `Phish-i found no lookalike for ${host}. This check only looks for signs of website impersonation. ${score}`,
   };
 }
