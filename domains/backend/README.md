@@ -56,6 +56,10 @@ Note that these examples are not a complete list of limitations.
 
 The detector runs the available checks and returns evidence in separate result fields. The final verdict and score summarize the strongest applicable signal; they do not mean that only one check ran.
 
+## Tests
+
+Tests for all the logic in this folder are located in `../data/detector.test.js`.
+
 ## Data and research sources
 
 - **UTS #39 confusables:** The project uses a bundled local copy because the extension cannot import the package directly in its Chrome extension context. The upstream package reference is [unconfusables on jsDelivr](https://www.jsdelivr.com/package/npm/unconfusables?utm_source=chatgpt.com).
