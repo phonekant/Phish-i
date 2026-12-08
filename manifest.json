@@ -23,6 +23,7 @@
     "https://mail.google.com/*",
     "https://gmail.googleapis.com/*",
     "https://tranco-list.eu/*",
+    "https://phishing.army/*",
     "<all_urls>"
   ],
 
