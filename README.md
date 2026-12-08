@@ -267,11 +267,69 @@ The email model learned from public collections of real and AI-written phishing,
 
 ## Testing
 
-*This section is still being written.*
+Phish-i is tested in layers, from single functions up to the whole extension in a real browser. Each layer catches a kind of problem that the others cannot. None of the automatic tests uses a real Gmail account or the internet: the emails and addresses are made up, and the Gmail API, the sign-in and the website lists are replaced with fixed test data.
+
+| Layer | What it checks | How | Why this layer exists |
+|---|---|---|---|
+| **File check**<br>`node scripts/check-imports.mjs` | Every file the extension loads exists and is included in the Chrome Web Store zip | Follows every import from the manifest | One missing file stops the whole service worker from starting, with no visible error |
+| **Unit tests**<br>`node --test tests/*.test.mjs` | Score levels, the verified-sender cap, the "See why" advice, how the open email is tracked, the toolbar badge, which websites get blocked, the phishing list and the settings flags | Node's test runner with a fake `chrome` API ([`tests/chrome-mock.mjs`](tests/chrome-mock.mjs)) | Fast, exact checks of each decision, including edge cases such as scores of exactly 29, 30, 64 and 65 |
+| **Website detector tests**<br>`node --test domains/tests/*.test.js` | Hundreds of addresses that must or must not be flagged: lookalike letters, spelling changes, brand names with extra words, the built-in known phishing domains and real sites | A fixed list of popular sites instead of the live Tranco list | The detector must catch fakes without warning on real sites; these cases pin both down |
+| **Service-worker smoke test**<br>`node scripts/smoke-sw.mjs` | The real service worker with all three modules: each message has one owner, results do not overwrite each other, an outage of the website list does not break the email check, "Protection off" stops everything, and logs never contain an email body, subject or token | Loads `src/background.js` with the fake `chrome` API and a made-up Gmail message | The three modules were written by different people and share one worker; this is where they meet |
+| **Browser test**<br>`node scripts/e2e-open-email.cjs` | In Chromium with the extension loaded: the score follows the open email even when you switch emails quickly, the banner, popup and fish agree, rules-only mode, the website check, and failures | Playwright opens a mock Gmail page. The sign-in, the Gmail API and the model's reply are faked; slow replies are held back on purpose to force the timing problems real users could hit | Timing problems and disagreements between screens appear only in a real browser |
+| **Model checks** | The browser version of the model gives the same score as the original Python model, and how well the model catches phishing | Six made-up emails compared in Chrome ([`check.html`](classifier/releases/tiny-hashed-links-v1/README.md#local-browser-check)); test sets from [DATASETS.md](docs/DATASETS.md#email-model-test-sets) | Exporting a model to the browser can change its numbers without any error |
+
+`scripts/e2e-open-email.cjs` needs Playwright with Chromium (`npm i -D playwright`, then `npx playwright install chromium`). The other commands need only Node.js.
 
 ## Results
 
-*This section is still being written.*
+### Automatic tests
+
+Run on commit `caf97a7` (the `main` branch on 8 December 2026).
+
+| Command | Result | What this means |
+|---|---|---|
+| `node scripts/check-imports.mjs` | Passed | Every file the extension needs is present and packaged |
+| `node --test tests/*.test.mjs` | 72 of 72 passed | Each scoring and display decision works as written |
+| `node --test domains/tests/*.test.js` | 509 of 509 passed | The website detector flags and ignores every address it is expected to |
+| `node scripts/smoke-sw.mjs` | 33 of 33 passed | The three modules run together in one worker without getting in each other's way |
+| `node scripts/e2e-open-email.cjs` | 25 of 32 passed, **7 failed** | The tests have not caught up with three recent changes; see below |
+
+> [!NOTE]
+> **Why 7 browser checks fail.** None of them is a crash or a wrong warning shown to a user; each test expects behaviour that the team has since changed on purpose:
+> - **4 checks** ("see why no signs", "rules-only (rules score 98)", "model 45", "model 80") use made-up emails that pass Gmail's sender check from a sender you know. The [verified-sender cap](#an-emails-path) now caps those at 29, so the scores the tests expect never appear.
+> - **2 checks** ("website lookalike", "known-phishing") expect a lookalike or known phishing page to stay open so the popup can be read. The block page now replaces those pages.
+> - **1 check** ("no service-worker, Gmail page or popup errors") counts an error that the test causes on purpose: a "Domain detection failed" message while the test pretends the popular-websites list is offline. It is reported under the popup's name, so the test's filter for that expected error misses it.
+
+### Email model
+
+These numbers come from the [model card](classifier/releases/tiny-hashed-links-v1/model-card.json). "Caught" means the model scored a phishing email 65 or more ("Danger"). A "false warning" means it gave that score to an email that was not phishing. The first two sets are held back from the model's own training data; FERB, Diagnostic, `campus_test` and `finance_test` are additional evaluation sets.
+
+| Test set | Phishing caught | False warnings | What this means |
+|---|---|---|---|
+| Held-out `test` set | 94.8% (2,489 of 2,626) | 0.09% (10 of 10,992) | Out of 100 phishing emails, it flagged about 95; about 1 in 1,100 other emails was wrongly flagged |
+| Modern company mail | (no phishing in this set) | 1.3% (11 of 856) | About 1 in 78 recent receipts, account and company emails was wrongly flagged (before the 7 December retraining: 87 of 856, about 1 in 10) |
+| FERB | 66.0% (3,106 of 4,708) | 3.1% (150 of 4,772) | It caught about 2 in 3 phishing emails, and wrongly flagged about 3 in 100 others |
+| Diagnostic | 93.5% (935 of 1,000) | 15.8% (158 of 1,000) | It caught most phishing, but wrongly flagged about 1 in 6 normal emails |
+| `campus_test` | 80.4% (218 of 271) | (no normal email in this set) | It caught about 4 in 5 of the phishing emails in this set |
+| `finance_test` | 92.3% (48 of 52) | 0% (0 of 32) | It caught about 9 in 10 of the phishing emails and wrongly flagged none of the 32 others |
+
+**Takeaway:** on emails like the ones it learned from, the model catches about 95 in 100 phishing emails with very few false warnings. On the additional evaluation sets it does worse: it misses about 1 in 3 phishing emails in FERB, and wrongly flags about 1 in 6 normal emails in Diagnostic.
+
+### Where the levels start
+
+"Be careful" starts at 30 and "Danger" at 65 ([`levels.json`](classifier/releases/tiny-hashed-links-v1/levels.json)). Measured on the held-out test set, counting the emails at that level or higher:
+
+| Level starts at | Phishing caught | False warnings | What this means |
+|---|---|---|---|
+| 30 (Be careful) | 97.3% | 0.27% | About 97 in 100 phishing emails get at least "Be careful"; about 1 in 370 other emails does too |
+| 65 (Danger) | 94.8% | 0.09% | About 95 in 100 phishing emails get "Danger"; about 1 in 1,100 other emails does too |
+
+> [!CAUTION]
+> **Read these results with care.**
+> - **Not real inboxes.** The model card says these test sets "have been reused during development". They are not an independent measure of accuracy on your own email, and real false-warning rates can be higher.
+> - **The model's score, not the shown score.** The numbers measure the model alone. Phish-i then caps the score for verified senders (lower) and falls back to rules when the model cannot run; those changes are not included in these numbers.
+> - **Links only.** For FERB and Diagnostic the model saw only the links written in the email text, not hidden links behind the text.
+> - **Known false warnings.** While making the screenshots for this README, two ordinary made-up emails scored as "Danger": a campus IT maintenance notice scored 86, and a "your storage is almost full" notice scored 98. See [Limitations](#limitations).
 
 ## Limitations
 
