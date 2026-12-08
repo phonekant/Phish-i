@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phish-i: phishing protection for Gmail and the web</title>
+<meta name="description" content="Phish-i is a Chrome extension that warns you about phishing emails in Gmail, blocks lookalike websites and stops third-party trackers. Emails are analysed on your device.">
+<link rel="icon" href="assets/fish.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/fish.svg" alt="">Phish-i</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="#support">Support</a>
+      <a href="https://github.com/phonekant/Phish-i">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Phishing protection for Gmail and the web</h1>
+        <p class="lede">Phish-i is a Chrome extension that checks the Gmail message you open for signs of phishing, stops websites that imitate well-known brands, and blocks third-party trackers. Emails are analysed on your own device. Phish-i has no server.</p>
+        <div class="btns">
+          <a class="btn primary" href="#install">Install Phish-i</a>
+          <a class="btn" href="privacy.html">How we handle your data</a>
+        </div>
+      </div>
+      <div class="shot"><img src="assets/popup.png" width="360" height="640" alt="The Phish-i popup showing a phishing warning: score 96 out of 100, Danger, with an alarmed fish being hooked."></div>
+    </div>
+  </div>
+
+  <section id="features" class="wrap">
+    <h2>What Phish-i does</h2>
+    <p class="sub">Three protections, each with its own switch in the popup.</p>
+    <div class="features">
+      <div class="card">
+        <h3>Phishing email check</h3>
+        <p>When you open an email in Gmail, Phish-i scores it from 1 to 100 with a small machine-learning model and a set of rules (sender checks, lookalike addresses, hidden links, pressure tactics, risky attachments). A score of 65 or more puts a “Possible phishing” banner above the message.</p>
+      </div>
+      <div class="card">
+        <h3>Fake website check</h3>
+        <p>Before a page loads, Phish-i compares its address with the most visited websites and a public list of reported phishing sites. An address that imitates a known brand, like <code>paypa1.com</code>, is stopped with a clear explanation.</p>
+      </div>
+      <div class="card">
+        <h3>Tracker blocking</h3>
+        <p>Phish-i blocks requests to known third-party trackers and shows which ones it stopped on the current page and how many in all your open tabs.</p>
+      </div>
+      <div class="card">
+        <h3>Explains every warning</h3>
+        <p>Each warning says what Phish-i noticed and what to do next, and links to a short Learn page about the trick behind it.</p>
+      </div>
+      <div class="card">
+        <h3>Analysed on your device</h3>
+        <p>The model runs inside the extension. Email content is never sent to Phish-i or anyone else. There is no account, no analytics and no tracking.</p>
+      </div>
+      <div class="card">
+        <h3>Read-only Gmail access</h3>
+        <p>Phish-i asks Google for read-only access. It cannot send, delete, move or label your email. You can disconnect Gmail at any time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots" class="wrap">
+    <h2>Screenshots</h2>
+    <p class="sub">The real extension interface, shown with sample data.</p>
+    <div class="gallery">
+      <figure>
+        <img src="assets/gmail-banner.png" alt="A Gmail message with a red Possible phishing banner listing two warning signs and the advice not to enter a password from a link in the email." loading="lazy">
+        <figcaption>The banner above a risky email in Gmail.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/block-page.png" alt="The Phish-i block page: This website is not paypal.com, comparing paypal.com with paypa1.com and offering to go back to safety." loading="lazy">
+        <figcaption>The block page for a lookalike website.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="install" class="wrap prose">
+    <h2>Install</h2>
+    <p class="sub">Phish-i needs Google Chrome 116 or newer on a desktop computer.</p>
+
+    <h3>From the Chrome Web Store</h3>
+    <p>Coming soon.</p>
+
+    <h3>From the source code</h3>
+    <ol class="steps">
+      <li>Download the code from <a href="https://github.com/phonekant/Phish-i">GitHub</a> (<b>Code → Download ZIP</b>) and unzip it.</li>
+      <li>In Chrome, open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
+      <li>Click <b>Load unpacked</b> and choose the unzipped folder.</li>
+      <li>Pin Phish-i from the puzzle-piece menu so the fish is always visible.</li>
+    </ol>
+
+    <h3>Turn on the email check</h3>
+    <ol class="steps">
+      <li>Click the fish and choose <b>Sign in with Google</b>.</li>
+      <li>Google asks you to let Phish-i <i>read your email messages and settings</i>. This is the read-only Gmail permission. The next section explains what Phish-i actually does with it.</li>
+      <li>Open any email in Gmail. The fish on the toolbar shows its score.</li>
+    </ol>
+    <p>The website check and tracker blocking work without signing in.</p>
+
+    <div class="note">
+      <b>What the Gmail permission allows, and what Phish-i does.</b>
+      Google’s read-only permission covers your whole mailbox; Google does not offer a narrower one that includes message content. Phish-i does not scan your mailbox. It reads one message only when you open it in Gmail, and runs one search to see if you have had mail from that sender before. Details are in the <a href="privacy.html#gmail">privacy policy</a>.
+    </div>
+  </section>
+
+  <section id="support" class="wrap prose">
+    <h2>Support</h2>
+    <p>Questions, bug reports or privacy requests:</p>
+    <ul>
+      <li>Email: <a href="mailto:edomiaszerihun@gmail.com">edomiaszerihun@gmail.com</a></li>
+      <li>GitHub issues: <a href="https://github.com/phonekant/Phish-i/issues">github.com/phonekant/Phish-i/issues</a> (public; please do not post email content or personal information there).</li>
+    </ul>
+    <p>To report a website that Phish-i blocks by mistake, use the email address above with the address of the page.</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>© 2026 Phish-i. Source code under the GNU AGPL v3.0.</span>
+    <nav aria-label="Footer">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="terms.html">Terms of service</a>
+      <a href="https://github.com/phonekant/Phish-i">GitHub</a>
+      <a href="#support">Support</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
