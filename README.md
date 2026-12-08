@@ -4,16 +4,11 @@
 
 <p align="center">
 Phish-i is a Chrome extension that warns you when an email in Gmail looks like phishing or a website pretends to be one you know.<br>
-It also blocks hidden trackers on the websites you visit.<br>
-It is for anyone who reads Gmail on a computer. The email check runs in your browser, so your email is not sent to an AI service.
+It also blocks hidden trackers on the websites you visit.
 </p>
 
-<p align="center"><img src="docs/images/demo.gif" alt="Animated demo, 28 seconds long. A fake bank email opens in a test inbox and a red 'Possible phishing' banner appears above it. The Phish-i popup shows a score of 99 out of 100, rated Danger, and 'See why' lists the warning signs. Typing the lookalike address n0rthwind.example opens a block page that says 'This website is not northwind.example'. On a test news page, the popup lists three blocked trackers" width="820"></p>
-
-<p align="center">In the demo, Phish-i warns about a fake bank email, explains its score, blocks a lookalike website and lists the trackers it blocked on a test page.</p>
-
 > [!NOTE]
-> All screenshots and the demo come from the running extension on the project's test pages. Every email, name, address and website in them is fictional, and the domains use the reserved `.example` and `.test` names. The only exception is the tracker list: it shows real tracker companies, because Phish-i blocks only trackers on its real list.
+> All screenshots come from the running extension on the project's test pages. Every email, name, address and website in them is fictional, and the domains use the reserved `.example` and `.test` names. The only exception is the tracker list: it shows real tracker companies, because Phish-i blocks only trackers on its real list.
 
 **Contents:** [Why it matters](#why-it-matters) · [What Phish-i does](#what-phish-i-does) · [Quick start](#quick-start) · [Using Phish-i](#using-phish-i) · [How it works](#how-it-works) · [Engineering decisions](#engineering-decisions) · [Privacy and permissions](#privacy-and-permissions) · [Datasets](#datasets) · [Testing](#testing) · [Results](#results) · [Limitations](#limitations) · [Project layout and development](#project-layout-and-development) · [Team](#team) · [Licences and credits](#licences-and-credits)
 
@@ -336,7 +331,6 @@ These numbers come from the [model card](classifier/releases/tiny-hashed-links-v
 > - **Not real inboxes.** The model card says these test sets "have been reused during development". They are not an independent measure of accuracy on your own email, and real false-warning rates can be higher.
 > - **The model's score, not the shown score.** The numbers measure the model alone. Phish-i then caps the score for verified senders (lower) and falls back to rules when the model cannot run; those changes are not included in these numbers.
 > - **Links only.** For FERB and Diagnostic the model saw only the links written in the email text, not hidden links behind the text.
-> - **Known false warnings.** While making the screenshots for this README, two ordinary made-up emails scored as "Danger": a campus IT maintenance notice scored 86, and a "your storage is almost full" notice scored 98.
 
 ## Limitations
 
