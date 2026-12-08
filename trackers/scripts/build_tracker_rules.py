@@ -32,7 +32,6 @@ CATEGORY_METADATA = {
     }
 }
 
-MAX_RULES = 2500
 TRACKING_PARAMS = [
     "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
     "fbclid", "gclid", "msclkid", "mc_cid", "mc_eid"
@@ -45,81 +44,56 @@ def fetch_disconnect_list(url: str) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
-def build_artifacts(raw_data: dict, max_rules: int = MAX_RULES):
+def build_artifacts(raw_data: dict):
     categories = raw_data.get("categories", {})
     seen_domains = set()
-    dnr_rules = []
     entity_map = {}
-    rule_id = 1
 
     # Rule 1: Strip cross-site tracking query parameters
-    dnr_rules.append({
-        "id": rule_id,
+    dnr_rules = [{
+        "id": 1,
         "priority": 2,
         "action": {
             "type": "redirect",
-            "redirect": {
-                "transform": {
-                    "queryTransform": {
-                        "removeParams": TRACKING_PARAMS
-                    }
-                }
-            }
+            "redirect": {"transform": {"queryTransform": {"removeParams": TRACKING_PARAMS}}}
         },
-        "condition": {
-            "urlFilter": "*",
-            "resourceTypes": ["main_frame"]
-        }
-    })
-    rule_id += 1
+        "condition": {"urlFilter": "*", "resourceTypes": ["main_frame"]}
+    }]
 
+    # One block rule for each category. A rule can hold all its domains in "requestDomains"
+    # (subdomains match too). One rule for each domain reached Chrome's rule limit after the
+    # advertising domains, so analytics, social and fingerprinting trackers were not blocked.
     for raw_cat, meta in CATEGORY_METADATA.items():
-        entities = categories.get(raw_cat, [])
-        for entity_block in entities:
-            if rule_id > max_rules:
-                break
-
+        domains = []
+        for entity_block in categories.get(raw_cat, []):
             for entity_name, site_dict in entity_block.items():
                 if not isinstance(site_dict, dict):
                     continue
-
-                for primary_url, domains in site_dict.items():
-                    if not isinstance(domains, list):
+                for site_domains in site_dict.values():
+                    if not isinstance(site_domains, list):
                         continue
-
-                    for domain in domains:
+                    for domain in site_domains:
                         clean_domain = domain.lower().strip().lstrip(".")
                         if not clean_domain or clean_domain in seen_domains:
                             continue
-                        if rule_id > max_rules:
-                            break
-
                         seen_domains.add(clean_domain)
-
+                        domains.append(clean_domain)
                         entity_map[clean_domain] = {
                             "entity": entity_name,
                             "category": meta["label"],
                             "explanation": meta["explanation"]
                         }
-
-                        dnr_rules.append({
-                            "id": rule_id,
-                            "priority": 1,
-                            "action": {"type": "block"},
-                            "condition": {
-                                "urlFilter": f"||{clean_domain}^",
-                                "domainType": "thirdParty",
-                                "resourceTypes": [
-                                    "script",
-                                    "xmlhttprequest",
-                                    "image",
-                                    "sub_frame",
-                                    "ping",
-                                    "other"
-                                ]
-                            }
-                        })
-                        rule_id += 1
+        if domains:
+            dnr_rules.append({
+                "id": len(dnr_rules) + 1,
+                "priority": 1,
+                "action": {"type": "block"},
+                "condition": {
+                    "requestDomains": domains,
+                    "domainType": "thirdParty",
+                    "resourceTypes": ["script", "xmlhttprequest", "image", "sub_frame", "ping", "other"]
+                }
+            })
 
     return dnr_rules, entity_map
 
