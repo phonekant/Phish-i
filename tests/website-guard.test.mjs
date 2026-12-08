@@ -100,3 +100,37 @@ test("the user chose to continue to this website: no block", async () => {
   assert.deepEqual(await check({ url: FAKE }, result(95)), []);
   await chrome.storage.session.set({ [ALLOWED_KEY]: [] });
 });
+
+// Regression: a tab that closed just before the block page opened left an unhandled
+// "No tab with id" rejection in the service worker. A closed tab is normal cleanup.
+test("the tab closes just before the block page opens: no error", async (t) => {
+  const logged = t.mock.method(console, "error", () => {});
+  const unhandled = [];
+  const onUnhandled = (reason) => unhandled.push(reason);
+  process.on("unhandledRejection", onUnhandled);
+  const update = chrome.tabs.update;
+  chrome.tabs.update = async (tabId) => { throw new Error(`No tab with id: ${tabId}.`); };
+  try {
+    await check({ url: FAKE }, result(80));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  } finally {
+    chrome.tabs.update = update;
+    process.off("unhandledRejection", onUnhandled);
+  }
+  assert.deepEqual(unhandled, []);
+  assert.equal(logged.mock.callCount(), 0);
+});
+
+test("any other failure to open the block page is still logged", async (t) => {
+  const logged = t.mock.method(console, "error", () => {});
+  const update = chrome.tabs.update;
+  chrome.tabs.update = async () => { throw new Error("Cannot access a chrome:// URL"); };
+  try {
+    await check({ url: FAKE }, result(80));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  } finally {
+    chrome.tabs.update = update;
+  }
+  assert.equal(logged.mock.callCount(), 1);
+  assert.match(String(logged.mock.calls[0].arguments[1]?.message), /Cannot access/);
+});
