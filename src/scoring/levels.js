@@ -15,3 +15,8 @@ export const LEVELS = [
 export function levelOf(score) {
   return LEVELS.find((level) => score <= level.to) ?? LEVELS.at(-1);
 }
+
+export function websiteBadgeLevel(score) {
+  if (!Number.isFinite(score) || score < 0 || score > 65) return null;
+  return score < 29 ? LEVELS[0] : LEVELS[1];
+}

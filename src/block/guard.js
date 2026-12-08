@@ -23,8 +23,9 @@ export const BLOCK_FROM = 65;
 // (rank 4,601) or wellsfargo.com (4,433). Results under the limit still show in the popup.
 export const BLOCK_TOP = 10000;
 
-export function blockPageURL(url, real) {
-  const params = new URLSearchParams({ url, ...(real ? { real } : {}) });
+function blockPageURL({ url, riskScore }, { domain, reason }) {
+  const params = new URLSearchParams({ url, score: String(riskScore), reason });
+  if (domain) params.set("real", domain);
   return chrome.runtime.getURL(`src/block/block.html?${params}`);
 }
 
@@ -43,12 +44,12 @@ async function defaultTopSites() {
 // Each match of Caroline's check (domains/backend/detector.js) with the score of that match alone.
 function matchesOf(result) {
   return [
-    ...(result.homographsquattingMatches ?? []).map((domain) => [domain, { homographsquattingMatches: [domain] }]),
-    ...(result.levelsquattingMatches ?? []).map((match) => [match.domain, { levelsquattingMatches: [match] }]),
-    ...(result.typosquattingMatches ?? []).map((match) => [match.domain, { typosquattingMatches: [match] }]),
-    ...(result.combosquattingMatches ?? []).map((match) => [match.domain, { combosquattingMatches: [match] }]),
-    ...(result.homographsquattingVisualLookalikeMatches ?? []).map((domain) => [domain, { homographsquattingVisualLookalikeMatches: [domain] }]),
-  ].map(([domain, one]) => ({ domain, score: scoreRisk(one).riskScore }));
+    ...(result.homographsquattingMatches ?? []).map((domain) => [domain, "lookalike-letters", { homographsquattingMatches: [domain] }]),
+    ...(result.levelsquattingMatches ?? []).map((match) => [match.domain, "misleading-address", { levelsquattingMatches: [match] }]),
+    ...(result.typosquattingMatches ?? []).map((match) => [match.domain, "similar-spelling", { typosquattingMatches: [match] }]),
+    ...(result.combosquattingMatches ?? []).map((match) => [match.domain, "brand-with-extra-words", { combosquattingMatches: [match] }]),
+    ...(result.homographsquattingVisualLookalikeMatches ?? []).map((domain) => [domain, "lookalike-number", { homographsquattingVisualLookalikeMatches: [domain] }]),
+  ].map(([domain, reason, one]) => ({ domain, reason, score: scoreRisk(one).riskScore }));
 }
 
 // The well-known website that the result copies, or null when the page must not be blocked.
@@ -56,20 +57,26 @@ function matchesOf(result) {
 // the website, then the most visited one. Thus the PayPal copy paypal.com.account-check.xyz shows
 // "not paypal.com" and not a weaker match.
 async function copiedSite(result, getTop) {
-  if (result.verdict === "known-phishing") return result.impersonatedDomains?.[0] ?? "";
+  if (result.verdict === "known-phishing") {
+    return { domain: result.impersonatedDomains?.[0] ?? "", reason: "known-phishing" };
+  }
   const matches = matchesOf(result).filter(({ domain, score }) =>
     score >= BLOCK_FROM && (getRegistrableDomain(domain) ?? domain).split(".")[0].length >= MIN_BRAND);
   if (!matches.length) return null;
   const top = await getTop();
   const copied = matches.filter(({ domain }) => top.has(domain));
   copied.sort((a, b) => b.score - a.score || top.get(a.domain) - top.get(b.domain));
-  return copied[0]?.domain ?? null;
+  return copied[0] ?? null;
 }
 
-export async function websiteToBlock(result, getTopSites = defaultTopSites) {
+async function blockingMatch(result, getTopSites = defaultTopSites) {
   if (!WEBSITE_BLOCK_READY || !(result.riskScore >= BLOCK_FROM)) return null;
   const { [ALLOWED_KEY]: allowed = [] } = await chrome.storage.session.get(ALLOWED_KEY);
   return allowed.includes(result.hostname) ? null : copiedSite(result, getTopSites).catch(() => null);
+}
+
+export async function websiteToBlock(result) {
+  return (await blockingMatch(result))?.domain ?? null;
 }
 
 export function initWebsiteGuard({ getTopSites = defaultTopSites, onWebsiteOpen } = {}) {
@@ -78,8 +85,8 @@ export function initWebsiteGuard({ getTopSites = defaultTopSites, onWebsiteOpen 
     if (area !== "session") return;
     for (const [key, { newValue: result }] of Object.entries(changes)) {
       if (!key.startsWith("tab_") || result?.status !== "complete") continue;
-      const real = await websiteToBlock(result, getTopSites);
-      if (real === null) {
+      const match = await blockingMatch(result, getTopSites);
+      if (match === null) {
         onWebsiteOpen?.(result);
         continue;
       }
@@ -87,7 +94,7 @@ export function initWebsiteGuard({ getTopSites = defaultTopSites, onWebsiteOpen 
       // pendingUrl is the address while it still loads; the check starts before the page loads.
       const tab = await chrome.tabs.get(result.tabId).catch(() => null);
       if (tab?.url !== result.url && tab?.pendingUrl !== result.url) continue;
-      await chrome.tabs.update(result.tabId, { url: blockPageURL(result.url, real) });
+      await chrome.tabs.update(result.tabId, { url: blockPageURL(result, match) });
     }
   });
 }

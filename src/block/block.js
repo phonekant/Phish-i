@@ -24,31 +24,54 @@ function showDomain(element, [before, changed, after]) {
   element.replaceChildren(before, ...(changed ? [mark] : []), after);
 }
 
-function reason(text, icon = "b-danger", todo = false) {
-  const li = document.createElement("li");
-  if (todo) li.className = "todo";
-  li.innerHTML = `<svg width="18" height="18"><use href="#${icon}"/></svg><span></span>`;
-  li.querySelector("span").textContent = text;
-  li.style.setProperty("--i", $("[data-reasons]").children.length);
-  $("[data-reasons]").append(li);
+function explain(reason, real) {
+  switch (reason) {
+    case "known-phishing":
+      return "This address is on a list of known phishing websites. Phishing websites try to trick people into giving away personal information.";
+    case "lookalike-letters":
+      return `Some characters in this address look like the ones in ${real}, making it easy to mistake for the real site.`;
+    case "misleading-address": {
+      const owner = getRegistrableDomain(hostname) ?? hostname;
+      return `This address starts with ${real}, but it belongs to a different domain, ${owner}.`;
+    }
+    case "similar-spelling":
+      return `This address is spelled almost the same as ${real}. A small spelling change can send you to a different website.`;
+    case "brand-with-extra-words":
+      return `This address adds extra words to the name of ${real}, which can make it look like an official website.`;
+    case "lookalike-number":
+      return `This address uses the number 0 in place of the letter o, making it look like ${real}.`;
+    default:
+      return real ? `Phish-i stopped this page because its address may be trying to imitate ${real}.` : "";
+  }
 }
 
 async function render() {
-  const tab = await chrome.tabs.getCurrent();
-  const key = `tab_${tab?.id}`;
-  const { [key]: result } = await chrome.storage.session.get(key);
-  const known = result?.url === blockedURL ? result : null;
-  if (Number.isFinite(known?.riskScore)) {
-    const score = $("[data-risk-score]");
-    score.textContent = `Website risk score: ${known.riskScore}/100`;
-    score.hidden = false;
+  const scoreParam = params.get("score");
+  let score = scoreParam ? Number(scoreParam) : NaN;
+  let reason = params.get("reason");
+  let real = params.get("real");
+  if (!Number.isFinite(score) || !reason) {
+    // Warnings opened before the URL carried the result can still use their matching tab result.
+    const tab = await chrome.tabs.getCurrent();
+    const key = `tab_${tab?.id}`;
+    const { [key]: result } = await chrome.storage.session.get(key);
+    if (result?.url === blockedURL) {
+      if (!Number.isFinite(score)) score = result.riskScore;
+      if (!reason && result.verdict === "known-phishing") reason = result.verdict;
+      real ||= result.impersonatedDomains?.[0];
+    }
   }
-  // The guard gives the well-known website that this page copies; the result can also list others.
-  const real = params.get("real") || known?.impersonatedDomains?.[0];
+  if (Number.isFinite(score) && score >= 0 && score <= 100) {
+    const scoreLabel = $("[data-risk-score]");
+    scoreLabel.textContent = `Website risk score: ${score} out of 100`;
+    scoreLabel.hidden = false;
+  }
+  if (real || reason === "known-phishing") $("[data-reason]").textContent = explain(reason, real);
 
   $("[data-go]").textContent = `Yes, continue to ${hostname || "this website"}`;
+  if (reason === "known-phishing") $("[data-title]").textContent = "This is a known phishing website";
   if (real) {
-    $("[data-title]").textContent = `This website is not ${real}`;
+    if (reason !== "known-phishing") $("[data-title]").textContent = `This website is not ${real}`;
     $("[data-compare]").hidden = false;
     const fakeParts = split(hostname, real);
     const realParts = split(real, hostname);
@@ -64,18 +87,6 @@ async function render() {
     $("[data-real-link]").hidden = false;
     $("[data-real-link]").textContent = `Go to the real ${real}`;
   }
-
-  const issues = known?.detectedIssues ?? [];
-  if (issues.includes("Known phishing domain")) reason("This address is on a list of known phishing websites.");
-  // Caroline's detector names each issue "<kind>: <detail>" (domains/backend/detector.js).
-  const has = (kind) => issues.some((issue) => issue.startsWith(kind));
-  if (has("Homographsquatting")) reason(`Some letters in the address look the same as in ${real}, but they are different characters.`);
-  if (has("Custom visual lookalike")) reason(`The address uses the number 0 in place of the letter o, so it looks like ${real}.`);
-  if (has("Typosquatting")) reason(`The address is almost the same as ${real}.`);
-  if (has("Levelsquatting")) reason(`The address starts with ${real}, but the website that owns it is ${getRegistrableDomain(hostname)}.`);
-  if (has("Combosquatting")) reason(`The address adds words to the name ${real}. A different person can own an address like this.`);
-  if (!issues.length) reason("The Phish-i website check found that this address may be fake.");
-  if (real) reason(`To visit ${real}, type it into the address bar yourself.`, "i-arrow", true);
 }
 
 buildScene(scene);
@@ -117,9 +128,3 @@ document.addEventListener("click", async (event) => {
     setTimeout(goBack, 1300);
   }
 });
-
-// Replay the reasons each time the panel opens, so they arrive one by one again
-document.addEventListener("toggle", (event) => {
-  if (!event.target.matches?.(".why") || !event.target.open) return;
-  for (const li of event.target.querySelectorAll(".list li")) { li.style.animation = "none"; li.offsetWidth; li.style.animation = ""; }
-}, true);
