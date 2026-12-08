@@ -8,7 +8,7 @@
 //        rules-only (the model didn't run)   -> "!" (not a number, so it can't be mistaken for a
 //                                               model score), careful colour, at most the wary fish
 //        being checked, or the check failed  -> no badge, happy fish (never the previous email's score)
-//   3. A completed website check             -> briefly show the score if the website stays open
+//   3. A completed website check             -> show the score while the website stays open
 //   4. Nothing                               -> no badge, happy fish
 //
 // Trackers never put a number on the icon: the running total is shown in the popup only.
@@ -16,9 +16,7 @@
 import { LEVELS, levelOf } from "../scoring/levels.js";
 import { getSettings } from "../settings.js";
 import { DOMAIN_DETECTION_READY } from "../config.js";
-
-const WEBSITE_FLASH_MS = 1500;
-const websiteFlashes = new Map();
+import { websiteToBlock } from "../block/guard.js";
 
 // { [tabId]: { pageId, seq, state, messageId, result? } }: the email open in each Gmail tab.
 // state: none | pending | result | unavailable | signedOut | off | error (see src/content/active-email.js)
@@ -65,28 +63,20 @@ export async function badgeFor(tabId) {
   // number that belongs to something else.
   if (email?.state === "pending" || email?.state === "error") return { text: "", color: null, mood: "happy" };
 
-  const flash = settings.website && DOMAIN_DETECTION_READY ? websiteFlashes.get(tabId) : null;
-  if (flash) {
-    const tab = await chrome.tabs.get(tabId).catch(() => null);
-    if ((tab?.pendingUrl || tab?.url) === flash.url && websiteFlashes.get(tabId) === flash) {
-      return { text: String(flash.riskScore), color: flash.color, mood: "happy" };
+  if (settings.website && DOMAIN_DETECTION_READY) {
+    const key = `tab_${tabId}`;
+    const { [key]: result } = await chrome.storage.session.get(key);
+    const score = result?.riskScore;
+    if (result?.status === "complete" && Number.isFinite(score) && score >= 0 && score <= 65 &&
+        await websiteToBlock(result) === null) {
+      const tab = await chrome.tabs.get(tabId).catch(() => null);
+      if ((tab?.pendingUrl || tab?.url) === result.url) {
+        return { text: String(score), color: LEVELS[score < 29 ? 0 : 1].badge, mood: "happy" };
+      }
     }
   }
 
   return { text: "", color: null, mood: "happy" };
-}
-
-export function flashWebsiteBadge({ tabId, url, riskScore }) {
-  if (!Number.isInteger(tabId) || tabId < 0 || !Number.isFinite(riskScore) || riskScore < 0 || riskScore > 65) return;
-  const color = LEVELS[riskScore < 29 ? 0 : 1].badge;
-  const flash = { url, riskScore, color };
-  websiteFlashes.set(tabId, flash);
-  setTimeout(() => {
-    if (websiteFlashes.get(tabId) !== flash) return;
-    websiteFlashes.delete(tabId);
-    refreshBadge(tabId);
-  }, WEBSITE_FLASH_MS);
-  return refreshBadge(tabId);
 }
 
 export async function refreshBadge(tabId) {

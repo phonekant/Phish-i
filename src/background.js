@@ -11,7 +11,7 @@ import { init as initGmail } from "./gmail/module.js";
 import "../domains/background.js";
 import "../trackers/background.js";
 import { initWebsiteGuard } from "./block/guard.js";
-import { flashWebsiteBadge } from "./gmail/badge.js";
+import { refreshBadge } from "./gmail/badge.js";
 
 try {
   initGmail();
@@ -19,4 +19,4 @@ try {
   console.error("[Phish-i] Gmail module failed to start:", error);
 }
 
-initWebsiteGuard({ onWebsiteOpen: flashWebsiteBadge });
+initWebsiteGuard({ onWebsiteOpen: ({ tabId }) => refreshBadge(tabId) });
