@@ -24,12 +24,12 @@ const reef = `<svg class="reef" viewBox="0 0 336 118" preserveAspectRatio="xMidY
   </g>
 </svg>`;
 
-export function buildScene(scene) {
+export function buildScene(scene, templates = document) {
   scene.setAttribute("aria-hidden", "true");
   scene.innerHTML = backdrop + floor + reef + weed("w1") + weed("w2");
   const bait = scene.dataset.bait;
-  if (bait && scene.dataset.mood !== "asleep") scene.append(document.getElementById(`hook-${bait}`).content.cloneNode(true));
-  scene.append(document.getElementById("fish-template").content.cloneNode(true));
+  if (bait && scene.dataset.mood !== "asleep") scene.append(templates.querySelector(`#hook-${bait}`).content.cloneNode(true));
+  scene.append(templates.querySelector("#fish-template").content.cloneNode(true));
   if (scene.dataset.mood === "asleep") for (const b of scene.querySelectorAll(".bubbles i")) b.textContent = "z";
 }
 

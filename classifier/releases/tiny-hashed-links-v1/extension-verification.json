@@ -4,16 +4,16 @@
     {
       "id": "empty",
       "expected": {
-        "odds": -4.846731185913086,
+        "odds": -4.670680999755859,
         "score": 2
       },
       "actual": {
-        "odds": -4.8467302322387695,
+        "odds": -4.670680999755859,
         "score": 2,
         "warning": false,
-        "ms": 3.3999999994412065,
+        "ms": 19.900000005960464,
         "chunks": 1,
-        "probability": 0.007792811549627002,
+        "probability": 0.009278983257544528,
         "threshold": 65,
         "modelId": "tiny-hashed-links-v1"
       },
@@ -22,16 +22,16 @@
     {
       "id": "receipt",
       "expected": {
-        "odds": 0.5518024563789368,
-        "score": 64
+        "odds": -0.6636770963668823,
+        "score": 35
       },
       "actual": {
-        "odds": 0.5518025159835815,
-        "score": 64,
+        "odds": -0.6636772155761719,
+        "score": 35,
         "warning": false,
-        "ms": 3.5,
+        "ms": 2.5999999940395355,
         "chunks": 1,
-        "probability": 0.6345536872948573,
+        "probability": 0.3399140604789695,
         "threshold": 65,
         "modelId": "tiny-hashed-links-v1"
       },
@@ -40,16 +40,16 @@
     {
       "id": "credential",
       "expected": {
-        "odds": 8.035677909851074,
+        "odds": 7.61149787902832,
         "score": 100
       },
       "actual": {
-        "odds": 8.035676956176758,
+        "odds": 7.61149787902832,
         "score": 100,
         "warning": true,
-        "ms": 2.400000000372529,
+        "ms": 2.2000000029802322,
         "chunks": 1,
-        "probability": 0.9996763994292782,
+        "probability": 0.9995055143798732,
         "threshold": 65,
         "modelId": "tiny-hashed-links-v1"
       },
@@ -58,16 +58,16 @@
     {
       "id": "unicode",
       "expected": {
-        "odds": 0.130340114235878,
-        "score": 54
+        "odds": -0.044950686395168304,
+        "score": 49
       },
       "actual": {
-        "odds": 0.1303410530090332,
-        "score": 54,
+        "odds": -0.04494953155517578,
+        "score": 49,
         "warning": false,
-        "ms": 2.7999999998137355,
+        "ms": 2.2000000029802322,
         "chunks": 1,
-        "probability": 0.532539209473996,
+        "probability": 0.48876450878624994,
         "threshold": 65,
         "modelId": "tiny-hashed-links-v1"
       },
@@ -76,16 +76,16 @@
     {
       "id": "long",
       "expected": {
-        "odds": -6.053735256195068,
+        "odds": -5.721897602081299,
         "score": 1
       },
       "actual": {
-        "odds": -6.053735256195068,
+        "odds": -5.721895217895508,
         "score": 1,
         "warning": false,
-        "ms": 139.79999999981374,
+        "ms": 140,
         "chunks": 18,
-        "probability": 0.00234356601250889,
+        "probability": 0.003262820176763273,
         "threshold": 65,
         "modelId": "tiny-hashed-links-v1"
       },
@@ -94,16 +94,16 @@
     {
       "id": "metadata",
       "expected": {
-        "odds": 0.1686011403799057,
-        "score": 55
+        "odds": 0.5525400638580322,
+        "score": 64
       },
       "actual": {
-        "odds": 0.1686021089553833,
-        "score": 55,
+        "odds": 0.5525397062301636,
+        "score": 64,
         "warning": false,
-        "ms": 3.8999999994412065,
+        "ms": 3.300000011920929,
         "chunks": 1,
-        "probability": 0.5420509603334737,
+        "probability": 0.6347246212891362,
         "threshold": 65,
         "modelId": "tiny-hashed-links-v1"
       },
