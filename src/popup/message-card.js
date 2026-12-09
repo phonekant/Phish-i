@@ -11,7 +11,7 @@ export function scene(root, { mood, bait, water = false }, templates = document)
   buildScene(element, templates);
 }
 
-export function messageCard({ tone = "tone-neutral", mood, water, icon, headline, text, score, action, onAction }, templates = document) {
+export function messageCard({ tone = "tone-neutral", mood, water, icon, headline, text, score, action, onAction, loading = false }, templates = document) {
   const root = templates.querySelector("#message-verdict").content.firstElementChild.cloneNode(true);
   root.classList.add(tone);
   scene(root, { mood, water }, templates);
@@ -24,7 +24,15 @@ export function messageCard({ tone = "tone-neutral", mood, water, icon, headline
   } else {
     svg.remove();
   }
-  root.querySelector("[data-headline]").textContent = headline;
+  const heading = root.querySelector("[data-headline]");
+  heading.textContent = headline;
+  if (loading) {
+    const dots = document.createElement("span");
+    dots.className = "loading-dots";
+    dots.setAttribute("aria-hidden", "true");
+    dots.innerHTML = "<i>.</i><i>.</i><i>.</i>";
+    heading.append(dots);
+  }
   root.querySelector("[data-text]").textContent = text;
   if (Number.isFinite(score)) {
     root.classList.add("website-verdict");
@@ -47,7 +55,7 @@ export function messageCard({ tone = "tone-neutral", mood, water, icon, headline
 export function websiteMessage(site) {
   const host = site.hostname;
   if (site.status === "analyzing") {
-    return { mood: "curious", water: true, headline: "Checking this website…", text: `Phish-i is comparing ${host} with well-known websites.` };
+    return { mood: "curious", water: true, loading: true, headline: "Checking this website", text: `Phish-i is comparing ${host} with well-known websites.` };
   }
   if (site.status !== "complete") {
     return {
