@@ -89,6 +89,12 @@ figure { margin: 0; }
 .verdict .from b { color: var(--ink); font-weight: 600; }
 .verdict .from .addr { display: block; }
 
+.loading-dots { display: inline-flex; margin-left: 1px; }
+.loading-dots i { font-style: normal; opacity: .2; animation: dot-pulse 1.4s ease-in-out infinite; }
+.loading-dots i:nth-child(2) { animation-delay: .2s; }
+.loading-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes dot-pulse { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+
 .website-verdict {
   padding: 14px;
   border: 1px solid var(--tone-soft);
@@ -325,7 +331,8 @@ figure { margin: 0; }
 
 
 @media (prefers-reduced-motion: reduce) {
-  .fish-pos, .fish-move, .fish .tail, .fish .pec, .hook, .hook .bait-body, .scene .weed, .bubbles i, .marker { animation: none !important; }
+  .fish-pos, .fish-move, .fish .tail, .fish .pec, .hook, .hook .bait-body, .scene .weed, .bubbles i, .marker, .loading-dots i { animation: none !important; }
+  .loading-dots i { opacity: 1; }
   .bubbles { display: none; }
   .list li { animation-name: fade !important; }
   .why summary, .why summary svg, .why::details-content, .tracker-details summary svg { transition: none; }
