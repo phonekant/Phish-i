@@ -23,9 +23,10 @@ export const BLOCK_FROM = 65;
 // (rank 4,601) or wellsfargo.com (4,433). Results under the limit still show in the popup.
 export const BLOCK_TOP = 10000;
 
-function blockPageURL({ url, riskScore }, { domain, reason }) {
+function blockPageURL({ url, riskScore }, { domain, reason, alternatives }) {
   const params = new URLSearchParams({ url, score: String(riskScore), reason });
   if (domain) params.set("real", domain);
+  for (const alternative of alternatives) params.append("alternative", alternative);
   return chrome.runtime.getURL(`src/block/block.html?${params}`);
 }
 
@@ -52,13 +53,13 @@ function matchesOf(result) {
   ].map(([domain, reason, one]) => ({ domain, reason, score: scoreRisk(one).riskScore }));
 }
 
-// The well-known website that the result copies, or null when the page must not be blocked.
-// A match counts only when it alone scores BLOCK_FROM or more. Of those, the strongest match names
-// the website, then the most visited one. Thus the PayPal copy paypal.com.account-check.xyz shows
-// "not paypal.com" and not a weaker match.
+// The primary match and alternate destinations, or null when the page stays open.
+// For lookalikes, keep only well-known domains that individually meet the blocking threshold.
+// Use the strongest match for the explanation, with popularity breaking ties.
 async function copiedSite(result, getTop) {
   if (result.verdict === "known-phishing") {
-    return { domain: result.impersonatedDomains?.[0] ?? "", reason: "known-phishing" };
+    const [domain = "", ...alternatives] = new Set(result.impersonatedDomains);
+    return { domain, alternatives, reason: "known-phishing" };
   }
   const matches = matchesOf(result).filter(({ domain, score }) =>
     score >= BLOCK_FROM && (getRegistrableDomain(domain) ?? domain).split(".")[0].length >= MIN_BRAND);
@@ -66,7 +67,11 @@ async function copiedSite(result, getTop) {
   const top = await getTop();
   const copied = matches.filter(({ domain }) => top.has(domain));
   copied.sort((a, b) => b.score - a.score || top.get(a.domain) - top.get(b.domain));
-  return copied[0] ?? null;
+  const [primary, ...otherMatches] = copied;
+  if (!primary) return null;
+  const alternatives = [...new Set(otherMatches.map(({ domain }) => domain))]
+    .filter((domain) => domain !== primary.domain);
+  return { ...primary, alternatives };
 }
 
 async function blockingMatch(result, getTopSites = defaultTopSites) {

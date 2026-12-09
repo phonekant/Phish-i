@@ -84,8 +84,26 @@ async function render() {
       from.textContent = realParts[1];
       to.textContent = fakeParts[1];
     }
-    $("[data-real-link]").hidden = false;
-    $("[data-real-link]").textContent = `Go to the real ${real}`;
+  }
+
+  const destinations = new Set([real, ...params.getAll("alternative")]);
+  const links = [];
+  for (const domain of destinations) {
+    if (!domain || domain === hostname || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(domain)) continue;
+    const link = document.createElement("a");
+    link.className = "btn btn-quiet btn-lg";
+    link.dataset.realLink = "";
+    link.href = `https://${domain}/`;
+    link.textContent = `Go to ${domain}`;
+    links.push(link);
+  }
+
+  const [primaryLink, ...alternativeLinks] = links;
+  const more = $("[data-more-destinations]");
+  if (primaryLink) more.before(primaryLink);
+  if (alternativeLinks.length) {
+    $("[data-alternative-links]").append(...alternativeLinks);
+    more.hidden = false;
   }
 }
 
@@ -110,9 +128,6 @@ document.addEventListener("click", async (event) => {
     target.closest("[data-continue]").hidden = true;
   }
   if (target.closest("[data-cancel]")) resetChoice();
-  if (target.closest("[data-real-link]")) {
-    location.href = `https://${$("[data-real]").textContent}/`;
-  }
   if (target.closest("[data-go]")) {
     const { [ALLOWED_KEY]: allowed = [] } = await chrome.storage.session.get(ALLOWED_KEY);
     await chrome.storage.session.set({ [ALLOWED_KEY]: [...new Set([...allowed, hostname])] });

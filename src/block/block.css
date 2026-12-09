@@ -33,6 +33,10 @@ body { width: auto; }
 .hint b { color: var(--ink); font: 700 16px ui-monospace, "SF Mono", Menlo, monospace; }
 
 .block .actions { margin-top: 26px; gap: 12px; }
+.block [data-real-link] { text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
+.more-destinations { flex: 0 0 100%; }
+.more-destinations summary { padding: 6px 0; color: var(--accent); font-weight: 650; cursor: pointer; }
+.block .more-destinations .actions { margin-top: 8px; }
 .btn-lg { min-height: 54px; padding: 12px 22px; font-size: 16.5px; border-radius: 12px; }
 .link-btn { margin-top: 18px; padding: 6px 0; border: 0; background: none; color: var(--ink-3); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-btn:hover { color: var(--ink); }
