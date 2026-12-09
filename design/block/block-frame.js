@@ -21,7 +21,10 @@ globalThis.chrome = {
 
 // The buttons that leave the page do nothing here, so the preview never opens a sample address.
 document.addEventListener("click", (event) => {
-  if (event.target.closest("[data-go], [data-real-link]")) event.stopImmediatePropagation();
+  if (event.target.closest("[data-go], [data-real-link]")) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
 }, true);
 
 // Load block.html as it is: its styles and its markup, then its script.

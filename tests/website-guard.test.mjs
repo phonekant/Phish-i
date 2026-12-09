@@ -10,7 +10,7 @@ const openResults = [];
 chrome.tabs.update = async (tabId, { url }) => { updates.push([tabId, url]); };
 const { initWebsiteGuard, ALLOWED_KEY } = await import("../src/block/guard.js");
 initWebsiteGuard({
-  getTopSites: async () => new Map([["google.com", 0], ["paypal.com", 1], ["ex.co", 2]]),
+  getTopSites: async () => new Map([["google.com", 0], ["paypal.com", 1], ["ex.co", 2], ["amazon.com", 3], ["amazon.co.uk", 4]]),
   onWebsiteOpen: (result) => openResults.push(result),
 });
 
@@ -36,6 +36,25 @@ test("score 65 or more on the open page: the tab goes to the block page", async 
   assert.deepEqual(await check({ url: FAKE }, result(80)), [
     { url: FAKE, real: "paypal.com", score: "80", reason: "misleading-address" },
   ]);
+});
+
+test("the block page gets one destination per strong, trusted match", async () => {
+  const amazonMatches = {
+    levelsquattingMatches: [],
+    typosquattingMatches: [
+      { domain: "amazon.com", similarityScore: 0.98 },
+      { domain: "amazon.co.uk", similarityScore: 0.96 },
+      { domain: "amazon.co.uk", similarityScore: 0.95 },
+      { domain: "google.com", similarityScore: 0.86 },
+      { domain: "amazon.example", similarityScore: 0.97 },
+    ],
+  };
+  const url = "https://amazoon.com/";
+  await check({ url }, result(84, { ...amazonMatches, url, hostname: "amazoon.com" }));
+  assert.equal(updates.length, 1);
+  const params = new URL(updates[0][1]).searchParams;
+  assert.equal(params.get("real"), "amazon.com");
+  assert.deepEqual(params.getAll("alternative"), ["amazon.co.uk"]);
 });
 
 test("the page copies only websites that are not well known: no block", async () => {
