@@ -137,8 +137,17 @@ function renderEmail(result) {
   const spamLine = root.querySelector("[data-spam]");
   spamLine.textContent = spamText(result.risk.spam);
   spamLine.classList.toggle("is-spam", !!result.risk.spam);
-  if (result.risk.source === "model") gauge(root.querySelector(".gauge"), score, level, "Phishing risk");
-  else {
+  if (result.risk.source === "model") {
+    gauge(root.querySelector(".gauge"), score, level, "Phishing risk");
+    // Always say when the score was lowered for a confirmed sender, so a low score from a hacked
+    // account does not look like proof that the email is safe.
+    if (result.risk.capped) {
+      const note = root.querySelector("[data-note]");
+      note.hidden = false;
+      note.classList.add("lowered");
+      note.textContent = `Score lowered from ${result.risk.modelScore}: Gmail confirmed this email comes from ${result.risk.domain}. A hacked account can still send phishing, so check anything that asks you to log in or pay.`;
+    }
+  } else {
     // The 30/65 gauge is for the model's score. A rules-only score is on a different scale, so
     // the gauge and its marker are removed instead of placing that number on it.
     root.querySelector(".gauge").remove();

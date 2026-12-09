@@ -326,6 +326,7 @@ figure { margin: 0; }
 
 /* ---------- Extension popup only ---------- */
 .verdict .note { margin: 10px 0 0; color: var(--ink-2); font-size: 13px; }
+.verdict .note.lowered { padding: 8px 10px; border-left: 3px solid var(--level-yellow); border-radius: 4px; background: var(--raised); color: var(--ink); }
 .scene.water { --tone: var(--water); --tone-bg: var(--water-bg); }
 .account { margin: 4px 18px 0; }
 .link-btn { padding: 6px 0; border: 0; background: none; color: var(--ink-3); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

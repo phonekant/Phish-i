@@ -94,3 +94,11 @@ test("a brand top-level domain is the brand's own domain", () => {
   const fake = email({ from: "no_reply@applecard-support.com", name: "Apple Card Support" });
   assert.equal(scoreEmail(fake, { priorMessagesFromSender: 1 }).reasons.some((r) => r.id === "displayNameBrandSpoof"), true);
 });
+
+test("a known address that asks for a login keeps the 'Be careful' maximum; a well-known brand does not", () => {
+  const login = "Your mailbox is full. Verify your account password here to keep your email.";
+  const colleague = email({ from: "it-help@school.example", name: "IT Help Desk", text: login });
+  assert.equal(maxFor(colleague, 4), CONFIRMED_SENDER_MAX);
+  assert.equal(maxFor(email({ from: "it-help@school.example", text: "Lunch on Friday?" }), 4), KNOWN_SENDER_MAX);
+  assert.equal(maxFor(email({ from: "account-security-noreply@accountprotection.microsoft.com", name: "Microsoft", text: login }), 4), KNOWN_SENDER_MAX);
+});
