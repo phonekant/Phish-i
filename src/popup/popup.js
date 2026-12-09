@@ -9,7 +9,11 @@ const LOOK = {
   low: { tone: "tone-safe", mood: "happy", icon: "#i-ok", headline: "No warning signs found" },
   careful: { tone: "tone-caution", mood: "wary", bait: "high", icon: "#i-caution", headline: "Be careful with this email" },
   danger: { tone: "tone-danger", mood: "alarmed", bait: "low", icon: "#i-alert", headline: "This email looks like phishing" },
+  spam: { tone: "tone-caution", mood: "wary", bait: "high", icon: "#i-caution", headline: "This email is spam" },
 };
+
+// The spam result, shown under the phishing score. Spam is unwanted bulk mail; it is not always phishing.
+const spamText = (spam) => (spam ? "Spam: yes. Gmail put this email in Spam." : "Spam: no");
 
 // What each warning sign means and what to do: src/shared/advice.js, shared with the Gmail banner
 // and loaded by popup.html before this module.
@@ -117,11 +121,12 @@ function renderPendingEmail(email) {
 
 function renderEmail(result) {
   const { score } = result.risk;
-  const level = shownLevel(result.risk); // a rules-only result shows at most "careful"
+  const level = shownLevel({ ...result.risk, spam: null }); // a rules-only result shows at most "careful"
+  const spamOnly = !!result.risk.spam && level.name === "low";
   const signals = Advice.signalsOf(result.reasons);
   saveForLearn(signals);
   // "No warning signs found" only when nothing fired; a low score with a sign is not a phishing warning.
-  const look = level.name === "low" && signals.length ? { ...LOOK.low, headline: "No phishing warning" } : LOOK[level.name];
+  const look = spamOnly ? LOOK.spam : level.name === "low" && signals.length ? { ...LOOK.low, headline: "No phishing warning" } : LOOK[level.name];
   const root = clone("email-verdict");
   root.classList.add(look.tone);
   scene(root, look);
@@ -129,7 +134,10 @@ function renderEmail(result) {
   root.querySelector("[data-headline]").textContent = look.headline;
   root.querySelector("[data-name]").textContent = result.from.name ? `“${result.from.name}”` : "";
   root.querySelector("[data-address]").textContent = result.from.address;
-  if (result.risk.source === "model") gauge(root.querySelector(".gauge"), score, level);
+  const spamLine = root.querySelector("[data-spam]");
+  spamLine.textContent = spamText(result.risk.spam);
+  spamLine.classList.toggle("is-spam", !!result.risk.spam);
+  if (result.risk.source === "model") gauge(root.querySelector(".gauge"), score, level, "Phishing risk");
   else {
     // The 30/65 gauge is for the model's score. A rules-only score is on a different scale, so
     // the gauge and its marker are removed instead of placing that number on it.
@@ -140,7 +148,7 @@ function renderEmail(result) {
   }
 
   const list = root.querySelector(".list");
-  root.querySelector("[data-why-label]").textContent = level.name === "low" && !signals.length ? "See what Phish-i checked" : "See why";
+  root.querySelector("[data-why-label]").textContent = level.name === "low" && !signals.length && !spamOnly ? "See what Phish-i checked" : "See why";
   list.before(modelLine(result.risk));
   if (signals.length) {
     const head = document.createElement("p");

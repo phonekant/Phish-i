@@ -12,6 +12,15 @@ export const LEVELS = [
   { name: "danger", label: "Danger", to: 100, badge: "#a12521", mood: "alarmed" },
 ];
 
+// The spam result is separate from the phishing score: an email is spam when Gmail put it in Spam.
+// Spam is unwanted bulk mail. It is often not phishing, so it does not raise the phishing score.
+// The model's own spam class was tested and not used: on real mail it marked 85 of 200 inbox
+// emails as spam and found only 32 of 94 emails in the Spam folder (it cannot tell marketing in
+// the Promotions tab from marketing in Spam).
+export function spamOf(labelIds) {
+  return labelIds.includes("SPAM") ? { gmail: true } : null;
+}
+
 export function levelOf(score) {
   return LEVELS.find((level) => score <= level.to) ?? LEVELS.at(-1);
 }

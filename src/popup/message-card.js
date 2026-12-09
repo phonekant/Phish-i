@@ -15,11 +15,12 @@ export function meterBlocks() {
 }
 
 // The score, its level and the three-colour meter. The email card and the website card use the same gauge.
-export function gauge(element, score, level) {
+// caption names the score when a card shows more than one result ("Phishing risk").
+export function gauge(element, score, level, caption = "") {
   element.style.setProperty("--score", score);
   element.style.setProperty("--level", LEVEL_COLOUR[level.name]);
-  element.setAttribute("aria-label", `Risk ${score} out of 100, ${level.label.toLowerCase()}`);
-  element.innerHTML = `<div class="gauge-read" aria-hidden="true"><b><output>${score}</output><small> / 100</small></b><span>${level.label}</span></div>
+  element.setAttribute("aria-label", `${caption || "Risk"} ${score} out of 100, ${level.label.toLowerCase()}`);
+  element.innerHTML = `<div class="gauge-read" aria-hidden="true"><b><output>${score}</output><small> / 100</small></b><span>${caption ? `<small class="caption">${caption}</small>` : ""}${level.label}</span></div>
     <div class="meter" aria-hidden="true">${meterBlocks()}<span class="marker"><span class="tick"></span></span></div>`;
   // The number counts up with the marker, so the eye reads one movement.
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

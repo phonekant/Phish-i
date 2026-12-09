@@ -212,7 +212,10 @@ figure { margin: 0; }
 .gauge-read { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
 .gauge-read b { color: var(--level); font-size: 26px; line-height: 1; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .gauge-read b small { font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
-.gauge-read span { font-size: 14px; font-weight: 650; color: var(--ink); }
+.gauge-read span { font-size: 14px; font-weight: 650; color: var(--ink); text-align: right; }
+.gauge-read .caption { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.spam-line { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.spam-line.is-spam { color: var(--caution-ink); font-weight: 600; }
 .score-ellipsis {
   display: inline-flex;
   align-items: center;
