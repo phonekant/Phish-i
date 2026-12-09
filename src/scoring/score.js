@@ -56,7 +56,10 @@ export const WEIGHTS = {
   htmlAttachment: 0.3,
   macroAttachment: 0.3,
   // Other
-  gmailSpam: 0.3,
+  // Gmail's spam label is applied as a fixed +50-point adjustment below.
+  // Keep a zero-weight reason so the signal remains explainable without
+  // counting it twice in the noisy-OR score.
+  gmailSpam: 0,
   classifier: 0.8, // multiplied by the model's probability
 };
 
@@ -215,7 +218,10 @@ export function scoreEmail(email, ctx = {}) {
     trust.push(`You've received mail from ${from.address} before and it passed verification.`);
   }
 
-  const score = Math.round(100 * risk);
+  const baseScore = Math.round(100 * risk);
+  const score = email.labelIds.includes("SPAM")
+    ? Math.min(100, baseScore + 50)
+    : baseScore;
   const { level, label } = LEVELS.find((l) => score >= l.min);
   reasons.sort((a, b) => b.weight - a.weight);
   return { score, level, label, reasons, trust, version: SCORE_VERSION };

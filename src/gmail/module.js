@@ -72,7 +72,7 @@ async function analyzeEmail(messageId) {
     classifier,
     classifierError,
     heuristicScore: heuristic.score,
-    risk: { ...riskOf(classifier, scored, senderMax(email, scored.reasons, prior)), domain: email.from.domain },
+    risk: { ...riskOf(classifier, scored, senderMax(email, scored.reasons, prior), email), domain: email.from.domain },
   };
   if (classifier) {
     cache.set(messageId, result);
@@ -84,7 +84,7 @@ async function analyzeEmail(messageId) {
 
 // The popup and the badge show one score. The classifier score is the main verdict.
 // The rule score is used only when the classifier is unavailable.
-function riskOf(classifier, scored, max) {
+function riskOf(classifier, scored, max, email) {
   // DEV ONLY: forces a score so the levels can be demonstrated. Off (null) by default; the tests
   // and scripts/package_extension.py refuse anything else. See src/config.js.
   if (DEV_SCORE_OVERRIDE !== null) {
@@ -97,7 +97,12 @@ function riskOf(classifier, scored, max) {
   // modelScore keeps the model's own score; score is what the popup, badge and banner show.
   // max: see src/scoring/sender.js (null = no maximum).
   const capped = max !== null && classifier.score > max;
-  const score = capped ? max : classifier.score;
+  const baseScore = capped ? max : classifier.score;
+  // Gmail's spam label is strong independent evidence; apply its fixed bonus
+  // after the confirmed-sender maximum so that maximum cannot suppress it.
+  const score = email.labelIds.includes("SPAM")
+    ? Math.min(100, baseScore + 50)
+    : baseScore;
   return { score, modelScore: classifier.score, capped, level: levelOf(score).name, source: "model" };
 }
 
