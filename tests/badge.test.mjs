@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { installChromeMock } from "./chrome-mock.mjs";
 
 const mock = installChromeMock();
-const { refreshBadge, EMAIL_BY_TAB_KEY } = await import("../src/gmail/badge.js");
+const { refreshBadge, EMAIL_BY_TAB_KEY, PENDING_BADGE } = await import("../src/gmail/badge.js");
 const { LEVELS } = await import("../src/scoring/levels.js");
 
 const GMAIL = 1, NEWS = 2;
@@ -66,10 +66,11 @@ test("model 64 vs 65: wary fish and yellow badge vs alarmed fish and red badge",
 
 test("email being checked or failed: no number at all (no old score, no tracker count)", async () => {
   await trackers(GMAIL, 2);
-  for (const state of ["pending", "error"]) {
+  // Being checked shows "…" where the score will appear; a failed check shows nothing.
+  for (const [state, text] of [["pending", PENDING_BADGE], ["error", ""]]) {
     await open(GMAIL, state);
     await refreshBadge(GMAIL);
-    assert.equal(mock.badge[GMAIL].text, "", state);
+    assert.equal(mock.badge[GMAIL].text, text, state);
     assert.equal(mock.mood(GMAIL), "happy", state);
   }
 });

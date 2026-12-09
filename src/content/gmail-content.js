@@ -47,18 +47,42 @@
     banner.show(anchor, show, (messageId) => dismissed.add(messageId));
   }
 
+  // ---------------- Extension reload ----------------
+  // When the extension is reloaded or updated, this script stays in the open Gmail page but loses its
+  // connection: chrome.runtime.sendMessage then throws at once ("Extension context invalidated").
+  // send() never throws, and the first failure stops this script, so it does not fail again on
+  // every Gmail redraw. The new copy of the extension runs again after the page reloads.
+  let stopped = false;
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    observer.disconnect();
+    window.removeEventListener("hashchange", check);
+    banner.remove();
+  }
+  function send(message) {
+    if (stopped) return Promise.resolve(null);
+    try {
+      if (!chrome.runtime?.id) throw new Error("Extension context invalidated.");
+      return chrome.runtime.sendMessage(message);
+    } catch (error) {
+      stop();
+      return Promise.reject(error);
+    }
+  }
+
   // ---------------- Open email ----------------
   // One id per loaded page, so the worker can tell a reloaded Gmail from late reports.
   const pageId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
   let seq = 0;
 
   const active = new ActiveEmail({
-    scan: (messageId) => chrome.runtime.sendMessage({ type: "phishi:analyzeEmail", messageId }),
+    scan: (messageId) => send({ type: "phishi:analyzeEmail", messageId }),
     report: ({ state, messageId, epoch }) => {
       const mine = ++seq;
       confirmed = null; // a new state: nothing is confirmed until the worker stores it
       syncBanner(); // so switching emails, the inbox, sign-out and protection off remove it at once
-      chrome.runtime.sendMessage({ type: "phishi:activeEmail", pageId, seq: mine, state, messageId, epoch })
+      send({ type: "phishi:activeEmail", pageId, seq: mine, state, messageId, epoch })
         .then((res) => {
           if (mine !== seq || !res?.ok || !res.data?.applied) return; // a newer report, or dropped
           confirmed = { state: res.data.state, messageId: res.data.messageId };
@@ -77,9 +101,10 @@
   // draws the new view (the observer checks again, at most every 150 ms).
   window.addEventListener("hashchange", check);
   let pending = null;
-  new MutationObserver(() => {
-    pending ??= setTimeout(() => { pending = null; check(); }, 150);
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+  const observer = new MutationObserver(() => {
+    pending ??= setTimeout(() => { pending = null; if (!stopped) check(); }, 150);
+  });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
 
   // Protection, the email switch or sign-in changed: check the open email again. A scan that was
   // already running is ignored, so an old result never comes back.

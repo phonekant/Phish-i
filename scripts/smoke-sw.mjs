@@ -279,9 +279,9 @@ await check("analyzing alone sets no badge (only a report of the open email does
   assert.ok(!mock.badge[GMAIL_TAB]?.text);
 });
 await report("pending", "m1");
-await check("phishi:activeEmail pending: stored for the tab, badge cleared", () => {
+await check("phishi:activeEmail pending: stored for the tab, badge shows the pending dots", () => {
   assert.equal(tabEmail()?.state, "pending");
-  assert.equal(mock.badge[GMAIL_TAB]?.text, "");
+  assert.equal(mock.badge[GMAIL_TAB]?.text, "…");
 });
 const stored = await report("result", "m1", reply.data.epoch);
 await check("phishi:activeEmail result: the worker's own result stored per tab; badge 72 alarmed", () => {
