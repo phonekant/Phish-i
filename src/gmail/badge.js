@@ -7,7 +7,8 @@
 //        checked by the model                -> its score, in its level colour, with its fish mood
 //        rules-only (the model didn't run)   -> "!" (not a number, so it can't be mistaken for a
 //                                               model score), careful colour, at most the wary fish
-//        being checked, or the check failed  -> no badge, happy fish (never the previous email's score)
+//        being checked                       -> "…" in a neutral badge, happy fish
+//        the check failed                    -> no badge, happy fish (never the previous email's score)
 //   3. A completed website check             -> show the score while the website stays open
 //   4. Nothing                               -> no badge, happy fish
 //
@@ -24,6 +25,8 @@ export const EMAIL_BY_TAB_KEY = "phishiEmailByTab";
 export const RECENT_KEY = "phishiRecent"; // recent email results (see module.js)
 export const GMAIL_ORIGIN = "https://mail.google.com/";
 export const RULES_ONLY_BADGE = "!";
+export const PENDING_BADGE = "…";
+export const PENDING_BADGE_COLOR = "#5f6368";
 
 // The toolbar fish: happy, wary or alarmed for the open email; asleep when protection is off.
 export function fishIcon(mood) {
@@ -59,9 +62,12 @@ export async function badgeFor(tabId) {
     const careful = LEVELS.find((l) => l.name === "careful");
     return { text: RULES_ONLY_BADGE, color: careful.badge, mood: shownLevel(email.result.risk).mood };
   }
-  // An email is open but has no score yet (or its check failed): show nothing rather than a
-  // number that belongs to something else.
-  if (email?.state === "pending" || email?.state === "error") return { text: "", color: null, mood: "happy" };
+  // An email is open and currently being evaluated: show an ellipsis where the score will appear.
+  if (email?.state === "pending") {
+    return { text: PENDING_BADGE, color: PENDING_BADGE_COLOR, mood: "happy" };
+  }
+  // Check failed: show nothing rather than a number that belongs to something else.
+  if (email?.state === "error") return { text: "", color: null, mood: "happy" };
 
   if (settings.website && DOMAIN_DETECTION_READY) {
     const key = `tab_${tabId}`;
