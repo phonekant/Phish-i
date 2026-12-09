@@ -34,8 +34,12 @@ export function fishIcon(mood) {
 }
 
 /** The level to show for a result. A rules-only result never goes past "careful". */
+export const SPAM_BADGE = "SPAM";
+
+/** Spam with a low phishing score shows "Be careful", so a spam email is never green. */
 export function shownLevel(risk) {
   const level = levelOf(risk.score);
+  if (risk.spam && level.name === "low") return LEVELS.find((l) => l.name === "careful");
   if (risk.source === "model" || level.name !== "danger") return level;
   return LEVELS.find((l) => l.name === "careful");
 }
@@ -55,8 +59,11 @@ export async function badgeFor(tabId) {
 
   const email = settings.email ? await emailStateFor(tabId) : null;
   if (email?.state === "result" && email.result?.risk) {
-    const level = shownLevel(email.result.risk);
-    return { text: String(email.result.risk.score), color: level.badge, mood: level.mood };
+    const { risk } = email.result;
+    const level = shownLevel(risk);
+    // The number is the phishing score. A spam email with a low phishing score shows SPAM instead.
+    const text = risk.spam && levelOf(risk.score).name === "low" ? SPAM_BADGE : String(risk.score);
+    return { text, color: level.badge, mood: level.mood };
   }
   if (email?.state === "unavailable" && email.result?.risk) {
     const careful = LEVELS.find((l) => l.name === "careful");

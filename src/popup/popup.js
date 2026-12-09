@@ -1,5 +1,4 @@
-import { messageCard, scene, websiteMessage } from "./message-card.js";
-import { LEVELS } from "../scoring/levels.js";
+import { gauge, meterBlocks, messageCard, scene, websiteMessage } from "./message-card.js";
 import { EMAIL_BY_TAB_KEY, GMAIL_ORIGIN, shownLevel } from "../gmail/badge.js";
 import { getSettings, setSettings } from "../settings.js";
 import { DOMAIN_DETECTION_READY } from "../config.js";
@@ -7,10 +6,14 @@ import { TOPIC_OF, LEARN_KEY } from "../learn/topics.js";
 
 // How each risk level looks. The fish mood and the hook repeat the level for people who do not read the number.
 const LOOK = {
-  low: { tone: "tone-safe", mood: "happy", icon: "#i-ok", headline: "No warning signs found", colour: "var(--g-green)" },
-  careful: { tone: "tone-caution", mood: "wary", bait: "high", icon: "#i-caution", headline: "Be careful with this email", colour: "var(--level-yellow)" },
-  danger: { tone: "tone-danger", mood: "alarmed", bait: "low", icon: "#i-alert", headline: "This email looks like phishing", colour: "var(--level-red)" },
+  low: { tone: "tone-safe", mood: "happy", icon: "#i-ok", headline: "No warning signs found" },
+  careful: { tone: "tone-caution", mood: "wary", bait: "high", icon: "#i-caution", headline: "Be careful with this email" },
+  danger: { tone: "tone-danger", mood: "alarmed", bait: "low", icon: "#i-alert", headline: "This email looks like phishing" },
+  spam: { tone: "tone-caution", mood: "wary", bait: "high", icon: "#i-caution", headline: "This email is spam" },
 };
+
+// The spam result, shown under the phishing score. Spam is unwanted bulk mail; it is not always phishing.
+const spamText = (spam) => (spam ? "Spam: yes. Gmail put this email in Spam." : "Spam: no");
 
 // What each warning sign means and what to do: src/shared/advice.js, shared with the Gmail banner
 // and loaded by popup.html before this module.
@@ -66,33 +69,6 @@ function item(icon, text, todo = false) {
   return li;
 }
 
-function meterBlocks() {
-  let from = 0;
-  return LEVELS.map((l) => {
-    const width = l.to - from;
-    from = l.to;
-    return `<i class="m-${l.name}" style="flex: ${width}"></i>`;
-  }).join("");
-}
-
-function gauge(element, score, level) {
-  element.style.setProperty("--score", score);
-  element.style.setProperty("--level", LOOK[level.name].colour);
-  element.setAttribute("aria-label", `Risk ${score} out of 100, ${level.label.toLowerCase()}`);
-  element.innerHTML = `<div class="gauge-read" aria-hidden="true"><b><output>${score}</output><small> / 100</small></b><span>${level.label}</span></div>
-    <div class="meter" aria-hidden="true">${meterBlocks()}<span class="marker"><span class="tick"></span></span></div>`;
-  // The number counts up with the marker, so the eye reads one movement.
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const out = element.querySelector("output");
-  const start = performance.now() + 350;
-  const step = (now) => {
-    const t = Math.min(Math.max((now - start) / 1200, 0), 1);
-    out.textContent = Math.round(score * (1 - Math.pow(1 - t, 4)));
-    if (t < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
 function pendingGauge(element) {
   element.style.setProperty("--level", "var(--accent)");
   element.setAttribute("aria-label", "Calculating risk score");
@@ -145,11 +121,12 @@ function renderPendingEmail(email) {
 
 function renderEmail(result) {
   const { score } = result.risk;
-  const level = shownLevel(result.risk); // a rules-only result shows at most "careful"
+  const level = shownLevel({ ...result.risk, spam: null }); // a rules-only result shows at most "careful"
+  const spamOnly = !!result.risk.spam && level.name === "low";
   const signals = Advice.signalsOf(result.reasons);
   saveForLearn(signals);
   // "No warning signs found" only when nothing fired; a low score with a sign is not a phishing warning.
-  const look = level.name === "low" && signals.length ? { ...LOOK.low, headline: "No phishing warning" } : LOOK[level.name];
+  const look = spamOnly ? LOOK.spam : level.name === "low" && signals.length ? { ...LOOK.low, headline: "No phishing warning" } : LOOK[level.name];
   const root = clone("email-verdict");
   root.classList.add(look.tone);
   scene(root, look);
@@ -157,7 +134,10 @@ function renderEmail(result) {
   root.querySelector("[data-headline]").textContent = look.headline;
   root.querySelector("[data-name]").textContent = result.from.name ? `“${result.from.name}”` : "";
   root.querySelector("[data-address]").textContent = result.from.address;
-  if (result.risk.source === "model") gauge(root.querySelector(".gauge"), score, level);
+  const spamLine = root.querySelector("[data-spam]");
+  spamLine.textContent = spamText(result.risk.spam);
+  spamLine.classList.toggle("is-spam", !!result.risk.spam);
+  if (result.risk.source === "model") gauge(root.querySelector(".gauge"), score, level, "Phishing risk");
   else {
     // The 30/65 gauge is for the model's score. A rules-only score is on a different scale, so
     // the gauge and its marker are removed instead of placing that number on it.
@@ -168,7 +148,7 @@ function renderEmail(result) {
   }
 
   const list = root.querySelector(".list");
-  root.querySelector("[data-why-label]").textContent = level.name === "low" && !signals.length ? "See what Phish-i checked" : "See why";
+  root.querySelector("[data-why-label]").textContent = level.name === "low" && !signals.length && !spamOnly ? "See what Phish-i checked" : "See why";
   list.before(modelLine(result.risk));
   if (signals.length) {
     const head = document.createElement("p");

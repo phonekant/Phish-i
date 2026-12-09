@@ -190,3 +190,23 @@ test("website badge shows the latest score for the open page across refreshes", 
     mock.tabs.set(NEWS, tab);
   }
 });
+
+test("spam with a low phishing score: SPAM in the careful colour, never green; phishing scores still win", async () => {
+  const spam = (score) => chrome.storage.session.set({
+    [EMAIL_BY_TAB_KEY]: { [GMAIL]: { pageId: "p", seq: 1, state: "result", messageId: "m1", result: { messageId: "m1", risk: { score, source: "model", spam: { gmail: true } } } } },
+  });
+  await spam(4);
+  await refreshBadge(GMAIL);
+  assert.equal(mock.badge[GMAIL].text, "SPAM");
+  assert.equal(mock.badge[GMAIL].color, color("careful"));
+  await spam(90);
+  await refreshBadge(GMAIL);
+  assert.equal(mock.badge[GMAIL].text, "90");
+  assert.equal(mock.badge[GMAIL].color, color("danger"));
+});
+
+test("spamOf: only Gmail's Spam label makes an email spam", async () => {
+  const { spamOf } = await import("../src/scoring/levels.js");
+  assert.deepEqual(spamOf(["SPAM", "UNREAD"]), { gmail: true });
+  assert.equal(spamOf(["INBOX", "CATEGORY_PROMOTIONS"]), null);
+});
