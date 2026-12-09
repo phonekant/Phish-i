@@ -94,7 +94,11 @@ export function initWebsiteGuard({ getTopSites = defaultTopSites, onWebsiteOpen 
       // pendingUrl is the address while it still loads; the check starts before the page loads.
       const tab = await chrome.tabs.get(result.tabId).catch(() => null);
       if (tab?.url !== result.url && tab?.pendingUrl !== result.url) continue;
-      await chrome.tabs.update(result.tabId, { url: blockPageURL(result, match) });
+      // The tab can also close between the check above and this call. That is normal cleanup:
+      // Chrome then answers "No tab with id". Any other failure is still logged.
+      await chrome.tabs.update(result.tabId, { url: blockPageURL(result, match) }).catch((error) => {
+        if (!/^No tab with id/.test(error?.message ?? "")) console.error("[Phish-i] Could not open the block page:", error);
+      });
     }
   });
 }

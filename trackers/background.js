@@ -18,8 +18,8 @@ async function loadEntityMap() {
 loadEntityMap();
 
 // Running total of trackers blocked: kept per tab in session storage as { [tabId]: count }. A tab's
-// count keeps growing as it moves between pages and is dropped when the tab closes, so the total
-// only covers tabs that are still open (and starts at 0 after Chrome restarts). The popup sums it.
+// count mirrors its current page's tracker list and is dropped when the tab navigates or closes,
+// so the total always equals the sum of active trackers across open tabs.
 // Every read-modify-write of the tracker storage runs through one queue, so two trackers found at
 // the same moment can't overwrite each other (that made the total and the page list disagree).
 const TOTALS_KEY = "phishiTrackerTotals";
@@ -38,18 +38,23 @@ const dropFromTotal = (tabId) => serial(async () => {
 
 // Records one tracker for a tab: the page's list and the running total change together.
 // Returns the page's new tracker count, or null when this tracker was already listed.
+// Phish-i: tabs closed since the worker started. A tracker request that finishes after its tab
+// closed must not put back the list and count that onRemoved dropped.
+const closedTabs = new Set();
 function recordTracker(tabId, match) {
   return serial(async () => {
+    if (closedTabs.has(tabId)) return null;
     const key = `trackers_tab_${tabId}`;
     const { [key]: list = [], [TOTALS_KEY]: totals = {} } = await chrome.storage.session.get([key, TOTALS_KEY]);
     if (list.some((item) => item.domain === match.domain)) return null;
     list.push(match);
-    totals[tabId] = (totals[tabId] ?? 0) + 1;
+    totals[tabId] = list.length;
     await chrome.storage.session.set({ [key]: list, [TOTALS_KEY]: totals });
     return list.length;
   });
 }
 chrome.tabs.onRemoved.addListener((tabId) => {
+  closedTabs.add(tabId);
   dropFromTotal(tabId);
   serial(() => chrome.storage.session.remove(`trackers_tab_${tabId}`));
 });
@@ -189,7 +194,12 @@ chrome.webRequest.onBeforeRequest.addListener(
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading" && changeInfo.url) {
-    serial(() => chrome.storage.session.remove(`trackers_tab_${tabId}`));
+    serial(async () => {
+      const { [TOTALS_KEY]: totals = {} } = await chrome.storage.session.get(TOTALS_KEY);
+      delete totals[tabId];
+      await chrome.storage.session.remove(`trackers_tab_${tabId}`);
+      await chrome.storage.session.set({ [TOTALS_KEY]: totals });
+    });
   }
 });
 
@@ -197,7 +207,12 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "GET_TAB_TRACKERS") {
     (async () => {
-      const tab = await chrome.tabs.get(message.tabId);
+      // Phish-i: the tab can close before this runs. That is normal: answer with an empty list
+      // so the popup's request finishes. Other failures are logged and answered with an error.
+      const tab = await chrome.tabs.get(message.tabId).catch((error) => {
+        if (/^No tab with id/.test(error?.message ?? "")) return null;
+        throw error;
+      });
       const hostname = tab?.url ? new URL(tab.url).hostname : "";
       const [stored, enabledRulesets, paused] = await Promise.all([
         chrome.storage.session.get(`trackers_tab_${message.tabId}`),
@@ -205,10 +220,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         isSitePaused(hostname)
       ]);
 
-      const trackers = stored[`trackers_tab_${message.tabId}`] || [];
+      const trackers = tab ? stored[`trackers_tab_${message.tabId}`] || [] : [];
       const globalEnabled = enabledRulesets.includes("tracker_ruleset");
       sendResponse(buildUiReport(message.tabId, trackers, globalEnabled, paused, hostname));
-    })();
+    })().catch((error) => {
+      console.error("GET_TAB_TRACKERS failed:", error);
+      sendResponse({ error: String(error?.message ?? error) });
+    });
     return true;
   }
 

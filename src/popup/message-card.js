@@ -11,7 +11,7 @@ export function scene(root, { mood, bait, water = false }, templates = document)
   buildScene(element, templates);
 }
 
-export function messageCard({ tone = "tone-neutral", mood, water, icon, headline, text, action, onAction }, templates = document) {
+export function messageCard({ tone = "tone-neutral", mood, water, icon, headline, text, score, action, onAction }, templates = document) {
   const root = templates.querySelector("#message-verdict").content.firstElementChild.cloneNode(true);
   root.classList.add(tone);
   scene(root, { mood, water }, templates);
@@ -26,6 +26,14 @@ export function messageCard({ tone = "tone-neutral", mood, water, icon, headline
   }
   root.querySelector("[data-headline]").textContent = headline;
   root.querySelector("[data-text]").textContent = text;
+  if (Number.isFinite(score)) {
+    root.classList.add("website-verdict");
+    const scoreRow = root.querySelector("[data-website-score]");
+    scoreRow.querySelector("[data-score]").textContent = score;
+    scoreRow.hidden = false;
+    if (tone === "tone-caution") root.prepend(scoreRow);
+    root.append(root.querySelector(".scene"));
+  }
   if (action) {
     root.querySelector("[data-actions]").hidden = false;
     const button = root.querySelector("[data-action]");
@@ -49,11 +57,11 @@ export function websiteMessage(site) {
     };
   }
   const like = (site.impersonatedDomains ?? []).slice(0, 2).join(" or ") || "a well-known website";
-  const score = `Website risk score: ${site.riskScore}/100.`;
+  const score = site.riskScore;
   if (site.verdict === "known-phishing") {
     return {
       tone: "tone-danger", mood: "alarmed", icon: "#i-alert", headline: "This is a known phishing website",
-      text: `${host} is on Phish-i's list of phishing sites that imitate ${like}. Do not enter passwords or payment details here. ${score}`,
+      score, text: `${host} is on Phish-i's list of phishing sites that imitate ${like}. Do not enter passwords or payment details here.`,
     };
   }
   if (site.verdict === "likely-impersonation" || site.verdict === "possible-impersonation") {
@@ -61,17 +69,17 @@ export function websiteMessage(site) {
     return {
       tone: danger ? "tone-danger" : "tone-caution", mood: danger ? "alarmed" : "wary", icon: danger ? "#i-alert" : "#i-caution",
       headline: danger ? "This website may be fake" : "Be careful with this website",
-      text: `${host} looks like ${like}, but it is a different website. Check the address carefully before continuing. ${score}`,
+      score, text: `${host} looks like ${like}, but it is a different website. Check the address carefully before continuing.`,
     };
   }
   if (site.verdict === "trusted-domain") {
     return {
-      tone: "tone-safe", mood: "happy", water: true, icon: "#i-ok", headline: "No fake-website signs found",
-      text: `${host} is a well-known website. ${score}`,
+      tone: "tone-safe", mood: "happy", icon: "#i-ok", headline: "No fake-website signs found",
+      score, text: `${host} is a well-known website.`,
     };
   }
   return { // no-match-found
-    mood: "happy", water: true, headline: "No lookalike found",
-    text: `Phish-i found no lookalike for ${host}. This check only looks for signs of website impersonation. ${score}`,
+    tone: "tone-safe", mood: "happy", icon: "#i-ok", headline: "No lookalike found",
+    score, text: `Phish-i found no lookalike for ${host}. This check only looks for signs of website impersonation.`,
   };
 }

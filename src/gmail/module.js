@@ -152,10 +152,15 @@ async function resultFor(requestedId) {
 
 const STATES = new Set(["none", "pending", "result", "unavailable", "signedOut", "off", "error"]);
 
+// Tabs closed since the worker started. A report that arrives after its tab closed is dropped,
+// so it can't put back the state that forgetTab removed.
+const closedTabs = new Set();
+
 async function setTabEmail(tabId, { pageId, seq, state, messageId = null, epoch }) {
   if (typeof tabId !== "number" || !STATES.has(state)) return { applied: false };
   let stored = null;
   const applied = await serial(async () => {
+    if (closedTabs.has(tabId)) return false;
     const { [EMAIL_BY_TAB_KEY]: byTab = {} } = await chrome.storage.session.get(EMAIL_BY_TAB_KEY);
     const prev = byTab[tabId];
     if (prev && prev.pageId === pageId && seq <= prev.seq) return false; // older report from the same page
@@ -170,6 +175,7 @@ async function setTabEmail(tabId, { pageId, seq, state, messageId = null, epoch 
       entry.state = result.risk.source === "model" ? "result" : "unavailable"; // the worker's own record decides
       entry.result = result;
     }
+    if (closedTabs.has(tabId)) return false; // closed while this ran
     await chrome.storage.session.set({ [EMAIL_BY_TAB_KEY]: { ...byTab, [tabId]: entry } });
     stored = entry;
     return true;
@@ -245,7 +251,12 @@ export function init() {
   // Chrome resets a tab's badge when it navigates. Re-apply the shared rule when loading finishes.
   chrome.tabs.onUpdated.addListener((tabId, changeInfo) => { if (changeInfo.status === "complete") refreshSoon(tabId); });
   // A closed tab, or a tab that loads a new page, no longer has that email open.
-  chrome.tabs.onRemoved.addListener((tabId) => forgetTab(tabId));
+  chrome.tabs.onRemoved.addListener((tabId) => {
+    closedTabs.add(tabId);
+    clearTimeout(pendingRefresh.get(tabId)); // no toolbar refresh for a closed tab
+    pendingRefresh.delete(tabId);
+    forgetTab(tabId);
+  });
   chrome.webNavigation.onCommitted.addListener(({ tabId, frameId }) => { if (frameId === 0) forgetTab(tabId).then(() => refreshBadge(tabId)); });
   getSettings().then(setDefaultFish);
 }

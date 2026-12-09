@@ -89,6 +89,38 @@ figure { margin: 0; }
 .verdict .from b { color: var(--ink); font-weight: 600; }
 .verdict .from .addr { display: block; }
 
+.website-verdict {
+  padding: 14px;
+  border: 1px solid var(--tone-soft);
+  background: var(--tone-bg);
+}
+.website-verdict h2 { color: var(--tone-ink); text-wrap: wrap; }
+.website-verdict .scene { margin: 12px 0 0; }
+.website-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 10px 0 8px;
+  color: var(--tone-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.website-score strong { font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.website-score small { font-size: 14px; }
+.website-verdict > .website-score {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--tone-ink);
+  color: var(--tone-bg);
+}
+.website-verdict > .website-score strong { font-size: 44px; }
+.website-verdict > .website-score small { font-size: 18px; }
+
 /* ---------- Aquarium scene with the fish ---------- */
 .scene {
   position: relative; height: 118px; margin: 0 -4px 14px; border-radius: 12px;
