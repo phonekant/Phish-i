@@ -66,14 +66,21 @@ function item(icon, text, todo = false) {
   return li;
 }
 
+function meterBlocks() {
+  let from = 0;
+  return LEVELS.map((l) => {
+    const width = l.to - from;
+    from = l.to;
+    return `<i class="m-${l.name}" style="flex: ${width}"></i>`;
+  }).join("");
+}
+
 function gauge(element, score, level) {
   element.style.setProperty("--score", score);
   element.style.setProperty("--level", LOOK[level.name].colour);
   element.setAttribute("aria-label", `Risk ${score} out of 100, ${level.label.toLowerCase()}`);
-  let from = 0;
-  const blocks = LEVELS.map((l) => { const width = l.to - from; from = l.to; return `<i class="m-${l.name}" style="flex: ${width}"></i>`; }).join("");
   element.innerHTML = `<div class="gauge-read" aria-hidden="true"><b><output>${score}</output><small> / 100</small></b><span>${level.label}</span></div>
-    <div class="meter" aria-hidden="true">${blocks}<span class="marker"><span class="tick"></span></span></div>`;
+    <div class="meter" aria-hidden="true">${meterBlocks()}<span class="marker"><span class="tick"></span></span></div>`;
   // The number counts up with the marker, so the eye reads one movement.
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const out = element.querySelector("output");
@@ -84,6 +91,13 @@ function gauge(element, score, level) {
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+}
+
+function pendingGauge(element) {
+  element.style.setProperty("--level", "var(--accent)");
+  element.setAttribute("aria-label", "Calculating risk score");
+  element.innerHTML = `<div class="gauge-read" aria-hidden="true"><b><span class="score-ellipsis" aria-hidden="true"><i></i><i></i><i></i></span><small> / 100</small></b><span>Evaluating email…</span></div>
+    <div class="meter is-pending" aria-hidden="true">${meterBlocks()}</div>`;
 }
 
 // What Phish-i looked at, for an email with no warning signs. Only checks that ran are listed.
@@ -107,6 +121,26 @@ function saveForLearn(signals) {
     if (topic) (byTopic[topic] ??= []).push([signal.noticed, signal.evidence ?? ""]);
   }
   chrome.storage.session.set({ [LEARN_KEY]: byTopic }).catch(() => {});
+}
+
+function renderPendingEmail(email) {
+  const root = clone("email-verdict");
+  root.classList.add("tone-neutral");
+  scene(root, { mood: "curious", water: true });
+  root.querySelector("[data-icon]").setAttribute("href", "#i-mail");
+  root.querySelector("[data-headline]").textContent = "Checking this email…";
+
+  const from = root.querySelector(".from");
+  if (email?.from?.address || email?.from?.name) {
+    root.querySelector("[data-name]").textContent = email.from.name ? `“${email.from.name}”` : "";
+    root.querySelector("[data-address]").textContent = email.from.address ?? "";
+  } else {
+    from.textContent = "Phish-i is reading the email you opened.";
+  }
+
+  pendingGauge(root.querySelector(".gauge"));
+  root.querySelector(".why").remove();
+  view.replaceChildren(root);
 }
 
 function renderEmail(result) {
@@ -336,7 +370,7 @@ async function renderVerdict(settings, signedIn, gen) {
   if (gen !== renderGen) return;
   if ((email?.state === "result" || email?.state === "unavailable") && email.result?.risk) return renderEmail(email.result);
   if (email?.state === "pending") {
-    return renderMessage({ mood: "curious", water: true, loading: true, headline: "Checking this email", text: "Phish-i is reading the email you opened." });
+    return renderPendingEmail(email);
   }
   if (email?.state === "error") {
     return renderMessage({
