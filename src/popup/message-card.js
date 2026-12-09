@@ -1,4 +1,37 @@
 import { buildScene } from "./scene.js";
+import { LEVELS } from "../scoring/levels.js";
+
+// The gauge colour for each level, and the level that each card tone shows.
+const LEVEL_COLOUR = { low: "var(--g-green)", careful: "var(--level-yellow)", danger: "var(--level-red)" };
+const TONE_LEVEL = { "tone-safe": LEVELS[0], "tone-caution": LEVELS[1], "tone-danger": LEVELS[2] };
+
+export function meterBlocks() {
+  let from = 0;
+  return LEVELS.map((l) => {
+    const width = l.to - from;
+    from = l.to;
+    return `<i class="m-${l.name}" style="flex: ${width}"></i>`;
+  }).join("");
+}
+
+// The score, its level and the three-colour meter. The email card and the website card use the same gauge.
+export function gauge(element, score, level) {
+  element.style.setProperty("--score", score);
+  element.style.setProperty("--level", LEVEL_COLOUR[level.name]);
+  element.setAttribute("aria-label", `Risk ${score} out of 100, ${level.label.toLowerCase()}`);
+  element.innerHTML = `<div class="gauge-read" aria-hidden="true"><b><output>${score}</output><small> / 100</small></b><span>${level.label}</span></div>
+    <div class="meter" aria-hidden="true">${meterBlocks()}<span class="marker"><span class="tick"></span></span></div>`;
+  // The number counts up with the marker, so the eye reads one movement.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const out = element.querySelector("output");
+  const start = performance.now() + 350;
+  const step = (now) => {
+    const t = Math.min(Math.max((now - start) / 1200, 0), 1);
+    out.textContent = Math.round(score * (1 - Math.pow(1 - t, 4)));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 export function scene(root, { mood, bait, water = false }, templates = document) {
   const element = root.querySelector(".scene");
@@ -34,13 +67,13 @@ export function messageCard({ tone = "tone-neutral", mood, water, icon, headline
     heading.append(dots);
   }
   root.querySelector("[data-text]").textContent = text;
-  if (Number.isFinite(score)) {
-    root.classList.add("website-verdict");
-    const scoreRow = root.querySelector("[data-website-score]");
-    scoreRow.querySelector("[data-score]").textContent = score;
-    scoreRow.hidden = false;
-    if (tone === "tone-caution") root.prepend(scoreRow);
-    root.append(root.querySelector(".scene"));
+  const meter = root.querySelector(".gauge");
+  // The level follows the card's tone, so the gauge label and the headline always agree.
+  if (Number.isFinite(score) && TONE_LEVEL[tone]) {
+    meter.hidden = false;
+    gauge(meter, score, TONE_LEVEL[tone]);
+  } else {
+    meter.remove();
   }
   if (action) {
     root.querySelector("[data-actions]").hidden = false;

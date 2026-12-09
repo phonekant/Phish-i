@@ -1,5 +1,4 @@
-import { messageCard, scene, websiteMessage } from "./message-card.js";
-import { LEVELS } from "../scoring/levels.js";
+import { gauge, meterBlocks, messageCard, scene, websiteMessage } from "./message-card.js";
 import { EMAIL_BY_TAB_KEY, GMAIL_ORIGIN, shownLevel } from "../gmail/badge.js";
 import { getSettings, setSettings } from "../settings.js";
 import { DOMAIN_DETECTION_READY } from "../config.js";
@@ -7,9 +6,9 @@ import { TOPIC_OF, LEARN_KEY } from "../learn/topics.js";
 
 // How each risk level looks. The fish mood and the hook repeat the level for people who do not read the number.
 const LOOK = {
-  low: { tone: "tone-safe", mood: "happy", icon: "#i-ok", headline: "No warning signs found", colour: "var(--g-green)" },
-  careful: { tone: "tone-caution", mood: "wary", bait: "high", icon: "#i-caution", headline: "Be careful with this email", colour: "var(--level-yellow)" },
-  danger: { tone: "tone-danger", mood: "alarmed", bait: "low", icon: "#i-alert", headline: "This email looks like phishing", colour: "var(--level-red)" },
+  low: { tone: "tone-safe", mood: "happy", icon: "#i-ok", headline: "No warning signs found" },
+  careful: { tone: "tone-caution", mood: "wary", bait: "high", icon: "#i-caution", headline: "Be careful with this email" },
+  danger: { tone: "tone-danger", mood: "alarmed", bait: "low", icon: "#i-alert", headline: "This email looks like phishing" },
 };
 
 // What each warning sign means and what to do: src/shared/advice.js, shared with the Gmail banner
@@ -64,33 +63,6 @@ function item(icon, text, todo = false) {
   li.innerHTML = `<svg width="18" height="18"><use href="${icon}"/></svg><span></span>`;
   li.querySelector("span").textContent = text; // email fields are untrusted, so never innerHTML
   return li;
-}
-
-function meterBlocks() {
-  let from = 0;
-  return LEVELS.map((l) => {
-    const width = l.to - from;
-    from = l.to;
-    return `<i class="m-${l.name}" style="flex: ${width}"></i>`;
-  }).join("");
-}
-
-function gauge(element, score, level) {
-  element.style.setProperty("--score", score);
-  element.style.setProperty("--level", LOOK[level.name].colour);
-  element.setAttribute("aria-label", `Risk ${score} out of 100, ${level.label.toLowerCase()}`);
-  element.innerHTML = `<div class="gauge-read" aria-hidden="true"><b><output>${score}</output><small> / 100</small></b><span>${level.label}</span></div>
-    <div class="meter" aria-hidden="true">${meterBlocks()}<span class="marker"><span class="tick"></span></span></div>`;
-  // The number counts up with the marker, so the eye reads one movement.
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const out = element.querySelector("output");
-  const start = performance.now() + 350;
-  const step = (now) => {
-    const t = Math.min(Math.max((now - start) / 1200, 0), 1);
-    out.textContent = Math.round(score * (1 - Math.pow(1 - t, 4)));
-    if (t < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
 }
 
 function pendingGauge(element) {
