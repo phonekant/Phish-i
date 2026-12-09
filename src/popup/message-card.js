@@ -31,6 +31,7 @@ export function messageCard({ tone = "tone-neutral", mood, water, icon, headline
     const scoreRow = root.querySelector("[data-website-score]");
     scoreRow.querySelector("[data-score]").textContent = score;
     scoreRow.hidden = false;
+    if (tone === "tone-caution") root.prepend(scoreRow);
     root.append(root.querySelector(".scene"));
   }
   if (action) {
