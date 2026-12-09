@@ -40,9 +40,6 @@ You need desktop Chrome 116 or newer and a Gmail account. There is no build step
 
 The website check and tracker blocking work straight away and do not need the Gmail sign-in.
 
-> [!IMPORTANT]
-> **Gmail sign-in works only for accounts we have added as testers.** Phish-i's Google sign-in is still in Google's "testing" mode, so Google allows only the accounts on our tester list. To be added, send the Google account you want to use to one of the [team](#team) privately (please don't post it in a public issue). The website check and tracker blocking work without signing in.
-
 <details>
 <summary><b>Details: extension ID, settings and the store build</b></summary>
 
@@ -335,7 +332,6 @@ These numbers come from the [model card](classifier/releases/tiny-hashed-links-v
 ## Limitations
 
 - **Gmail on a computer, in Chrome only.** Phish-i does not check email in the Gmail app, in Outlook or in other browsers. The banner depends on how Gmail's web page is built, so a Gmail redesign could break it until Phish-i is updated.
-- **Sign-in is limited to testers** while Google's consent screen is in testing mode ([Quick start](#quick-start)).
 - **It misses some phishing.** On the FERB set it caught about 2 in 3 phishing emails. A low score is not a guarantee.
 - **Only well-known websites are protected from lookalikes.** A page is blocked only if it imitates one of the 10,000 most visited websites; fakes of smaller sites get at most a warning. Phishing pages on free hosting with names that do not look like a brand are caught only if they are already on the reported-phishing list, which can lag behind new attacks.
 - **Trackers must be on the list.** Trackers that are not on the Disconnect list, and tracking done by the website itself, are not blocked.
