@@ -336,7 +336,7 @@ async function renderVerdict(settings, signedIn, gen) {
   if (gen !== renderGen) return;
   if ((email?.state === "result" || email?.state === "unavailable") && email.result?.risk) return renderEmail(email.result);
   if (email?.state === "pending") {
-    return renderMessage({ mood: "curious", water: true, headline: "Checking this email…", text: "Phish-i is reading the email you opened." });
+    return renderMessage({ mood: "curious", water: true, loading: true, headline: "Checking this email", text: "Phish-i is reading the email you opened." });
   }
   if (email?.state === "error") {
     return renderMessage({
