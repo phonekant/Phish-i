@@ -14,7 +14,14 @@
 //   - for invoices, payment requests, shared files and signature requests: scammers send these
 //     through real PayPal, DocuSign, Google and Dropbox accounts, so the real domain proves nothing;
 //   - when a sign shows a fake sender or a dangerous link or attachment, or Gmail marked spam.
-// Limit: a hacked account of a sender that you know also passes DMARC and shows "Low risk".
+//   64 instead of 29, for an address you got mail from before, when the email asks you to log in
+//      or confirm account details. A hacked account (for example a university account) passes
+//      DMARC, and asking for a login is what such an account is used for. Well-known brands keep
+//      29: their real security alerts ask you to verify your account, and an attacker cannot pass
+//      DMARC for their domains. On 200 real inbox emails, none of the 59 emails that the 29 maximum
+//      lowered from "Danger" asked for a login, so this adds no warning there.
+// Limit: a hacked known account that sends other phishing (for example a gift card request)
+// still shows "Low risk". The popup always says when it lowered a score.
 
 import { BRANDS, KNOWN_COMPANIES, FREE_MAIL, registrable } from "./domains.js";
 
@@ -50,6 +57,9 @@ export function senderMax(email, reasons, priorMessages) {
   const organisation = registrable(domain);
   if (FREE_MAIL.has(organisation) || reasons.some((reason) => FAKE_SIGNS.has(reason.id))) return null;
   if (OTHER_PERSON_CONTENT.test(`${email.from.name}\n${email.subject}`)) return null;
-  if (priorMessages >= 2 || TRUSTED_DOMAINS.has(organisation) || BRAND_TLDS.has(organisation.split(".").pop())) return KNOWN_SENDER_MAX;
+  if (TRUSTED_DOMAINS.has(organisation) || BRAND_TLDS.has(organisation.split(".").pop())) return KNOWN_SENDER_MAX;
+  if (priorMessages >= 2) {
+    return reasons.some((reason) => reason.id === "credentialRequest") ? CONFIRMED_SENDER_MAX : KNOWN_SENDER_MAX;
+  }
   return reasons.some((reason) => UNKNOWN_SENDER_SIGNS.has(reason.id)) ? null : CONFIRMED_SENDER_MAX;
 }
