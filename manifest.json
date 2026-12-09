@@ -61,7 +61,7 @@
 
   "web_accessible_resources": [
     {
-      "resources": ["src/popup/message-card.js", "src/popup/scene.js", "src/scoring/levels.js"],
+      "resources": ["src/popup/message-card.js", "src/popup/scene.js", "src/scoring/levels.js", "src/icons/fish-happy.svg"],
       "matches": ["http://*/*", "https://*/*"]
     },
     {

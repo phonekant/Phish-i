@@ -36,7 +36,17 @@
           box-shadow: 0 10px 36px #0005;
           font-family: var(--font);
         }
-        .popup { width: 100%; }
+        /* The page's own CSS reaches this box through inheritance, and page rules win over :host.
+           So the popup's font, colour and text settings are set again inside the box. */
+        .popup {
+          width: 100%;
+          font-family: var(--font);
+          color: var(--ink);
+          line-height: 1.45;
+          letter-spacing: normal;
+          text-align: left;
+          -webkit-font-smoothing: antialiased;
+        }
         .top { padding-block: 6px; }
         .icon-btn { font-size: 24px; }
         .icon-btn:hover { background: var(--raised); }
@@ -47,9 +57,14 @@
       panel.className = "popup";
       const header = document.createElement("div");
       header.className = "top";
+      // The same wordmark as the toolbar popup: the fish logo and the name.
       const title = document.createElement("span");
       title.className = "wordmark";
-      title.textContent = "Phish-i";
+      const logo = document.createElement("img");
+      logo.src = chrome.runtime.getURL("src/icons/fish-happy.svg");
+      logo.width = logo.height = 30;
+      logo.alt = "";
+      title.append(logo, "Phish-i");
       const close = document.createElement("button");
       close.className = "icon-btn";
       close.type = "button";
