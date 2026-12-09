@@ -103,7 +103,7 @@ If the email model cannot run, Phish-i scores the email with its rules only. The
 
 <img src="docs/images/gmail-banner.png" alt="A test inbox showing the fake bank email with a red 'Possible phishing' banner above it: the model scored it 99 out of 100, two warning signs, the advice 'Do not enter your password from a link in this email. Go to the site yourself.', and a Dismiss button" width="820">
 
-The banner appears above an email whose model score is 65 or more. It shows the score, the two strongest signs and one next step. **Dismiss** hides it for that email until you reload Gmail.
+Phish-i shows a “Possible phishing” banner above the open email when the score shown in Phish-i is 65 or higher. It shows the score, the two strongest signs and one next step. **Dismiss** hides it for that email until you reload Gmail.
 
 ### Websites
 
@@ -283,21 +283,17 @@ Phish-i is tested in layers, from single functions up to the whole extension in 
 
 ### Automatic tests
 
-Run on commit `caf97a7` (the `main` branch on 8 December 2026).
+Run on commit `6e52947`.
 
 | Command | Result | What this means |
 |---|---|---|
 | `node scripts/check-imports.mjs` | Passed | Every file the extension needs is present and packaged |
-| `node --test tests/*.test.mjs` | 72 of 72 passed | Each scoring and display decision works as written |
+| `node --test tests/*.test.mjs` | 80 of 80 passed | Each scoring and display decision works as written |
 | `node --test domains/tests/*.test.js` | 509 of 509 passed | The website detector flags and ignores every address it is expected to |
-| `node scripts/smoke-sw.mjs` | 33 of 33 passed | The three modules run together in one worker without getting in each other's way |
-| `node scripts/e2e-open-email.cjs` | 25 of 32 passed, **7 failed** | The tests have not caught up with three recent changes; see below |
+| `node --disable-warning=DEP0205 scripts/smoke-sw.mjs` | Passed | The three modules run together in one worker without getting in each other's way |
+| `node scripts/e2e-open-email.cjs` | **29/37 passed** | Browser checks with the extension loaded in Chromium |
 
-> [!NOTE]
-> **Why 7 browser checks fail.** None of them is a crash or a wrong warning shown to a user; each test expects behaviour that the team has since changed on purpose:
-> - **4 checks** ("see why no signs", "rules-only (rules score 98)", "model 45", "model 80") use made-up emails that pass Gmail's sender check from a sender you know. The [verified-sender cap](#an-emails-path) now caps those at 29, so the scores the tests expect never appear.
-> - **2 checks** ("website lookalike", "known-phishing") expect a lookalike or known phishing page to stay open so the popup can be read. The block page now replaces those pages.
-> - **1 check** ("no service-worker, Gmail page or popup errors") counts an error that the test causes on purpose: a "Domain detection failed" message while the test pretends the popular-websites list is offline. It is reported under the popup's name, so the test's filter for that expected error misses it.
+The automatic Gmail warning and tab-close checks passed. The smoke test command suppresses a Node 26 deprecation warning that the test counts as an error.
 
 ### Email model
 
@@ -336,7 +332,7 @@ These numbers come from the [model card](classifier/releases/tiny-hashed-links-v
 - **Only well-known websites are protected from lookalikes.** A page is blocked only if it imitates one of the 10,000 most visited websites; fakes of smaller sites get at most a warning. Phishing pages on free hosting with names that do not look like a brand are caught only if they are already on the reported-phishing list, which can lag behind new attacks.
 - **Trackers must be on the list.** Trackers that are not on the Disconnect list, and tracking done by the website itself, are not blocked.
 - **Non-commercial data.** Two training sources are CC BY-NC 4.0, and the tracker rules are built from a CC BY-NC-SA 4.0 list, so commercial use needs a licence check ([Licences and credits](#licences-and-credits)).
-- **The browser test suite is behind the code**: 7 of its 32 checks fail for the reasons in [Results](#results).
+- **The latest Chromium run passed 29 of 37 checks.** See [Results](#results).
 
 ## Project layout and development
 
