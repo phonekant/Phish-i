@@ -18,8 +18,8 @@ async function loadEntityMap() {
 loadEntityMap();
 
 // Running total of trackers blocked: kept per tab in session storage as { [tabId]: count }. A tab's
-// count keeps growing as it moves between pages and is dropped when the tab closes, so the total
-// only covers tabs that are still open (and starts at 0 after Chrome restarts). The popup sums it.
+// count mirrors its current page's tracker list and is dropped when the tab navigates or closes,
+// so the total always equals the sum of active trackers across open tabs.
 // Every read-modify-write of the tracker storage runs through one queue, so two trackers found at
 // the same moment can't overwrite each other (that made the total and the page list disagree).
 const TOTALS_KEY = "phishiTrackerTotals";
@@ -48,7 +48,7 @@ function recordTracker(tabId, match) {
     const { [key]: list = [], [TOTALS_KEY]: totals = {} } = await chrome.storage.session.get([key, TOTALS_KEY]);
     if (list.some((item) => item.domain === match.domain)) return null;
     list.push(match);
-    totals[tabId] = (totals[tabId] ?? 0) + 1;
+    totals[tabId] = list.length;
     await chrome.storage.session.set({ [key]: list, [TOTALS_KEY]: totals });
     return list.length;
   });
@@ -194,7 +194,12 @@ chrome.webRequest.onBeforeRequest.addListener(
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading" && changeInfo.url) {
-    serial(() => chrome.storage.session.remove(`trackers_tab_${tabId}`));
+    serial(async () => {
+      const { [TOTALS_KEY]: totals = {} } = await chrome.storage.session.get(TOTALS_KEY);
+      delete totals[tabId];
+      await chrome.storage.session.remove(`trackers_tab_${tabId}`);
+      await chrome.storage.session.set({ [TOTALS_KEY]: totals });
+    });
   }
 });
 
