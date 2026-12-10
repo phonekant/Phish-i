@@ -3,8 +3,7 @@
 <h1 align="center">Phish-i</h1>
 
 <p align="center">
-Phish-i is a Chrome extension that warns you when an email in Gmail looks like phishing or a website pretends to be one you know.<br>
-It also blocks hidden trackers on the websites you visit.
+Phish-i is a Chrome extension that warns you when an email in Gmail looks like phishing, warns you of domain phishing (when a website pretends to be one you know), and blocks hidden trackers on the websites you visit.
 </p>
 
 > [!NOTE]
